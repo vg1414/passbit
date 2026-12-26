@@ -90,6 +90,33 @@
           ".validate": false
         }
       }
+    },
+    "topplista": {
+      "$dag": {
+        ".read": "auth != null",
+        ".indexOn": [
+          "tid"
+        ],
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['namn', 'tid', 'dag', 'nar'])",
+          "namn": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14"
+          },
+          "tid": {
+            ".validate": "newData.isNumber() && newData.val() >= 3000 && newData.val() < 3600000"
+          },
+          "dag": {
+            ".validate": "newData.isNumber() && newData.val() + '' === $dag && now >= newData.val() * 86400000 - 7200000 && now <= newData.val() * 86400000 + 172800000"
+          },
+          "nar": {
+            ".validate": "newData.val() === now"
+          },
+          "$annat": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

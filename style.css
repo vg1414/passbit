@@ -46,7 +46,7 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 .tid, #klocka, .ronder, .stallning { font-variant-numeric: tabular-nums; }
 
 .falt { display: grid; gap: 6px; font-size: 14px; color: var(--svag); }
-.falt input, #kod { height: 52px; width: 100%; min-width: 0; padding: 0 16px; border-radius: 15px; background: var(--yta); color: var(--text); font-size: 17px; box-shadow: inset 0 0 0 1px var(--linje); user-select: text; -webkit-user-select: text; }
+.falt input, #kod, .namnfalt { height: 52px; width: 100%; min-width: 0; padding: 0 16px; border-radius: 15px; background: var(--yta); color: var(--text); font-size: 17px; box-shadow: inset 0 0 0 1px var(--linje); user-select: text; -webkit-user-select: text; }
 #kod:not(:placeholder-shown) { text-transform: uppercase; letter-spacing: .12em; }
 .segment { display: flex; padding: 3px; border-radius: 13px; background: var(--yta); box-shadow: inset 0 0 0 1px var(--linje); }
 .segment button { flex: 1 1 auto; height: 44px; border-radius: 10px; font-size: 15px; color: var(--svag); }
@@ -63,6 +63,22 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 .parti .under { font-size: 14px; color: var(--svag); }
 .parti.min .under { color: var(--lime); }
 .parti .ikon { color: var(--svag); } .parti .ikon svg { width: 17px; height: 17px; }
+
+#dagar { display: flex; gap: 8px; margin: 0 -20px; padding: 2px 20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; flex: none; }
+#dagar::-webkit-scrollbar { display: none; }
+.dag { flex: none; width: 62px; height: 86px; border-radius: 15px; display: grid; justify-items: center; align-content: space-between; padding: 8px 0 7px; background: rgba(226,240,232,.04); box-shadow: inset 0 0 0 1px var(--linje); font-size: 12px; line-height: 1.3; color: var(--svag); transition: background .2s, box-shadow .2s; }
+.dag canvas { width: 38px; height: 38px; opacity: .4; }
+.dag .gata { height: 38px; font-size: 27px; font-weight: 600; line-height: 38px; }
+.dag[aria-pressed=true] { background: color-mix(in srgb, var(--lime) 14%, var(--yta)); box-shadow: inset 0 0 0 1.5px var(--lime); color: var(--text); font-weight: 600; }
+.dag[aria-pressed=true] canvas { opacity: 1; filter: sepia(1) saturate(3.2) hue-rotate(28deg) brightness(.86); }
+#pall { width: 100%; height: 214px; flex: none; }
+#toppLista { display: grid; gap: 4px; }
+.topprad { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 13px; font-variant-numeric: tabular-nums; }
+.topprad .p { min-width: 22px; color: var(--svag); text-align: center; }
+.topprad .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 540; }
+.topprad .t { font-weight: 600; }
+.topprad.jag { background: color-mix(in srgb, var(--lime) 13%, var(--yta)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lime) 45%, transparent); }
+.topprad.jag .t, .topprad.jag .p { color: var(--lime); }
 
 .notisrad { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 6px 0 14px; text-align: left; font-size: 15px; }
 .notisrad svg { width: 20px; height: 20px; flex: none; color: var(--svag); }

@@ -35,8 +35,19 @@
 <main id="sjalv" class="vy" hidden>
   <header><button class="ikon" data-till="start" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Spela själv</h2></header>
   <button id="dagens" class="knapp ljus sand tva">Dagens bana<small id="dagText"></small></button>
+  <button id="tillTopp" class="knapp" data-till="topp" hidden><svg aria-hidden="true"><use href="#i-pall"/></svg>Topplista</button>
   <h4>Träna<span>Rekord</span></h4>
   <div id="nivaer" class="lista"></div>
+  <footer>Made by: David Hefner</footer>
+</main>
+
+<main id="topp" class="vy" hidden>
+  <header><button class="ikon" data-till="sjalv" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Dagens topplista</h2></header>
+  <div id="dagar"></div>
+  <canvas id="pall" role="img" hidden></canvas>
+  <div id="toppLista"></div>
+  <p id="toppFot" class="info mitt" role="status"></p>
+  <div id="toppMed" class="knappar"></div>
   <footer>Made by: David Hefner</footer>
 </main>
 
@@ -93,6 +104,7 @@
     <li>Tryck på en lagd bit för att ta tillbaka den.</li>
     <li>På svår nivå blir alltid en bit över.</li>
     <li>I en match får båda samma banor. Snabbast vinner ronden, och flest ronder vinner matchen. Vid lika vinner den med kortast sammanlagd tid.</li>
+    <li>Alla får samma <b>dagens bana</b>. Klarar du den hamnar ditt namn på topplistan, som alla kan se.</li>
   </ol>
   <p class="info">På dator: R roterar och F vänder medan du drar.</p>
 </template>
@@ -109,6 +121,7 @@
 <svg hidden>
   <symbol id="i-klocka" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/></symbol>
   <symbol id="i-bak" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-pall" viewBox="0 0 24 24"><path d="M9 20V6h6v14M9 11H3.500v9h17v-6H15M9 20h6"/></symbol>
   <symbol id="i-kryss" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-flagga" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/></symbol>
   <symbol id="i-vand" viewBox="0 0 24 24"><path d="M12 4v16M8.500 8L4 16h4.500zM15.500 8L20 16h-4.500z"/></symbol>

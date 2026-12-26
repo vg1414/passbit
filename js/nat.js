@@ -16,6 +16,12 @@ async function firebase() {
     las: async (vag) => (await D.get(D.ref(db, vag))).val(),
     skriv: (andring) => D.update(D.ref(db), andring),
     lyssna: (vag, cb) => D.onValue(D.ref(db, vag), (s) => cb(s.val()), () => {}),
+    // Topplistan: de snabbaste först, servern sorterar och skickar bara så många som visas.
+    lyssnaTopp: (dag, antal, cb, fel) => D.onValue(D.query(D.ref(db, 'topplista/' + dag), D.orderByChild('tid'), D.limitToFirst(antal)), (s) => { const l = []; s.forEach((q) => { l.push({ uid: q.key, ...q.val() }); }); cb(l); }, fel),
+    async minTopp(dag) {
+      const min = (await D.get(D.ref(db, `topplista/${dag}/${uid}`))).val(); if (!min) return null;
+      return { tid: min.tid, plats: (await D.get(D.query(D.ref(db, 'topplista/' + dag), D.orderByChild('tid'), D.endBefore(min.tid)))).size + 1 };
+    },
     vakna: () => { D.goOffline(db); D.goOnline(db); }, // efter sömn kan uppkopplingen vara död utan att det märks
   };
 }

@@ -6,3 +6,6 @@
 - Publicerat på https://vg1414.github.io/passbit/.
 - Bitarna kan vridas med två fingrar, både i hyllan, på brädet och medan man drar.
 - Notis när motståndaren har spelat alla sina ronder, med strömbrytare i matchen och under Utmana någon. Skickas från Oracle-servern i samma program som Hörnstens notiser.
+
+## 2026-12-27
+- Topplista för dagens bana med prispall av glasbitar och 30 dagar bakåt. Avstängd tills reglerna för `topplista` ligger i Firebase (`PA` i `js/topplista.js`).

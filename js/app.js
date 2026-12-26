@@ -4,6 +4,7 @@ import { NIVAER } from './pussel.js';
 import { MATCHNIVAER, rondniva, stallning } from './match.js';
 import * as Nat from './nat.js';
 import * as Notis from './notis.js';
+import * as Topp from './topplista.js';
 import { duk, ritaMotiv } from './glas.js';
 import { stilla } from './effekter.js';
 import { notis, oppnaArk, stangArk, visa } from './skal.js';
@@ -27,12 +28,12 @@ function ritaHjalte() {
 new ResizeObserver(() => { const h = $('hjalte'), r = h.getBoundingClientRect(); if (r.width && h.width) ritaMotiv(duk(h, r.width, r.height), r.width, r.height); }).observe($('hjalte'));
 
 // ---------- Spela själv ----------
-const idag = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date());
+const { idag } = Topp;
 const igar = (d) => new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
 function ritaSjalv() {
   const d = minne.las('dag') || {}, gjord = d.datum === idag(), svit = gjord || d.datum === igar(idag()) ? d.svit || 0 : 0;
   $('dagText').textContent = (gjord ? 'Klar: ' + klocka(d.tid) : 'Samma bana för alla') + (svit > 1 ? ` · ${svit} dagar i rad` : '');
-  $('dagens').disabled = gjord;
+  $('dagens').disabled = gjord; $('tillTopp').hidden = !Topp.PA;
   const rek = minne.las('rekord') || {};
   $('nivaer').replaceChildren(...NIVAER.map((n, i) => {
     const k = knapp('', 'rad-knapp', () => traning(i)), t = el('span', 'n', n.namn);
@@ -44,7 +45,8 @@ $('dagens').onclick = () => {
   starta({ fro: 'dag' + datum, niva: 1, rubrik: 'Dagens bana', spara: 'dag' + datum, klar(ms) {
     const d = minne.las('dag') || {}, svit = d.datum === igar(datum) ? (d.svit || 0) + 1 : 1;
     minne.spara('dag', { datum, tid: ms, svit });
-    return { text: ms < GAVUPP ? `Dagens bana klar på ${klocka(ms)}` : 'Så här kunde den läggas. Ny bana i morgon.', knappar: [['Klar', () => visa('sjalv')]] };
+    Topp.skickaDag().catch(() => {}); // utan nät skickas tiden nästa gång
+    return { text: ms < GAVUPP ? `Dagens bana klar på ${klocka(ms)}` : 'Så här kunde den läggas. Ny bana i morgon.', knappar: [...(Topp.PA ? [['Topplista', () => visa('topp')]] : []), ['Klar', () => visa('sjalv')]] };
   } });
 };
 function traning(niva) {
@@ -173,6 +175,7 @@ addEventListener('vy', ({ detail: vy }) => {
   if (vy !== 'spel') slappBana();
   if (vy !== 'match' && vy !== 'spel') { slutaMatch?.(); slutaMatch = null; oppen = null; }
   if (vy === 'start') { ritaHjalte(); foljMatcher(); } else slutaFolja();
+  Topp.slutaTopp(); if (vy === 'topp') Topp.ritaTopp();
   if (vy === 'sjalv') ritaSjalv();
   if (vy === 'match' || vy === 'ny') Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy === 'ny') $('namn').value = minne.las('namn') || '';
@@ -183,9 +186,9 @@ $('geUpp').onclick = () => {
   if (!$('klar').hidden) return;
   const d = el('div', 'knappar'); d.append(el('h3', '', 'Visa lösningen?'), el('p', 'info', 'Då räknas banan som uppgiven.'), knapp('Visa lösningen', 'knapp ljus', () => { stangArk(); geUpp(); }), knapp('Fortsätt pussla', 'knapp', stangArk)); oppnaArk(d);
 };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { Nat.vakna().catch(() => {}); Nat.skickaOsant().catch(() => {}); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { Nat.vakna().catch(() => {}); Nat.skickaOsant().catch(() => {}); Topp.skickaDag().catch(() => {}); } });
 addEventListener('online', () => Nat.skickaOsant().catch(() => {}));
-Nat.skickaOsant().catch(() => {});
+Nat.skickaOsant().catch(() => {}); Topp.skickaDag().catch(() => {});
 visa('start'); kollaLank();
 // Ett tryck på en notis när appen redan är öppen.
 navigator.serviceWorker?.addEventListener('message', ({ data }) => { if (/^[A-Z]{6}$/.test(data?.kod)) franLank(data.kod).catch((e) => notis(fel(e))); });
