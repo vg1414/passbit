@@ -49,6 +49,7 @@
   <p class="info">Ni får samma banor och spelar när ni vill. Snabbast vinner ronden.</p>
   <div class="eller">eller gå med</div>
   <div class="rad"><input id="kod" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Matchkod" aria-label="Matchkod"><button id="gaMed" class="knapp">Gå med</button></div>
+  <div class="notisval" hidden></div>
   <footer>Made by: David Hefner</footer>
 </main>
 
@@ -65,6 +66,7 @@
 <main id="match" class="vy" hidden>
   <header><button class="ikon" data-till="start" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2 id="matchRubrik">Match</h2></header>
   <div id="matchInnehall" class="knappar"></div>
+  <div class="notisval" hidden></div>
   <footer>Made by: David Hefner</footer>
 </main>
 
@@ -94,7 +96,18 @@
   </ol>
   <p class="info">På dator: R roterar och F vänder medan du drar.</p>
 </template>
+<template id="t-hem">
+  <h3>Notiser på iPhone</h3>
+  <p class="info">De fungerar bara när spelet ligger på hemskärmen.</p>
+  <ol class="regler">
+    <li>Öppna sidan i <b>Safari</b> och tryck på <b>Dela</b>, fyrkanten med en pil uppåt. Syns den inte, tryck på <b>⋯</b> först.</li>
+    <li>Välj <b>Lägg till på hemskärmen</b>.</li>
+    <li>Öppna Passbit från hemskärmen och slå på notiser under <b>Utmana någon</b>.</li>
+  </ol>
+  <p class="info">Appen räknas som en egen spelare. Gå med i nya matcher där, med koden. Matcher du har börjat i Safari ligger kvar i Safari.</p>
+</template>
 <svg hidden>
+  <symbol id="i-klocka" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/></symbol>
   <symbol id="i-bak" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-kryss" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-flagga" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/></symbol>

@@ -3,6 +3,7 @@ import { $, GAVUPP, el, klocka, knapp, minne } from './bas.js';
 import { NIVAER } from './pussel.js';
 import { MATCHNIVAER, rondniva, stallning } from './match.js';
 import * as Nat from './nat.js';
+import * as Notis from './notis.js';
 import { duk, ritaMotiv } from './glas.js';
 import { stilla } from './effekter.js';
 import { notis, oppnaArk, stangArk, visa } from './skal.js';
@@ -82,6 +83,7 @@ async function oppnaMatch(kod) {
   try {
     const n = await Nat.anslut(); if (oppen !== kod) return;
     slutaMatch = n.lyssna('matcher/' + kod, (m) => { if (oppen === kod) { senaste = m; ritaMatch(n.uid); } });
+    Notis.fornya();
   } catch (e) { $('matchInnehall').replaceChildren(el('p', 'info', fel(e))); }
 }
 function ritaMatch(uid) {
@@ -172,6 +174,7 @@ addEventListener('vy', ({ detail: vy }) => {
   if (vy !== 'match' && vy !== 'spel') { slutaMatch?.(); slutaMatch = null; oppen = null; }
   if (vy === 'start') { ritaHjalte(); foljMatcher(); } else slutaFolja();
   if (vy === 'sjalv') ritaSjalv();
+  if (vy === 'match' || vy === 'ny') Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy === 'ny') $('namn').value = minne.las('namn') || '';
 });
 document.addEventListener('click', (e) => { const k = e.target.closest('[data-till],[data-ark]'); if (k?.dataset.till) visa(k.dataset.till); if (k?.dataset.ark) oppnaArk(k.dataset.ark); });
@@ -184,4 +187,6 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 addEventListener('online', () => Nat.skickaOsant().catch(() => {}));
 Nat.skickaOsant().catch(() => {});
 visa('start'); kollaLank();
+// Ett tryck på en notis när appen redan är öppen.
+navigator.serviceWorker?.addEventListener('message', ({ data }) => { if (/^[A-Z]{6}$/.test(data?.kod)) franLank(data.kod).catch((e) => notis(fel(e))); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,5 +1,6 @@
 // Nätdelen. Servern sparar spelarna och deras tider, varje mobil skapar själv samma banor ur fröet.
-import { $, minne } from './bas.js';
+import { minne } from './bas.js';
+import { NYCKEL } from './notisnyckel.js';
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.0/';
 let lager;
 
@@ -53,7 +54,8 @@ export async function skickaOsant() {
   for (const [kod, { plats, tider }] of Object.entries(o)) for (const [r, ms] of Object.entries(tider)) {
     const vag = `matcher/${kod}/tider/${plats}/${r}`;
     // Nekas skrivningen fast tiden redan finns har den kommit fram tidigare.
-    try { await n.skriv({ [vag]: ms }); } catch (e) { if (await n.las(vag) === null) throw e; }
+    try { await n.skriv({ [vag]: ms, ...(NYCKEL ? { [`signal/${kod}/${plats}`]: n.nu() } : {}) }); // signalen väcker tjänsten som skickar notisen
+    } catch (e) { if (await n.las(vag) === null) throw e; }
     const nu = minne.las('osant') || {}; delete nu[kod]?.tider[r];
     if (nu[kod] && !Object.keys(nu[kod].tider).length) delete nu[kod];
     minne.spara('osant', nu);
