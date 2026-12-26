@@ -1,4 +1,5 @@
 # Ändringar
 
 ## 2026-12-26
-- Första versionen: banor från egen generator i tre svårighetsgrader, dagens bana, träning med rekord och matcher i 3, 5 eller 7 ronder. Matcherna väntar på ett Firebase-projekt.
+- Första versionen: banor från egen generator i tre svårighetsgrader, dagens bana, träning med rekord och matcher i 3, 5 eller 7 ronder.
+- Matcherna är påkopplade via Firebase och testade mot den riktiga servern.

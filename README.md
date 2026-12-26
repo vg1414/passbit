@@ -12,11 +12,12 @@ Ett pusselspel för 1–2 spelare i mobilen. Fyll formen helt med bitarna, så s
 Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `js/pussel.js` skapar banorna ur ett frö (samma frö ger samma bana), `js/match.js` räknar ställningen, `js/spel.js` pusslandet, `js/app.js` vyerna, `js/nat.js` Firebase, `js/glas.js` ritar bitarna. En ny fil i `js/` måste också in i listan i `sw.js`.
 - Ändras generatorn får pågående matcher andra banor.
-- Firebase Realtime Database sparar spelare och tider. `database.rules.json` klistras in i Firebase, `js/firebase-config.js` fylls i med projektets värden. En tid kan bara skrivas en gång, av spelaren själv. Tiden mäts i mobilen, så den som vill fuska kan det.
+- Firebase Realtime Database sparar spelare och tider. Reglerna finns i `database.rules.json` och måste läggas in i Firebase när de ändras, inställningarna i `js/firebase-config.js`. En tid kan bara skrivas en gång, av spelaren själv. Tiden mäts i mobilen, så den som vill fuska kan det.
 - `?testnat` i adressen: låtsasserver där två flikar är två spelare.
 
 ## Test
 - `node test/pussel.test.js [antal]`: banorna går att lösa och ställningen räknas rätt.
 - `node test/webb.test.cjs <port> <bildmapp> [bredd]`: spelar igenom allt i Chromium.
 - `node test/finger.test.cjs <port>`: pusslar med pekhändelser. `node test/offline.test.cjs <port>`: spelar utan nät.
+- `node test/firebase.test.cjs <port>`: en hel match mot riktiga Firebase, när `js/nat.js` eller reglerna ändrats. Testspelarna heter något på §.
 - `node test/ikoner.cjs <port>`: ritar ikonerna.

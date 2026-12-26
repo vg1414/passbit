@@ -1,0 +1,20 @@
+// Mot riktiga Firebase: en hel match mellan två spelare, revansch, och att reglerna stoppar fusk. Testspelarna heter något på §. Kör: node test/firebase.test.cjs <port>
+const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), url = `http://localhost:${process.argv[2]}/`, sidor = [];
+  for (let i = 0; i < 3; i++) { const s = await (await b.newContext({ viewport: { width: 375, height: 667 }, reducedMotion: 'reduce' })).newPage(); s.on('dialog', (d) => d.dismiss()); s.on('pageerror', (e) => { console.error(String(e)); process.exitCode = 1; }); await s.goto(url); sidor.push(s); }
+  const [a, e, x] = sidor;
+  await a.click('[data-till=ny]'); await a.fill('#namn', '§Anna'); await a.click('#valAntal >> text=3'); await a.click('#skapa'); await a.locator('text=Spela rond 1').waitFor({ timeout: 20000 });
+  const kod = await a.evaluate(async () => { const n = await (await import('/js/nat.js')).anslut(); return Object.keys(await n.las('mina/' + n.uid))[0]; }); console.log('KOD', kod);
+  await e.goto(url + '#' + kod); await e.locator('#bjuden').waitFor({ timeout: 20000 }); await e.fill('#bjudenNamn', '§Bo'); await e.click('#anta'); await e.locator('text=Spela rond 1').waitFor({ timeout: 20000 });
+  await a.locator('#matchRubrik:has-text("§Bo")').waitFor({ timeout: 10000 });
+  await a.evaluate(async (k) => { const N = await import('/js/nat.js'); for (const r of [0, 1, 2]) await N.sparaTid(k, 0, r, 5000 + r); }, kod);
+  await e.locator('.rond >> text=Klar').nth(2).waitFor({ timeout: 10000 });
+  for (let r = 1; r <= 3; r++) { await e.click(r === 1 ? 'text=Spela rond 1' : 'text=Nästa rond'); await e.click('#geUpp'); await e.click('#ark >> text=Visa lösningen >> nth=1'); }
+  await e.click('text=Till matchen'); await e.locator('text=§Anna vann matchen').waitFor({ timeout: 10000 }); await a.locator('text=Du vann matchen!').waitFor({ timeout: 10000 });
+  const nekad = (s, vag, v) => s.evaluate(async ([vag, v]) => { const n = await (await import('/js/nat.js')).anslut(); try { await n.skriv({ [vag]: v === 'jag' ? { uid: n.uid, namn: '§X' } : v }); return false; } catch { return true; } }, [vag, v]);
+  for (const [s, vag, v] of [[e, `matcher/${kod}/tider/1/0`, 400], [e, `matcher/${kod}/tider/0/0`, null], [e, `matcher/${kod}/info/niva`, 0], [e, `matcher/${kod}`, null], [x, `matcher/${kod}/spelare/1`, 'jag'], [x, `matcher/${kod}/spelare/2`, 'jag'], [x, `matcher/${kod}/revansch`, 'ABCDEF'], [x, `matcher/${kod}/skrap`, 1], [x, 'skrap', 1]]) assert.ok(await nekad(s, vag, v), 'borde nekas: ' + vag);
+  for (const vag of ['matcher', 'mina']) assert.ok(await x.evaluate(async (v) => { const n = await (await import('/js/nat.js')).anslut(); try { await n.las(v); return false; } catch { return true; } }, vag), 'ska inte gå att läsa: ' + vag);
+  await a.click('text=Revansch'); await a.locator('text=Spela rond 1').waitFor({ timeout: 10000 }); await e.click('text=Till revanschen'); await e.locator('text=Spela rond 1').waitFor({ timeout: 10000 });
+  await b.close(); console.log('Firebasetestet klart');
+})().catch((e) => { console.error(String(e.stack).slice(0, 800)); process.exit(1); });
