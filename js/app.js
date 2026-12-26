@@ -13,9 +13,10 @@ let bakat = () => visa('start');
 
 // ---------- Startsidan ----------
 function ritaHjalte() {
-  const h = $('hjalte'), r = h.getBoundingClientRect(), t0 = performance.now(); if (!r.width) return;
+  const h = $('hjalte'), t0 = performance.now();
   (function bild(nu) {
     if ($('start').hidden) return;
+    const r = h.getBoundingClientRect(); // mäts varje gång, listan kan ha ändrat höjden
     const t = stilla ? 1 : Math.min(1, Math.max(0, nu - t0) / 1500); ritaMotiv(duk(h, r.width, r.height), r.width, r.height, t);
     if (t < 1) requestAnimationFrame(bild);
   })(t0);
