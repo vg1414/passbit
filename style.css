@@ -22,6 +22,7 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; color: var(--svag); margin: 8px 16px -8px; }
 .ingress { color: var(--svag); font-size: 17px; }
 .info { color: var(--svag); font-size: 14px; }
+.luft { margin-bottom: 12px; }
 .mitt { text-align: center; margin-bottom: 6px; }
 #hjalte { width: 100%; flex: 1 1 0; min-height: 200px; max-height: 400px; }
 #ljud { position: absolute; z-index: 1; right: 12px; top: calc(env(safe-area-inset-top) + 10px); color: var(--svag); }

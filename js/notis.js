@@ -40,7 +40,7 @@ export function ritaVal(ruta) {
   const visa = (tillfallig) => {
     const l = lage();
     rad.setAttribute('aria-checked', l === 'pa'); rad.disabled = l === 'nekad';
-    text.textContent = tillfallig || (l === 'nekad' ? 'Notiser är blockerade i mobilens inställningar' : 'Notis när motståndaren är klar');
+    text.textContent = tillfallig || (l === 'nekad' ? 'Notiser är blockerade i mobilens inställningar' : 'Notis när den andra är klar');
     if (tillfallig) setTimeout(() => { if (text.textContent === tillfallig) visa(); }, 7000);
   };
   rad.onclick = async () => {

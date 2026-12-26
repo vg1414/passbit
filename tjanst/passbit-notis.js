@@ -1,12 +1,13 @@
-// Körs på Oracle-servern som en egen, avskild tjänst (se tjanst/passbit.service). Lyssnar på Firebase, bara utgående trafik,
-// och skickar en notis när motståndaren har spelat alla sina ronder. Stannar programmet fungerar spelet ändå, men utan notiser.
+// Körs på Oracle-servern i samma program som Hörnstens notiser (hornsten/tjanst/start.js), men med egna nycklar och eget konto.
+// Lyssnar på Firebase, bara utgående trafik, och skickar en notis när motståndaren har spelat alla sina ronder. Stannar programmet fungerar spelet ändå, men utan notiser.
 import fs from 'node:fs';
 import os from 'node:os';
 import config from '../js/firebase-config.js';
 import { skicka, nyaNycklar } from './webbpush.js';
 import { klarnotis, signaler } from './lage.js';
 
-const FIL = (process.env.STATE_DIRECTORY || os.homedir() + '/.config/passbit') + '/notis.json', SIDA = 'https://vg1414.github.io/passbit/';
+const FIL = (process.env.STATE_DIRECTORY || os.homedir() + '/.config/passbit') + '/passbit.json', SIDA = 'https://vg1414.github.io/passbit/';
+const logg = (...a) => console.log('passbit:', ...a);
 const vanta = (ms) => new Promise((r) => setTimeout(r, ms));
 const h = fs.existsSync(FIL) ? JSON.parse(fs.readFileSync(FIL)) : { vapid: nyaNycklar() };
 const spara = () => fs.writeFileSync(FIL, JSON.stringify(h), { mode: 0o600 });
@@ -28,9 +29,9 @@ async function db(metod, vag) {
   if (!s.ok) throw new Error(`${metod} ${vag.split('/')[0]}: ${s.status}`);
   return s.json();
 }
-async function notis(uid, m, innehall, logg) {
+async function notis(uid, m, innehall, vad) {
   if (!m) return;
-  const status = await skicka(m, innehall, h.vapid, SIDA); console.log(logg, status);
+  const status = await skicka(m, innehall, h.vapid, SIDA); logg(vad, status);
   if (status === 404 || status === 410) await db('DELETE', `push/${uid}`); // mobilen har stängt av notiser
 }
 
@@ -42,7 +43,7 @@ async function skot(kod, plats) {
     await db('DELETE', `signal/${id}`);
     const n = klarnotis(await db('GET', `matcher/${kod}`), plats, kod);
     if (n) await notis(n.uid, await db('GET', `push/${n.uid}`), n.innehall, `${kod} notis`);
-  } catch (e) { console.log(kod, e.message); }
+  } catch (e) { logg(kod, e.message); }
   igang.delete(id);
 }
 
@@ -52,7 +53,7 @@ async function testa(uid, m) {
   const marke = Symbol(); kanda.set(uid, marke);
   await vanta(5000); // så att man hinner låsa mobilen
   if (kanda.get(uid) !== marke) return; // hann stänga av igen
-  await notis(uid, m, { titel: 'Notiserna är på', text: 'Så här ser det ut när motståndaren har spelat klart.' }, 'testnotis').catch((e) => console.log('testnotis', e.message));
+  await notis(uid, m, { titel: 'Notiserna är på', text: 'Så här ser det ut när motståndaren har spelat klart.' }, 'testnotis').catch((e) => logg('testnotis', e.message));
 }
 
 async function lyssna(gren, nytt) {
@@ -62,7 +63,7 @@ async function lyssna(gren, nytt) {
   try {
     const s = await fetch(`${config.databaseURL}/${gren}.json?auth=${await logga()}`, { headers: { Accept: 'text/event-stream' }, signal: stopp.signal });
     if (!s.ok) throw new Error(`lyssna ${gren}: ${s.status}`);
-    console.log('lyssnar på', gren);
+    logg('lyssnar på', gren);
     let buf = '';
     for await (const bit of s.body.pipeThrough(new TextDecoderStream())) {
       levande(); buf += bit;
@@ -78,15 +79,14 @@ async function lyssna(gren, nytt) {
 async function halligang(gren, nytt) {
   for (let paus = 2000; ;) {
     const t = Date.now();
-    try { await lyssna(gren, nytt); } catch (e) { if (e.name !== 'AbortError') console.log(e.message); }
+    try { await lyssna(gren, nytt); } catch (e) { if (e.name !== 'AbortError') logg(e.message); }
     paus = Date.now() - t > 60000 ? 2000 : Math.min(paus * 2, 300000);
     await vanta(paus);
   }
 }
 
-while (!token) try { await logga(); } catch (e) { console.log(e.message); await vanta(60000); }
-spara(); console.log('konto', h.uid, 'publik nyckel', h.vapid.publik); // inget av detta är hemligt
-if (process.argv[2] === 'konto') process.exit(0); // bara skapa kontot och nycklarna
+while (!token) try { await logga(); } catch (e) { logg(e.message); await vanta(60000); }
+if (!fs.existsSync(FIL)) spara(); logg('konto', h.uid, 'publik nyckel', h.vapid.publik); // inget av detta är hemligt
 halligang('signal', (vag, v) => { for (const [kod, plats] of signaler(vag, v)) skot(kod, plats); });
 // Hela listan kommer vid anslutning och ger inga notiser, bara det som läggs till sedan.
 halligang('push', (vag, v) => {

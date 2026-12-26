@@ -9,6 +9,7 @@ Ett pusselspel för 1–2 spelare i mobilen. Fyll formen helt med bitarna, så s
 - **Match:** 3, 5 eller 7 ronder på Lätt, Medel, Svår eller Stigande. Båda får samma banor och spelar när de vill. Snabbast vinner ronden, flest ronder vinner matchen, vid lika avgör sammanlagd tid. Den andras tid visas först när man själv har spelat ronden.
 - Bjud in med länk eller kod. Matcherna ligger i en lista på startsidan. Revansch utan ny länk.
 - Rotera med ett tryck eller genom att vrida med två fingrar.
+- **Notis när motståndaren har spelat klart:** slås på i matchen eller under Utmana någon. På iPhone måste spelet ligga på hemskärmen.
 - Svår har alltid en bit för mycket.
 
 ## Teknik
@@ -16,6 +17,8 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `js/pussel.js` skapar banorna ur ett frö (samma frö ger samma bana), `js/match.js` räknar ställningen, `js/spel.js` pusslandet, `js/app.js` vyerna, `js/nat.js` Firebase, `js/glas.js` ritar bitarna. En ny fil i `js/` måste också in i listan i `sw.js`.
 - Ändras generatorn får pågående matcher andra banor.
 - Firebase Realtime Database sparar spelare och tider. Reglerna finns i `database.rules.json` och måste läggas in i Firebase när de ändras, inställningarna i `js/firebase-config.js`. En tid kan bara skrivas en gång, av spelaren själv. Tiden mäts i mobilen, så den som vill fuska kan det.
+- `tjanst/`: notiserna. Körs på Oracle-servern i `/opt/passbit`, i samma program som Hörnstens (`hornsten/tjanst/start.js`, systemd-tjänsten `hornsten`), men med eget konto och egna nycklar i `/var/lib/private/hornsten/passbit.json`. Mobilen skriver `signal/<kod>/<plats>` i samma steg som tiden. Servern har kopior av `tjanst/`, `js/match.js`, `js/pussel.js` och `js/firebase-config.js`: ändras de, fråga David, kopiera dit, starta om bara `hornsten` och kontrollera att Bokis och kc-notify har samma processnummer. Logg: `journalctl -u hornsten`.
+- `js/notisnyckel.js`: tjänstens publika nyckel, tom stänger av notiserna.
 - `?testnat` i adressen: låtsasserver där två flikar är två spelare.
 
 ## Test
@@ -23,4 +26,5 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/webb.test.cjs <port> <bildmapp> [bredd]`: spelar igenom allt i Chromium.
 - `node test/finger.test.cjs <port>`: pusslar med pekhändelser. `vrid.test.cjs` på samma sätt: två fingrar. `node test/offline.test.cjs <port>`: spelar utan nät.
 - `node test/firebase.test.cjs <port>`: en hel match mot riktiga Firebase, när `js/nat.js` eller reglerna ändrats. Testspelarna heter något på §.
+- `node test/notis.test.js`: notisernas innehåll. `node test/notiskedja.test.cjs <port>`: hela kedjan mot riktiga servern, kontrollera tjänstens logg efteråt.
 - `node test/ikoner.cjs <port>`: ritar ikonerna.
