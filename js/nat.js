@@ -1,0 +1,61 @@
+// Nätdelen. Servern sparar spelarna och deras tider, varje mobil skapar själv samma banor ur fröet.
+import { $, minne } from './bas.js';
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.0/';
+let lager;
+
+async function firebase() {
+  const config = (await import('./firebase-config.js')).default;
+  if (!config) throw new Error('Matcher är inte påkopplade än.');
+  const [{ initializeApp }, A, D] = await Promise.all(['app', 'auth', 'database'].map((m) => import(`${SDK}firebase-${m}.js`)));
+  const app = initializeApp(config), auth = A.getAuth(app), db = D.getDatabase(app);
+  await auth.authStateReady();
+  const uid = (auth.currentUser || (await A.signInAnonymously(auth)).user).uid;
+  return {
+    uid, nu: D.serverTimestamp,
+    las: async (vag) => (await D.get(D.ref(db, vag))).val(),
+    skriv: (andring) => D.update(D.ref(db), andring),
+    lyssna: (vag, cb) => D.onValue(D.ref(db, vag), (s) => cb(s.val()), () => {}),
+    vakna: () => { D.goOffline(db); D.goOnline(db); }, // efter sömn kan uppkopplingen vara död utan att det märks
+  };
+}
+export const vakna = async () => { if (lager) (await lager).vakna(); };
+export function anslut() {
+  lager ??= (new URLSearchParams(location.search).has('testnat') ? import('../test/latsasnat.js').then((m) => m.default()) : firebase()).catch((e) => { lager = null; throw e; });
+  return lager;
+}
+const slumpa = (tecken, n) => Array.from(crypto.getRandomValues(new Uint32Array(n)), (x) => tecken[x % tecken.length]).join('');
+
+export async function skapaMatch(namn, niva, antal, forra) {
+  const n = await anslut(), kod = slumpa('ABCDEFGHJKLMNPQRSTUVWXYZ', 6);
+  await n.skriv({
+    [`matcher/${kod}/info`]: { fro: slumpa('abcdefghjkmnpqrstuvwxyz23456789', 8), niva, antal, skapad: n.nu() },
+    [`matcher/${kod}/spelare/0`]: { uid: n.uid, namn }, [`mina/${n.uid}/${kod}`]: n.nu(),
+    ...(forra ? { [`matcher/${forra}/revansch`]: kod } : {}),
+  });
+  return kod;
+}
+export const minPlats = (m, uid) => [0, 1].find((p) => m?.spelare?.[p]?.uid === uid);
+export async function gaMed(kod, namn) {
+  const n = await anslut();
+  try { await n.skriv({ [`matcher/${kod}/spelare/1`]: { uid: n.uid, namn }, [`mina/${n.uid}/${kod}`]: n.nu() }); } catch (e) {
+    if (minPlats(await n.las('matcher/' + kod), n.uid) === undefined) throw new Error('Någon annan hann före, matchen är full.');
+  }
+}
+// Tiden sparas först i mobilen och skickas sedan. Saknas nät skickas den nästa gång appen öppnas.
+export function sparaTid(kod, plats, r, ms) {
+  const o = minne.las('osant') || {}; (o[kod] ??= { plats, tider: {} }).tider[r] = ms; minne.spara('osant', o);
+  return skickaOsant();
+}
+export const osant = (kod) => minne.las('osant')?.[kod]?.tider || {};
+export async function skickaOsant() {
+  const o = minne.las('osant'); if (!o || !Object.keys(o).length) return;
+  const n = await anslut();
+  for (const [kod, { plats, tider }] of Object.entries(o)) for (const [r, ms] of Object.entries(tider)) {
+    const vag = `matcher/${kod}/tider/${plats}/${r}`;
+    // Nekas skrivningen fast tiden redan finns har den kommit fram tidigare.
+    try { await n.skriv({ [vag]: ms }); } catch (e) { if (await n.las(vag) === null) throw e; }
+    const nu = minne.las('osant') || {}; delete nu[kod]?.tider[r];
+    if (nu[kod] && !Object.keys(nu[kod].tider).length) delete nu[kod];
+    minne.spara('osant', nu);
+  }
+}
