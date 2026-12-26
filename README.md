@@ -2,6 +2,8 @@
 
 Ett pusselspel för 1–2 spelare i mobilen. Fyll formen helt med bitarna, så snabbt du kan.
 
+**Spela:** https://vg1414.github.io/passbit/
+
 ## Funktioner
 - **Spela själv:** dagens bana (samma för alla) och träning på Lätt, Medel och Svår med rekord. Fungerar utan internet.
 - **Match:** 3, 5 eller 7 ronder på Lätt, Medel, Svår eller Stigande. Båda får samma banor och spelar när de vill. Snabbast vinner ronden, flest ronder vinner matchen, vid lika avgör sammanlagd tid. Den andras tid visas först när man själv har spelat ronden.
