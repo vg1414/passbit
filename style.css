@@ -147,6 +147,7 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 #klar { display: grid; gap: 10px; animation: in .4s .25s backwards; } #klarText { text-align: center; font-weight: 570; min-height: 24px; }
 #effekter { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 
+#varldsbyte { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 8; touch-action: none; }
 #skugga { position: fixed; inset: 0; z-index: 10; background: rgba(6,10,9,.62); animation: in .25s; touch-action: none; }
 #ark { position: fixed; z-index: 11; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 480px; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: 10px 20px calc(env(safe-area-inset-bottom) + 22px); border-radius: 24px 24px 0 0; background: #1f2c29; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 -20px 50px rgba(0,0,0,.4); animation: upp .4s var(--ut); transition: transform .22s var(--ut); }
 #ark.drar { transition: none; }

@@ -9,6 +9,7 @@ import { spelaRegelfilm } from './regelfilm.js';
 import { arKlar, attLagga, bildFor, gerBitar, kanLaggas, klara, sparaKlar } from './framsteg.js';
 import * as Album from './album.js';
 import { franKod, slaIhop, tillKod } from './flytt.js';
+import { varldsbyte } from './varldsbyte.js';
 
 const nasta = () => Math.min(SISTA, klara() + 1), farg = (n) => (n * 7 + 2) % 6, BLOCK = [[0, 0], [1, 0], [0, 1], [1, 1]];
 const FORMER = VARLDAR.map((_, v) => varldsform(v));
@@ -34,9 +35,9 @@ function ritaResa() {
   $('tillAlbum').classList.toggle('nytt', attLagga() >= 0); $('tillAlbum').onclick = Album.oppna;
   const n = nasta(), knappen = $('resaSpela');
   if (k >= SISTA) { knappen.textContent = 'Hela resan är klar'; knappen.disabled = true; } else { knappen.disabled = false; knappen.textContent = varldFor(n) === varld ? `Spela nivå ${n}` : `Till ${VARLDAR[varldFor(n)].namn}`; }
-  knappen.onclick = () => { if (varldFor(n) === varld) startaNiva(n); else { nyss = 0; varld = varldFor(n); ritaResa(); } };
+  knappen.onclick = () => { if (varldFor(n) === varld) startaNiva(n); else bytVarld(varldFor(n), k === varldFor(n) * 10); }; // första gången man kommer till världen får resan ta lite tid
   $('varldar').replaceChildren(...VARLDAR.map((q, i) => {
-    const oppen = i <= varldFor(n), b = knapp('', 'varld' + (oppen ? '' : ' stangd'), () => { if (!oppen) return notis(`Öppnas när du har klarat nivå ${i * 10}`); nyss = 0; varld = i; ritaResa(); }), c = el('canvas');
+    const oppen = i <= varldFor(n), b = knapp('', 'varld' + (oppen ? '' : ' stangd'), () => { if (!oppen) return notis(`Öppnas när du har klarat nivå ${i * 10}`); if (i !== varld) bytVarld(i, false); }), c = el('canvas');
     b.setAttribute('aria-pressed', i === varld); b.setAttribute('aria-label', `Värld ${i + 1}, ${q.namn}${oppen ? '' : ', låst'}`); b.append(c, el('span', '', q.namn));
     const f = FORMER[i], r = Math.min(56 / f.b, 50 / f.h), x = duk(c, 56, 50), klar = k - i * 10; x.translate((56 - f.b * r) / 2, (50 - f.h * r) / 2);
     [...f.rutor.map((q2, j) => [q2, j + 1]), ...BLOCK.map(([a, d]) => [[f.jatte[0] + a, f.jatte[1] + d], 10])].forEach(([[a, d], nr]) => { x.fillStyle = nr <= klar && arKlar(i * 10 + nr) ? ['#bad65c', '#f492b0', '#68c6ec', '#f0ce8e', '#b2a0f4', '#80e2b6'][farg(i * 10 + nr)] : 'rgba(255,255,255,.2)'; x.beginPath(); x.roundRect(a * r + 0.5, d * r + 0.5, r - 1, r - 1, r * 0.22); x.fill(); });
@@ -46,9 +47,15 @@ function ritaResa() {
   ritaKarta();
 }
 
+function bytVarld(till, lang) {
+  const q = $('resaKarta').getBoundingClientRect(), brickor = []; // de klarade nivåerna lossnar från kartan
+  if (g) for (let n = varld * 10 + 1; n <= varld * 10 + 10; n++) if (arKlar(n)) { const [[a, d], st] = mal(n); brickor.push({ x: q.left + g.x + (a + st / 2) * g.r, y: q.top + g.y + (d + st / 2) * g.r, r: g.r, celler: st === 2 ? BLOCK : [[0, 0]], farg: farg(n) }); }
+  if (lang && !stilla) $('resaKarta').style.opacity = 0; // bitarna flyger iväg, de ska inte ligga kvar också
+  varldsbyte(till, brickor, lang, () => { nyss = 0; varld = till; ritaResa(); });
+}
 const mal = (n) => { const f = FORMER[varldFor(n)]; return arJatte(n) ? [f.jatte, 2] : [f.rutor[(n - 1) % 10], 1]; };
 function ritaKarta() {
-  cancelAnimationFrame(bild);
+  cancelAnimationFrame(bild); $('resaKarta').style.opacity = '';
   const c = $('resaKarta'), W = c.clientWidth, H = c.clientHeight, f = FORMER[varld], r = Math.min((W - 16) / f.b, (H - 16) / f.h, 74), nu = nasta(), k = klara(), ny = nyss, t0 = performance.now(); if (!W || !H) return;
   g = { r, x: (W - f.b * r) / 2, y: (H - f.h * r) / 2 };
   c.setAttribute('aria-label', `${VARLDAR[varld].namn}, nivå ${varld * 10 + 1} till ${varld * 10 + 10}. Klarade: ${$('resaInfo').textContent.match(/(\d+) av/)[1]}.`);
@@ -71,14 +78,11 @@ function ritaKarta() {
     if (t < slut) bild = requestAnimationFrame(ett); else nyss = 0;
   })(t0);
 }
-function siffra(x, n, s, ljus) {
-  const f = ljus ? 'rgba(16,22,15,.85)' : 'rgba(236,244,240,.55)', special = reglerFor(n).length, m = s / 2; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = f;
-  const text = (y, px) => { x.font = `700 ${px}px system-ui, -apple-system, sans-serif`; x.fillText(n, m, y); };
-  if (arJatte(n)) { // krona
-    const b = s * 0.17, y = m - s * 0.1; x.save(); x.fillStyle = ljus ? f : '#f0ce8e'; x.beginPath(); x.moveTo(m - b, y + b * 0.7); [[-1, -0.5], [-0.45, 0.05], [0, -0.8], [0.45, 0.05], [1, -0.5], [1, 0.7]].forEach(([i, j]) => x.lineTo(m + b * i, y + b * j)); x.closePath(); x.fill(); x.restore(); text(m + s * 0.17, s * 0.19);
-  } else if (special) { // stjärna med fyra uddar: nivån har en egen regel
-    const b = s * 0.21, y = m - s * 0.14; x.save(); x.fillStyle = ljus ? f : '#f0ce8e'; x.beginPath(); for (let i = 0; i < 8; i++) { const v = (i * Math.PI) / 4 - Math.PI / 2, l = i % 2 ? b * 0.38 : b; x.lineTo(m + Math.cos(v) * l, y + Math.sin(v) * l); } x.closePath(); x.fill(); x.restore(); text(m + s * 0.25, s * 0.27);
-  } else text(m + 1, s * 0.36);
+function siffra(x, n, s, ljus) { // alla siffror är lika stora. Stjärnan (egen regel) och kronan (jättenivå) ligger svagt bakom.
+  const m = s / 2, r = arJatte(n) ? s / 2 : s; x.save(); x.fillStyle = ljus ? 'rgba(16,22,15,.2)' : 'rgba(240,206,142,.3)'; x.lineJoin = 'round'; x.beginPath();
+  if (arJatte(n)) { const b = s * 0.31, y = m - s * 0.02; x.moveTo(m - b, y + b * 0.72); [[-1, -0.5], [-0.45, 0.05], [0, -0.8], [0.45, 0.05], [1, -0.5], [1, 0.72]].forEach(([i, j]) => x.lineTo(m + b * i, y + b * j)); x.closePath(); x.fill(); }
+  else if (reglerFor(n).length) { const b = s * 0.44; for (let i = 0; i < 8; i++) { const v = (i * Math.PI) / 4 - Math.PI / 2, l = i % 2 ? b * 0.4 : b; x.lineTo(m + Math.cos(v) * l, m + Math.sin(v) * l); } x.closePath(); x.fill(); }
+  x.restore(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ljus ? 'rgba(16,22,15,.88)' : 'rgba(236,244,240,.62)'; x.font = `700 ${r * 0.36}px system-ui, -apple-system, sans-serif`; x.fillText(n, m, m + 1 + (arJatte(n) ? s * 0.045 : 0));
 }
 $('resaKarta').addEventListener('click', (e) => {
   if (!g) return; const q = e.currentTarget.getBoundingClientRect(), a = (e.clientX - q.left - g.x) / g.r, d = (e.clientY - q.top - g.y) / g.r;
