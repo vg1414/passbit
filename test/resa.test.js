@@ -7,11 +7,12 @@ const sett = new Set(), svar = [0]; let langst = 0;
 for (let n = 1; n <= SISTA; n++) {
   const t = performance.now(), b = byggNiva(n); langst = Math.max(langst, performance.now() - t);
   assert.ok(b, 'nivå ' + n); assert.deepEqual(b, byggNiva(n)); const st = steg(b); svar.push(st.n); assert.ok(st.losningar >= 1 && st.losningar <= mattFor(n).losningar, 'lösningar ' + n); sett.add(JSON.stringify(b.form));
-  assert.deepEqual(b.losning.flatMap((l) => l.celler.map(String)).sort(), b.form.map(String).sort());
+  assert.deepEqual([...b.losning.flatMap((l) => l.celler.map(String)), ...(b.lucka ? [String(b.lucka)] : [])].sort(), b.form.map(String).sort());
   for (const l of b.losning) {
     const c = JSON.stringify(normera(l.celler)), bit = b.bitar[l.bit].celler;
     assert.ok(allaLagen(bit).some((q) => JSON.stringify(normera(q)) === c));
   }
+  assert.equal(b.lucka !== undefined, b.regler.includes('lucka'));
   if (b.dimma) assert.ok(synligt([b.dimma]).filter((k) => b.form.map(String).includes(k)).length >= 2);
   assert.equal(b.bitar.length, mattFor(n).antal + mattFor(n).extra); assert.ok(b.bitar.length <= 8);
 }

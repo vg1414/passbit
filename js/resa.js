@@ -9,30 +9,40 @@ export const VARLDAR = [
 ].map(([namn, ljus, mork]) => ({ namn, ljus, mork }));
 export const varldFor = (n) => Math.floor((n - 1) / 10);
 
-// Reglerna får aldrig ge ledtrådar om lösningen, då blir nivån lättare i stället för svårare.
+// En regel ska ge mer att pröva eller mindre att se. Den får aldrig ge en ledtråd, då blir nivån lättare.
 export const REGLER = {
   roran: ['Röran', 'Flera bitar hör inte hemma i formen. Lista ut vilka.'],
-  dimma: ['Dimma', 'Delar av formen är dolda. Lägg en bit intill, så lättar dimman.'],
-  lim: ['Lim', 'En lagd bit sitter fast. Blir det fel får du börja om.'],
-  virvel: ['Virvel', 'Varje gång du lägger en bit snurrar de andra ett kvarts varv.'],
+  dimma: ['Dimma', 'Du ser bara runt biten du lade senast. Försök minnas resten av formen.'],
+  dubbel: ['Dubbelform', 'Två former ska fyllas med samma bitar. Vilken bit hör till vilken form?'],
+  lucka: ['Luckan', 'Formen har en ruta för mycket. En ruta ska bli tom, och du avgör vilken.'],
 };
 // Var femte nivå som inte är en jättenivå. Först en regel i taget, sedan två och till sist tre.
-const SPECIAL = [['roran'], ['dimma'], ['lim'], ['virvel'], ['roran', 'dimma'], ['lim', 'virvel'], ['dimma', 'lim'], ['roran', 'lim'], ['dimma', 'virvel'], ['roran', 'dimma', 'lim']];
+const SPECIAL = [['roran'], ['dimma'], ['dubbel'], ['lucka'], ['roran', 'dimma'], ['roran', 'dubbel'], ['dimma', 'lucka'], ['dubbel', 'lucka'], ['dimma', 'dubbel'], ['roran', 'dimma', 'lucka']];
 export const reglerFor = (n) => (n % 10 === 5 ? SPECIAL[varldFor(n)] : []);
 export const arJatte = (n) => n % 10 === 0;
 
 export function mattFor(n) {
-  const v = varldFor(n), jatte = arJatte(n), regler = reglerFor(n), roran = regler.includes('roran');
+  const v = varldFor(n), jatte = arJatte(n), regler = reglerFor(n), roran = regler.includes('roran'), dubbel = regler.includes('dubbel');
   let antal = jatte ? Math.min(8, 5 + Math.floor(v / 2)) : n < 5 ? 3 : n < 16 ? 4 : n < 36 ? 5 : n < 66 ? 6 : 7;
-  let extra = jatte ? 0 : roran ? 2 : n > 80 ? 1 : n > 50 ? n % 2 : n > 20 ? +(n % 3 === 0) : 0;
+  let extra = jatte ? 0 : roran ? (dubbel ? 3 : 2) : n > 80 ? 1 : n > 50 ? n % 2 : n > 20 ? +(n % 3 === 0) : 0;
   if (antal + extra > 8) antal = 8 - extra; // fler bitar får inte plats i hyllan
-  return { antal, extra, minst: Math.round(antal * 4.4), bredd: antal > 6 ? 7 : antal > 3 ? 6 : 5, hojd: antal > 6 ? 7 : antal > 3 ? 6 : 5, losningar: v === 0 ? 40 : jatte ? 12 : v < 3 ? 6 : v < 6 ? 4 : 3 };
+  if (dubbel) return { antal, extra, dubbel, minst: Math.round(antal * 4.2), bredd: 4, hojd: 6, losningar: 6 };
+  return { antal, extra, minst: Math.round(antal * 4.4), bredd: antal > 6 ? 7 : antal > 3 ? 6 : 5, hojd: antal > 6 ? 7 : antal > 3 ? 6 : 5, losningar: regler.includes('lucka') ? 8 : v === 0 ? 40 : jatte ? 12 : v < 3 ? 6 : v < 6 ? 4 : 3 };
 }
 
+// En extra ruta intill formen, inom samma mått, utan att skapa hål eller växa ihop två former.
+function laggTillLucka(bana, r) {
+  const full = new Set(bana.form.map(String)), [b, h] = matt(bana.form), delar = (celler) => { const kvar = new Set(celler.map(String)); let n = 0; while (kvar.size) { n++; const ko = [[...kvar][0]]; kvar.delete(ko[0]); for (const k of ko) { const [x, y] = k.split(',').map(Number); for (const q of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].map(String)) if (kvar.delete(q)) ko.push(q); } } return n; };
+  const val = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) if (!full.has(String([x, y]))) { const ny = [...bana.form, [x, y]]; if (delar(ny) === delar(bana.form) && !hal(ny, 0, 0, b, h)) val.push([x, y]); }
+  if (!val.length) return false;
+  bana.lucka = val[Math.floor(r() * val.length)]; bana.form = normera([...bana.form, bana.lucka]); return true;
+}
 export function byggNiva(n, k = FRON[n - 1]) {
   const p = provaPussel(`resa:${n}:${k}`, mattFor(n)); if (!p) return null;
   const { r, ...bana } = p; bana.regler = reglerFor(n);
   if (bana.regler.includes('dimma')) bana.dimma = bana.form[Math.floor(r() * bana.form.length)];
+  if (bana.regler.includes('lucka') && !laggTillLucka(bana, r)) return null;
   return bana;
 }
 

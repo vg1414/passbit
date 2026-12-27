@@ -13,7 +13,7 @@ const [, , port, ut, bredd = '375'] = process.argv;
   async function los(max = 99) {
     let n = 0;
     for (const l of (await lage()).losning) {
-      if ((await lage()).bitar[l.bit].fast || n++ >= max) continue;
+      { const q = (await lage()).bitar[l.bit]; if (q.fast || q.pos || n++ >= max) continue; }
       const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), vill = l.celler.map(([a, d]) => [a - x, d - y] + '').sort() + ''; let t;
       for (let i = 0; ; i++) { t = await lage(); if (t.bitar[l.bit].celler.map(String).sort() + '' === vill) break; assert.ok(i < 9); if (i === 4) await s.click('#vand'); else await s.mouse.click(t.ruta.x + t.mal[l.bit].x, t.ruta.y + t.mal[l.bit].y); }
       await dra(t, l); assert.ok((await lage()).bitar[l.bit].pos, 'biten ska ligga');
@@ -24,13 +24,8 @@ const [, , port, ut, bredd = '375'] = process.argv;
   for (let n = 5; n <= 95; n += 10) { // alla specialnivåer
     await klara(n - 1); await karta(); await s.click('#resaSpela'); const ark = await s.locator('#ark').isVisible(); assert.equal(ark, n <= 35, 'regeln förklaras första gången: ' + n); if (ark) { assert.ok(await s.locator('.regelfilm').first().isVisible()); await s.click('text=Nu kör vi'); }
     if (n === 5) { assert.equal((await lage()).bitar.length - (await lage()).losning.length, 2, 'två bitar för mycket'); await s.click('#regelrad'); await s.waitForTimeout(400); await bild('regel'); await s.click('text=Fortsätt'); }
-    if (n === 25) { // lim: en lagd bit går inte att flytta, men Börja om lossar allt
-      await los(1); const t = await lage(), i = t.bitar.findIndex((q) => q.pos), pos = t.bitar[i].pos, [a, d] = t.bitar[i].celler[0], x = t.ruta.x + t.g.x + (pos[0] + a + 0.5) * t.g.r, y = t.ruta.y + t.g.y + (pos[1] + d + 0.5) * t.g.r;
-      await s.mouse.click(x, y); await s.mouse.move(x, y); await s.mouse.down(); await s.mouse.move(x, y + 150, { steps: 3 }); await s.mouse.up(); assert.deepEqual((await lage()).bitar[i].pos, pos, 'limmad'); await s.click('text=Börja om'); assert.equal((await lage()).bitar[i].pos, null);
-    }
-    if (n === 35) { // virvel: de andra bitarna snurrar när en läggs
-      const fore = await lage(); await los(1); const efter = await lage(), lagd = efter.bitar.findIndex((q) => q.pos); assert.ok(efter.bitar.some((q, i) => i !== lagd && q.celler.map(String).sort() + '' !== fore.bitar[i].celler.map(String).sort() + ''), 'snurrar'); await s.click('#tom');
-    }
+    if (n === 25) await bild('dubbel');
+    if (n === 35) await bild('lucka');
     if (n === 15) { await los(2); await s.waitForTimeout(900); await bild('dimma'); await s.reload(); await s.click('[data-till=sjalv]'); await s.click('[data-till=resa]'); await s.click('#resaSpela'); assert.equal((await lage()).bitar.filter((q) => q.pos).length, 2, 'ligger kvar efter omladdning'); await s.click('#tom'); assert.equal((await lage()).bitar.filter((q) => q.pos).length, 0); }
     if (n === 95) { await s.waitForTimeout(400); await bild('tre'); }
     await los(); await s.locator('#klar').waitFor(); assert.equal(await s.evaluate(() => JSON.parse(localStorage['pb-resa']).klara), n);
