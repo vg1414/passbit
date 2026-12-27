@@ -25,9 +25,9 @@
   <p class="ingress">Alla bitar har en plats. Hitta den först.</p>
   <section id="matcher" hidden><h2>Dina matcher</h2><div id="matchLista" class="lista"></div></section>
   <div class="knappar">
-    <button class="knapp ljus" data-till="ny">Utmana någon</button>
-    <button class="knapp ljus sand" data-till="sjalv">Spela själv</button>
-    <div class="par"><button id="startTopp" class="knapp" data-till="topp"><svg aria-hidden="true"><use href="#i-pall"/></svg>Topplista</button><button class="knapp" data-ark="regler">Så spelar man</button></div>
+    <button class="kort startkort" data-till="sjalv"><canvas id="kortSjalv" aria-hidden="true"></canvas><span class="korttext"><b>Spela själv</b><small>Resan, dagens bana och träning</small></span></button>
+    <button class="kort startkort utmana" data-till="ny"><canvas id="kortUtmana" aria-hidden="true"></canvas><span class="korttext"><b>Utmana någon</b><small>Samma banor, snabbast vinner</small></span></button>
+    <div class="par"><button id="startTopp" class="kort toppkort" data-till="topp"><canvas id="kortStartTopp" aria-hidden="true"></canvas><b>Topplista</b></button><button class="knapp" data-ark="regler">Så spelar man</button></div>
   </div>
   <footer><button id="tillKontakt" data-till="kontakt" hidden><svg aria-hidden="true"><use href="#i-brev"/></svg>Skriv till David</button>Made by: David Hefner</footer>
 </main>
@@ -50,11 +50,11 @@
 
 <main id="sjalv" class="vy" hidden>
   <header><button class="ikon" data-till="start" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Spela själv</h2></header>
-  <button class="knapp ljus tva" data-till="resa">Resan<small id="resaText"></small></button>
-  <button id="dagens" class="knapp ljus sand tva">Dagens bana<small id="dagText"></small></button>
-  <button id="tillTopp" class="knapp" data-till="topp" hidden><svg aria-hidden="true"><use href="#i-pall"/></svg>Topplista</button>
-  <h4>Träna<span>Rekord</span></h4>
-  <div id="nivaer" class="lista"></div>
+  <button class="kort" data-till="resa"><canvas id="kortResa" aria-hidden="true"></canvas><span class="korttext"><b>Resan</b><small id="resaText"></small><span id="resaSteg" aria-hidden="true"></span></span></button>
+  <button id="dagens" class="kort dagkort"><canvas id="kortDag" aria-hidden="true"></canvas><span class="korttext"><b>Dagens bana</b><small id="dagText"></small><em id="dagSvit" hidden></em></span></button>
+  <button id="tillTopp" class="kort toppkort" data-till="topp" hidden><canvas id="kortTopp" aria-hidden="true"></canvas><b>Topplista</b></button>
+  <h4>Träna</h4>
+  <div id="nivaer"></div>
   <footer>Made by: David Hefner</footer>
 </main>
 
@@ -64,6 +64,7 @@
   <div class="yta"><canvas id="resaKarta" role="img"></canvas></div>
   <div id="varldar"></div>
   <button id="resaSpela" class="knapp ljus"></button>
+  <button id="flytta" class="lank">Flytta Resan till en annan enhet</button>
   <footer>Made by: David Hefner</footer>
 </main>
 
@@ -146,6 +147,15 @@
   <p class="info">På dator: R roterar och F vänder medan du drar.</p>
   <p class="info">Spelet räknar hur många som spelar, utan namn.</p>
 </template>
+<template id="t-flytt">
+  <h3>Flytta Resan</h3>
+  <p class="info luft">Appen på hemskärmen och Safari sparar var för sig. Med koden får du samma nivåer på båda. Inget du har klarat försvinner.</p>
+  <p class="info">Kod från den här enheten</p>
+  <button id="flyttKod" class="flyttkod" aria-label="Kopiera koden"></button>
+  <div class="eller luft">eller hämta hit</div>
+  <div class="rad"><input id="flyttIn" class="namnfalt" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod från den andra" aria-label="Kod från den andra enheten"><button id="flyttHamta" class="knapp ljus">Hämta</button></div>
+  <p id="flyttInfo" class="info" role="status"></p>
+</template>
 <template id="t-hem">
   <h3>Lägg till på hemskärmen</h3>
   <p class="info">Då får Passbit en egen ikon, som en vanlig app. Det är gratis och tar nästan ingen plats.</p>
@@ -159,7 +169,7 @@
   <div id="enheter" class="segment" role="group" aria-label="Välj enhet"></div>
   <canvas id="hemFilm" role="img" aria-label="Film som visar stegen nedan"></canvas>
   <ol id="hemSteg" class="regler"></ol>
-  <p id="hemEgen" class="info">Appen på hemskärmen är en egen spelare. Rekord och matcher från Safari följer inte med, så gör det gärna innan du börjar en match. Bjuds du in med en länk: skriv in matchkoden i appen.</p>
+  <p id="hemEgen" class="info">Appen på hemskärmen är en egen spelare. Rekord och matcher från Safari följer inte med, så gör det gärna innan du börjar en match. Resan flyttar du med en kod, längst ner på kartan. Bjuds du in med en länk: skriv in matchkoden i appen.</p>
 </template>
 <svg hidden>
   <symbol id="i-klocka" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/></symbol>

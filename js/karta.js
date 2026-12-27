@@ -8,6 +8,7 @@ import { idag } from './topplista.js';
 import { spelaRegelfilm } from './regelfilm.js';
 import { arKlar, attLagga, bildFor, gerBitar, kanLaggas, klara, sparaKlar } from './framsteg.js';
 import * as Album from './album.js';
+import { franKod, slaIhop, tillKod } from './flytt.js';
 
 const nasta = () => Math.min(SISTA, klara() + 1), farg = (n) => (n * 7 + 2) % 6, BLOCK = [[0, 0], [1, 0], [0, 1], [1, 1]];
 const FORMER = VARLDAR.map((_, v) => varldsform(v));
@@ -95,6 +96,14 @@ function startaLuft() { // små ljuskorn som stiger långsamt i bakgrunden
 }
 
 // ---------- En nivå ----------
+$('flytta').onclick = () => {
+  oppnaArk('flytt'); const har = () => ({ klara: klara(), hoppade: minne.las('resa')?.hoppade || [], bilder: minne.las('bilder') || [] }), kod = tillKod(har()); $('flyttKod').textContent = `${kod.slice(0, 3)} ${kod.slice(3)}`;
+  $('flyttKod').onclick = async () => { try { await navigator.clipboard.writeText(kod); $('flyttInfo').textContent = 'Koden är kopierad'; } catch { $('flyttInfo').textContent = 'Skriv av koden på den andra enheten'; } };
+  $('flyttHamta').onclick = () => {
+    const ny = franKod($('flyttIn').value); if (!ny) { $('flyttInfo').textContent = 'Koden stämmer inte. Kolla att alla sex tecken är rätt.'; return; }
+    const { bilder, ...resa } = slaIhop(har(), ny); minne.spara('resa', resa); minne.spara('bilder', bilder); nyss = 0; stangArk(); visa('resa'); notis(resa.klara ? `Klart! Du har kommit till nivå ${Math.min(SISTA, resa.klara + 1)}` : 'Klart!');
+  };
+};
 const lador = () => { const t = tips(minne.las('tips'), idag()); minne.spara('tips', t); return t; };
 function startaNiva(n) {
   const pussel = byggNiva(n), regler = reglerFor(n), v = varldFor(n); farga(v); iResan = true;

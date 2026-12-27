@@ -19,3 +19,6 @@
 - Räknare för hur många som spelar (utan namn) och Skriv till David på startsidan, högst fem meddelanden per dag. Siffrorna och meddelandena visas i Spelkollen.
 - Skriv till David ser ut som ett brev med frimärke, som flyger iväg när man skickar.
 - Dubbeltryck på en bit vänder den.
+- Spela själv har fått nya kort: Resan visar världen man är i, Dagens bana ett kalenderblad och träningen sina bitar.
+- Resan kan flyttas till en annan enhet med en kod på sex tecken, till exempel från Safari till appen på hemskärmen.
+- Startsidan: Spela själv ligger först, och knapparna har fått egna illustrationer. Topplistan har en liten prispall.

@@ -8,6 +8,7 @@ import * as Topp from './topplista.js';
 import './guide.js';
 import * as Karta from './karta.js';
 import * as Album from './album.js';
+import { ritaKort, ritaStart, slutaSjalv, tillMidnatt, traningskort } from './sjalv.js';
 import { besok } from './besok.js';
 import { ritaKontakt } from './kontakt.js';
 import { duk, ritaMotiv } from './glas.js';
@@ -37,14 +38,13 @@ const { idag } = Topp;
 const igar = (d) => new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
 function ritaSjalv() {
   const d = minne.las('dag') || {}, gjord = d.datum === idag(), svit = gjord || d.datum === igar(idag()) ? d.svit || 0 : 0;
-  $('dagText').textContent = (gjord ? 'Klar: ' + klocka(d.tid) : 'Samma bana för alla') + (svit > 1 ? ` · ${svit} dagar i rad` : '');
+  $('dagText').textContent = gjord ? `${d.tid < GAVUPP ? 'Klar på ' + klocka(d.tid) : 'Uppgiven'}\nNy bana om ${tillMidnatt()}` : 'Samma bana för alla';
+  $('dagSvit').textContent = `${svit} dagar i rad`; $('dagSvit').hidden = svit < 2;
   $('dagens').disabled = gjord; $('tillTopp').hidden = !Topp.PA;
   $('resaText').textContent = Karta.status();
   const rek = minne.las('rekord') || {};
-  $('nivaer').replaceChildren(...NIVAER.map((n, i) => {
-    const k = knapp('', 'rad-knapp', () => traning(i)), t = el('span', 'n', n.namn);
-    t.append(el('small', '', n.text)); k.append(t, el('span', 'tid', rek[i] ? klocka(rek[i]) : '')); return k;
-  }));
+  $('nivaer').replaceChildren(...NIVAER.map((n, i) => traningskort(i, rek[i], () => traning(i))));
+  ritaKort(gjord, d.tid);
 }
 $('dagens').onclick = () => {
   const datum = idag(); bakat = () => visa('sjalv');
@@ -188,7 +188,7 @@ addEventListener('vy', ({ detail: vy }) => {
   Topp.slutaTopp(); if (vy === 'topp') Topp.ritaTopp();
   Karta.byt(vy); Album.slutaAlbum(); if (vy === 'album') Album.ritaAlbum();
   if (vy === 'kontakt') ritaKontakt();
-  if (vy === 'sjalv') ritaSjalv();
+  if (vy === 'sjalv') ritaSjalv(); else if (vy === 'start') ritaStart(); else slutaSjalv();
   if (vy === 'match' || vy === 'ny') Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy === 'ny') $('namn').value = minne.las('namn') || '';
 });
