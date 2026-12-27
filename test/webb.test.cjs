@@ -41,6 +41,7 @@ const [, , port, ut, bredd = '375'] = process.argv, url = `http://localhost:${po
   await e.locator('text=Spela rond 1').waitFor(); assert.equal(await e.locator('.rond >> text=Klar').count(), 2); await bild(e, 'match');
   await e.click('text=Spela rond 1'); await e.click('#geUpp'); await e.click('#ark >> text=Visa lösningen >> nth=1'); assert.match(await e.locator('#klarText').textContent(), /Ronden går till Kim/);
   await e.click('text=Nästa rond'); await los(e); await e.click('text=Nästa rond'); await los(e); await e.click('text=Till matchen');
+  await a.bringToFront(); // en sida i bakgrunden får musrörelserna för långsamt, då räknas ett drag som håll inne
   await a.click('text=Spela rond 3'); await los(a); await a.click('text=Till matchen'); await a.locator('text=/vann matchen/').waitFor(); await bild(a, 'slut');
   await a.click('text=Revansch'); await a.locator('text=Spela rond 1').waitFor(); await e.click('text=Till revanschen'); await e.locator('text=Spela rond 1').waitFor(); assert.match(await e.locator('#matchRubrik').textContent(), /Kim/);
   await a.click('#match .ikon'); await a.locator('.parti').nth(1).waitFor(); await a.waitForTimeout(1700); await bild(a, 'lista');

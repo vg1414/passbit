@@ -12,9 +12,9 @@ const assert = require('assert/strict'), { chromium } = require('./pw.cjs'), [, 
     }
     await s.locator('#klar').waitFor({ timeout: 3000 });
   }
-  await s.goto(`http://localhost:${port}/?regeltest`); await s.locator('#regeltest').waitFor(); await bild('sida'); assert.equal(await s.locator('.kort').count(), 5);
+  await s.goto(`http://localhost:${port}/?regeltest`); await s.locator('#regeltest').waitFor(); await bild('sida'); assert.equal(await s.locator('.regelkort').count(), 5);
   for (let i = 0; i < 5; i++) for (const svar of [0, 2]) {
-    await s.locator('.kort').nth(i).locator('.knapp').nth(svar).click();
+    await s.locator('.regelkort').nth(i).locator('.knapp').nth(svar).click();
     if (i && !svar) { await s.waitForTimeout(i === 1 ? 5200 : i === 4 ? 3600 : 400); await bild('film' + i); await s.click('text=Nu kör vi'); }
     await s.locator('#spel').waitFor(); await s.waitForTimeout(300); if (svar) await bild('spel' + i);
     if (i === 4) { assert.match(await s.locator('#regelrad').textContent(), /minnet: \d/);
@@ -30,6 +30,6 @@ const assert = require('assert/strict'), { chromium } = require('./pw.cjs'), [, 
     if (i === 4) { const { losning } = await lage(); assert.equal(losning.length, svar ? 3 : 2); assert.equal((await lage()).sedda.length, 0, 'helt dold'); }
     await los(); await s.click('text=Till testsidan');
   }
-  await s.locator('.kort').nth(1).locator('text=Behåll').click(); await s.reload(); await s.locator('#regeltest').waitFor(); assert.equal(await s.locator('.kort').nth(1).locator('[aria-pressed=true]').textContent(), 'Behåll'); assert.match(await s.locator('.kort').nth(1).textContent(), /Lätt: .*1 st.*Svår: /);
+  await s.locator('.regelkort').nth(1).locator('text=Behåll').click(); await s.reload(); await s.locator('#regeltest').waitFor(); assert.equal(await s.locator('.regelkort').nth(1).locator('[aria-pressed=true]').textContent(), 'Behåll'); assert.match(await s.locator('.regelkort').nth(1).textContent(), /Lätt: .*1 st.*Svår: /);
   assert.ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await bild('efter'); assert.deepEqual(fel, []); await b.close(); console.log('Testsidan fungerar');
 })().catch((e) => { console.error(String(e.stack).slice(0, 800)); process.exit(1); });

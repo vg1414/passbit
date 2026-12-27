@@ -6,7 +6,7 @@ import { VARIANTER, byggTest } from './regelbanor.js';
 const SVAR = ['Lätt', 'Medel', 'Svår'], TYCK = ['Behåll', 'Kanske', 'Bort'], VISAS = ['vanlig', 'sten', 'roran', 'dimma', 'minne'], sedda = new Set();
 
 export default function starta(spela) {
-  const stil = el('style', '', `#regeltest .kort { display: grid; gap: 10px; padding: 14px 16px 16px; border-radius: 18px; background: var(--yta); box-shadow: inset 0 0 0 1px var(--linje); }
+  const stil = el('style', '', `#regeltest .regelkort { display: grid; gap: 10px; padding: 14px 16px 16px; border-radius: 18px; background: var(--yta); box-shadow: inset 0 0 0 1px var(--linje); }
     #regeltest h3 { margin: 0; display: flex; justify-content: space-between; align-items: center; } #regeltest h3 button { font-size: 14px; font-weight: 500; color: var(--lime); min-height: 32px; }
     #regeltest .knapp { min-height: 46px; padding: 0 6px; font-size: 15px; } #regeltest .segment button { height: 38px; font-size: 14px; }`);
   const sida = el('main', 'vy'); sida.id = 'regeltest'; sida.hidden = true; document.head.append(stil); document.getElementById('start').before(sida);
@@ -29,7 +29,7 @@ export default function starta(spela) {
   function rita() {
     const alla = minne.las('regeltest') || {};
     sida.replaceChildren(el('h2', '', 'Testa specialreglerna'), el('p', 'info', 'Prova varje regel några gånger och välj vad du tycker. Jämför gärna med en vanlig bana på samma svårighet.'), ...VISAS.map((regel) => {
-      const kort = el('div', 'kort'), h = el('h3', '', VARIANTER[regel][0]), rad = el('div', 'par'), r = alla[regel] || {}; kort.append(h, el('p', 'info', VARIANTER[regel][1]), rad);
+      const kort = el('div', 'regelkort'), h = el('h3', '', VARIANTER[regel][0]), rad = el('div', 'par'), r = alla[regel] || {}; kort.append(h, el('p', 'info', VARIANTER[regel][1]), rad);
       if (regel !== 'vanlig') h.append(knapp('Se filmen', '', () => film(regel)));
       SVAR.forEach((s, i) => rad.append(knapp(s, 'knapp', () => kor(regel, i))));
       const tider = (r.tider || []).map((t, i) => (t.length ? `${SVAR[i]}: ${klocka(t.reduce((a, b) => a + b) / t.length)} (${t.length} st)` : '')).filter(Boolean); if (tider.length) kort.append(el('p', 'info', 'Din tid i snitt · ' + tider.join(' · ')));

@@ -2,7 +2,7 @@
 const assert = require('assert/strict'), { chromium } = require('./pw.cjs');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), c = await b.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true }), s = await c.newPage(), fel = []; s.on('pageerror', (e) => fel.push(e.stack));
-  await s.goto(`http://localhost:${process.argv[2]}/?testnat&vand=hall`);
+  await s.goto(`http://localhost:${process.argv[2]}/?testnat`);
   await s.evaluate(async () => { const S = await import('/js/spel.js'), form = Array.from({ length: 25 }, (_, i) => [i % 5, Math.floor(i / 5)]); S.starta({ pussel: { form, bitar: [[[0, 0], [0, 1], [0, 2], [1, 2]], [[0, 0], [1, 0], [1, 1], [2, 1]]].map((celler, farg) => ({ celler, farg })), losning: [] }, rubrik: 'Test', spara: null, lugn: true, klar: () => ({ text: '', knappar: [] }) }); });
   const d = await c.newCDPSession(s), ror = (type, ...p) => d.send('Input.dispatchTouchEvent', { type, touchPoints: p.map(([x, y], id) => ({ x, y, id })) }), lage = () => s.evaluate(async () => (await import('/js/spel.js')).testlage()), K = (l) => { const x = Math.min(...l.map((q) => q[0])), y = Math.min(...l.map((q) => q[1])); return l.map(([a, e]) => [a - x, e - y] + '').sort().join(' '); }, van = (l) => K(l.map(([x, y]) => [-x, y])), rot = (l) => K(l.map(([x, y]) => [-y, x]));
   const plats = async (i) => { const t = await lage(); return [t.ruta.x + t.mal[i].x, t.ruta.y + t.mal[i].y, t.bitar[i].celler, t]; };
@@ -11,5 +11,12 @@ const assert = require('assert/strict'), { chromium } = require('./pw.cjs');
   [x, y, f] = await plats(0); for (let i = 0; i < 2; i++) { await ror('touchStart', [x, y]); await ror('touchEnd'); } assert.equal(K((await lage()).bitar[0].celler), K(f.map(([a, e]) => [-a, -e])), 'två snabba tryck roterar ett halvt varv');
   { const [x1, y1, f1, t] = await plats(1), r = t.g.r; await ror('touchStart', [x1, y1]); await ror('touchMove', [x1, y1 - 40]); await s.waitForTimeout(700); await ror('touchMove', [t.ruta.x + t.g.x + 1.5 * r, t.ruta.y + t.g.y + 2.8 * r]); await ror('touchEnd'); const e = (await lage()).bitar[1]; assert.equal(K(e.celler), K(f1), 'drag vänder inte'); assert.ok(e.pos, 'biten lades'); }
   { const [x0, y0, f0, t] = await plats(0), r = t.g.r; await ror('touchStart', [x0, y0]); await s.waitForTimeout(800); await ror('touchMove', [x0, y0 - 30]); await ror('touchMove', [t.ruta.x + t.g.x + 2.5 * r, t.ruta.y + t.g.y + 5 * r]); await ror('touchEnd'); assert.equal(K((await lage()).bitar[0].celler), van(f0), 'man kan hålla, vända och dra i samma rörelse'); }
+  { // en mobil som hackar: tiden går ut innan rörelsen eller släppet hinner märkas, men fingret var snabbt
+    const seg = (typ2) => s.evaluate(async (typ2) => {
+      const S = await import('/js/spel.js'), c = document.getElementById('plan'); document.getElementById('tom').click(); c.setPointerCapture = () => {}; const t = S.testlage(), m = t.mal[0], fore = t.bitar[0].celler, x = t.ruta.x + m.x, y = t.ruta.y + m.y, ev = (typ, dy, tid) => { const e = new PointerEvent(typ, { pointerId: 7, pointerType: 'touch', clientX: x, clientY: y + dy, bubbles: true }); Object.defineProperty(e, 'timeStamp', { value: tid }); c.dispatchEvent(e); };
+      ev('pointerdown', 0, 1000); const stopp = performance.now() + 600; while (performance.now() < stopp); await new Promise((r) => setTimeout(r, 30)); const vand = S.testlage().bitar[0].celler; ev(typ2, typ2 === 'pointermove' ? -40 : 0, 1090); const efter = S.testlage().bitar[0].celler; if (typ2 === 'pointermove') ev('pointerup', -40, 1200); return { fore, vand, efter };
+    }, typ2);
+    const drag = await seg('pointermove'); assert.equal(K(drag.vand), van(drag.fore)); assert.equal(K(drag.efter), K(drag.fore), 'ett snabbt drag vänder inte fast mobilen hackar'); const slapp = await seg('pointerup'); assert.equal(K(slapp.efter), rot(slapp.fore), 'ett snabbt tryck roterar fast mobilen hackar');
+  }
   assert.deepEqual(fel, []); await b.close(); console.log('Håll inne fungerar');
 })().catch((e) => { console.error(String(e.stack).slice(0, 700)); process.exit(1); });
