@@ -16,8 +16,9 @@ export const saknas = (bild) => nivaer(bild).find((n) => !arKlar(n)); // nivån 
 export const lagda = () => minne.las('varldsbilder') || [];
 export const kanLaggas = (bild) => vunna(bild).length === BITAR && !lagda().includes(bild);
 export const attLagga = () => MOTIV.findIndex((_, i) => kanLaggas(i)); // -1 om ingen bild väntar
-// Nästa värld öppnas först när pusslet är lagt: bildens nummer, eller -1 om vägen är fri. Den som redan har kommit längre stängs inte ute.
-export const pusselSparr = () => { const k = klara(), b = k / 10 - 1; return k && k % 10 === 0 && b < MOTIV.length && kanLaggas(b) ? b : -1; };
+// Nästa värld öppnas när alla nivåer är klarade, även de man hoppade över, och pusslet är lagt. null om vägen är fri, annars { varld, niva }: nivån som fattas, eller 0 om det är pusslet.
+// Den som redan har kommit in i nästa värld stängs inte ute.
+export function sparr() { const k = klara(), v = k / 10 - 1; if (!k || k % 10) return null; const niva = saknas(v) || 0; return niva || (v < MOTIV.length && !lagda().includes(v)) ? { varld: v, niva } : null; }
 export const sparaLagd = (bild) => minne.spara('varldsbilder', [...new Set([...lagda(), bild])]);
 // Bitar man har vunnit men inte sett landa i albumet än.
 export const osedda = (bild) => { const s = minne.las('seddaBitar')?.[bild] || []; return lagda().includes(bild) ? [] : vunna(bild).filter((i) => !s.includes(i)); };

@@ -3,7 +3,7 @@ import { $, GAVUPP, el, klocka, knapp, minne } from './bas.js';
 import { duk, ritaBit, ritaForm } from './glas.js';
 import { NIVAER, matt, skapaPussel } from './pussel.js';
 import { arJatte, infoFor, varldFor, varldsform } from './resa.js';
-import { arKlar, klara, pusselSparr } from './framsteg.js';
+import { arKlar, klara, sparr } from './framsteg.js';
 import { partikel } from './fira.js';
 import { stilla } from './effekter.js';
 import { idag } from './topplista.js';
@@ -14,8 +14,9 @@ const lagg = (x, s, a, b) => x.drawImage(s.c, a, b, s.b, s.h);
 let ruta = 0;
 export const slutaSjalv = () => cancelAnimationFrame(ruta);
 
+const framme = () => { const s = sparr(); return s ? s.niva || klara() : klara() + 1; }; // fattas en nivå eller pusslet är man kvar i den gamla världen
 function resan(c) {
-  const W = c.clientWidth, H = c.clientHeight, x = duk(c, W, H), n = klara() + (pusselSparr() < 0), v = varldFor(n), varld = infoFor(v), f = varldsform(v), r = Math.min((H - 26) / f.h, 30), fx = W - f.b * r - 26, fy = (H - f.h * r) / 2, form = [...f.rutor, ...BLOCK.map(([a, d]) => [f.jatte[0] + a, f.jatte[1] + d])];
+  const W = c.clientWidth, H = c.clientHeight, x = duk(c, W, H), n = framme(), v = varldFor(n), varld = infoFor(v), f = varldsform(v), r = Math.min((H - 26) / f.h, 30), fx = W - f.b * r - 26, fy = (H - f.h * r) / 2, form = [...f.rutor, ...BLOCK.map(([a, d]) => [f.jatte[0] + a, f.jatte[1] + d])];
   const plats = arJatte(n) ? [f.jatte[0] + 1, f.jatte[1] + 1] : [f.rutor[(n - 1) % 10][0] + 0.5, f.rutor[(n - 1) % 10][1] + 0.5];
   const botten = bild(W, H, (q) => {
     const g = q.createLinearGradient(0, 0, W, H); g.addColorStop(0, varld.mork); g.addColorStop(1, varld.ljus); q.fillStyle = g; q.fillRect(0, 0, W, H); const sk = q.createRadialGradient(W * 0.82, 0, 0, W * 0.82, 0, W * 0.7); sk.addColorStop(0, varld.glans + '66'); sk.addColorStop(1, varld.glans + '00'); q.fillStyle = sk; q.fillRect(0, 0, W, H);
@@ -89,7 +90,7 @@ function rulla(...ritare) { // 30 bilder i sekunden räcker
 }
 export const ritaStart = () => rulla(sjalvkort($('kortSjalv')), utmankort($('kortUtmana')), toppkort($('kortStartTopp')));
 export function ritaKort(gjord, tid) {
-  const n = klara() + (pusselSparr() < 0), v = varldFor(n); // väntar ett pussel är man kvar i den gamla världen
+  const n = framme(), v = varldFor(n);
   $('resaSteg').replaceChildren(...Array.from({ length: 10 }, (_, i) => { const k = v * 10 + 1 + i, s = el('i', arKlar(k) ? 'klar' : k === n ? 'nu' : ''); return s; })); $('kortResa').parentElement.style.setProperty('--glans', infoFor(v).glans);
   rulla(resan($('kortResa')), dagen($('kortDag'), gjord, tid), toppkort($('kortTopp')));
 }
