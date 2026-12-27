@@ -55,3 +55,4 @@
 - Ledtråden i Resan och pusslet har tre animationer som slumpen väljer mellan: en gnista ur lampan lyfter biten, biten går i glasskärvor som smälter ihop på rätt plats, eller en strålkastare letar upp platsen. Aldrig samma två gånger i rad.
 - Rättat: lämnar man banan medan sista ledtråden är på väg räknas den som klar när man kommer tillbaka.
 - Animationerna är lättare för mobilen: bitar, bräde och sken ritas en gång och återanvänds, i stället för att räknas om i varje bildruta. Utseendet är detsamma.
+- Skenet runt nivån man är på klipps inte längre av i kanten på kartan.

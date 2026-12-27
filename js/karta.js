@@ -64,7 +64,7 @@ function bytVarld(till, lang) {
 const mal = (n) => { const v = varldFor(n), [a, d, s] = varldsform(v).platser[n - forstaI(v)]; return [[a, d], s]; };
 function ritaKarta() {
   cancelAnimationFrame(bild); $('resaKarta').style.opacity = '';
-  const c = $('resaKarta'), W = c.clientWidth, H = c.clientHeight, f = varldsform(varld), r = Math.min((W - 16) / f.b, (H - 16) / f.h, 74), nu = sparr()?.niva || nasta(), k = klara(), ny = nyss, t0 = performance.now(); if (!W || !H) return;
+  const c = $('resaKarta'), W = c.clientWidth, H = c.clientHeight, f = varldsform(varld), r = Math.min((W - 56) / f.b, (H - 96) / f.h, 74), nu = sparr()?.niva || nasta(), k = klara(), ny = nyss, t0 = performance.now(); if (!W || !H) return;
   g = { r, x: (W - f.b * r) / 2, y: (H - f.h * r) / 2 };
   c.setAttribute('aria-label', `${infoFor(varld).namn}, nivå ${forstaI(varld)} till ${sistaI(varld)}. Klarade: ${$('resaInfo').textContent.match(/(\d+) av/)[1]}.`);
   const { form } = f, helt = ny && arJatte(ny), slut = helt ? 2600 : 700; let ringt = false;
@@ -92,8 +92,8 @@ function siffra(x, n, s, ljus) { // alla siffror är lika stora. Stjärnan (egen
   else if (reglerFor(n).length) { const b = s * 0.44; for (let i = 0; i < 8; i++) { const v = (i * Math.PI) / 4 - Math.PI / 2, l = i % 2 ? b * 0.4 : b; x.lineTo(m + Math.cos(v) * l, m + Math.sin(v) * l); } x.closePath(); x.fill(); }
   x.restore(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ljus ? 'rgba(16,22,15,.88)' : 'rgba(236,244,240,.62)'; x.font = `700 ${r * (n > 999 ? 0.29 : 0.36)}px system-ui, -apple-system, sans-serif`; x.fillText(n, m, m + 1 + (arJatte(n) ? s * 0.045 : 0));
 }
-$('resaKarta').addEventListener('click', (e) => {
-  if (!g) return; const q = e.currentTarget.getBoundingClientRect(), a = (e.clientX - q.left - g.x) / g.r, d = (e.clientY - q.top - g.y) / g.r;
+$('resaKarta').parentElement.addEventListener('click', (e) => { // duken sticker ut 40 och 20 pixlar så att skenet får plats, trycken tas av rutan den ligger i
+  if (!g) return; const q = $('resaKarta').getBoundingClientRect(), a = (e.clientX - q.left - g.x) / g.r, d = (e.clientY - q.top - g.y) / g.r;
   for (const n of nivaer(varld)) { const [[i, j], st] = mal(n); if (a >= i && a < i + st && d >= j && d < j + st) { if (n <= nasta()) startaNiva(n); else notis(`Klara nivå ${nasta()} först`); return; } }
 });
 addEventListener('resize', () => { if (!$('resa').hidden) { nyss = 0; ritaKarta(); } luftOm?.(); });

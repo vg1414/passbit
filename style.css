@@ -85,7 +85,7 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 
 #resa { height: 100dvh; min-height: 0; gap: 10px; }
 #resa > * { position: relative; } .luften, #resa > .luften { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
-#resaKarta { position: absolute; inset: 0; width: 100%; height: 100%; }
+#resaKarta { position: absolute; inset: -40px -20px; width: calc(100% + 40px); height: calc(100% + 80px); pointer-events: none; } /* större än sin plats, så att skenet runt nivån inte klipps */
 #resaInfo { line-height: 1.2; }
 #resa header > div, #album header > div { flex: 1; min-width: 0; }
 #tillAlbum { position: relative; margin-right: -10px; }
