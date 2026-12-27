@@ -101,7 +101,9 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 #verktyg:has(#tips:not([hidden])) .knapp { font-size: 15px; padding: 0 9px; gap: 6px; }
 #verktyg .knapp svg { flex: none; width: 21px; height: 21px; }
 .regelfilm { display: block; width: 100%; height: 232px; border-radius: 18px; background: radial-gradient(90% 80% at 50% 30%, #2d4a43, #15201d); }
-#regelrad { margin: 0 auto; padding: 4px 14px; border-radius: 12px; background: rgba(255,255,255,.07); color: var(--text); cursor: pointer; }
+#regelbox { display: flex; justify-content: center; gap: 8px; } #regelbox button { min-height: 34px; padding: 4px 13px; border-radius: 12px; font-size: 14px; }
+#regelrad { background: rgba(255,255,255,.07); color: var(--text); }
+#kop { flex: none; display: flex; align-items: center; gap: 4px; color: var(--lime); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lime) 38%, transparent); } #kop svg { width: 17px; height: 17px; margin-left: 2px; }
 
 #dagar { display: flex; gap: 8px; margin: 0 -20px; padding: 2px 20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; flex: none; }
 #dagar::-webkit-scrollbar { display: none; }
@@ -146,7 +148,6 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 #spel { overflow: clip; height: 100dvh; min-height: 0; gap: 8px; padding-left: 12px; padding-right: 12px; padding-top: calc(env(safe-area-inset-top) + 8px); }
 .topp { display: flex; align-items: center; gap: 6px; }
 #spelRubrik { flex: 1; font-weight: 600; } #klocka { font-size: 20px; font-weight: 600; }
-#hoppa { padding: 0 12px; font-size: 15px; }
 #geUpp { color: var(--svag); }
 .yta { flex: 1; min-height: 0; position: relative; } #plan { position: absolute; inset: 0; touch-action: none; }
 #klarKnappar, #resa .par { grid-auto-columns: minmax(min-content, 1fr); } #resa .par { flex: none; } #klarKnappar .knapp, #resa .par .knapp { white-space: nowrap; padding-inline: 10px; }

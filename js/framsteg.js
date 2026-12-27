@@ -2,9 +2,12 @@
 import { minne } from './bas.js';
 import { MOTIV } from './motiv.js';
 export const klara = () => minne.las('resa')?.klara || 0; // högsta nivån man har tagit sig förbi
-export const hoppade = () => minne.las('resa')?.hoppade || []; // specialnivåer man har hoppat över men kan ta senare
+export const hoppade = () => minne.las('resa')?.hoppade || []; // specialnivåer man hoppade över medan det gick, de måste klaras innan nästa värld öppnas
 export const arKlar = (n) => n <= klara() && !hoppade().includes(n);
-export function sparaKlar(n, hoppa) { minne.spara('resa', { klara: Math.max(klara(), n), hoppade: [...hoppade().filter((q) => q !== n), ...(hoppa ? [n] : [])] }); }
+export function sparaKlar(n) { minne.spara('resa', { klara: Math.max(klara(), n), hoppade: hoppade().filter((q) => q !== n) }); }
+const kopta = () => minne.las('kopta') || []; // specialnivåer där regeln är köpt loss, för alltid
+export const arKopt = (n) => kopta().includes(n);
+export const sparaKopt = (n) => minne.spara('kopta', [...kopta(), n]);
 
 // Varje nivå ger en pusselbit, special- och jättenivån fyra. En värld blir en bild med sexton bitar, som visar nästa värld.
 export const BITAR = 16;

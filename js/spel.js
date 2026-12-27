@@ -2,7 +2,7 @@
 import { $, GAVUPP, klocka, knapp, minne } from './bas.js';
 import { bitKant, duk, ritaBit, ritaDis, ritaForm, ritaMotivbit, ritaNitar, ritaSkimmer } from './glas.js';
 import { matt, rotera, skapaPussel, vand } from './pussel.js';
-import { synligt } from './resa.js';
+import { synligt, utanRegler } from './resa.js';
 import { slackEffekter, splitter, stilla } from './effekter.js';
 import { fira } from './fira.js';
 import { klang, visa } from './skal.js';
@@ -19,15 +19,17 @@ export function starta(bana) {
     bitar: pussel.bitar.map((b, i) => ({ celler: sparat?.lagen?.[i]?.celler || b.celler, pos: ((!pussel.minne || sparat?.lagen?.[i]?.fast) && sparat?.lagen?.[i]?.pos) || null, // Minnet börjar om, annars kunde man titta igen gratis
       fast: !!sparat?.lagen?.[i]?.fast, farg: b.farg, ur: b.ur, vink: 0, speg: 1 })),
     dimma: pussel.dimma || null, ordn: sparat?.ordn || [] };
-  p.kol = p.bitar.length > 8 ? 6 : p.bitar.length > 6 ? 4 : 3; // en pusselbild har sexton bitar
+  p.kol = kolumner();
+  for (const l of pussel.last || []) satt(l);
   p.dis = new Map(); p.sedda = null; p.minne = pussel.minne || 0; visaForst(); lattaDimman();
   vald = -1; dra = tryck = vrid = los = null;
   $('spelRubrik').textContent = bana.rubrik; $('klar').hidden = true; $('verktyg').hidden = false;
-  $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('vand').hidden = !!bana.motiv; $('tips').hidden = !bana.tips; $('tillKarta').hidden = !bana.karta; $('tillKarta').onclick = bana.karta || null; $('hoppa').hidden = !bana.hoppa; $('hoppa').onclick = bana.hoppa || null; $('tom').textContent = bana.lugn ? 'Töm' : 'Töm formen'; ritaTips();
-  $('regelrad').hidden = !bana.regelrad; $('regelrad').textContent = bana.regelrad || '';
+  $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('vand').hidden = !!bana.motiv; $('tips').hidden = !bana.tips; $('tillKarta').hidden = !bana.karta; $('tillKarta').onclick = bana.karta || null; $('tom').textContent = bana.lugn ? 'Töm' : 'Töm formen'; ritaTips();
+  $('regelbox').hidden = !bana.regelrad; $('regelrad').textContent = bana.regelrad || ''; $('kop').hidden = !bana.kop; $('kop').onclick = bana.kop || null;
   p.inn = stilla ? 0 : performance.now(); visa('spel'); mata(); efter(); tick();
   if (!stilla) $('spelRubrik').animate([{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
+const kolumner = () => (p.bitar.length > 8 ? 6 : p.bitar.length > 6 ? 4 : 3); // en pusselbild har sexton bitar
 function lamna(vidare) { // bitarna faller bort innan nästa bana kommer fram
   if (stilla || !p) return vidare(); if (p.ut) return; const bana = p; p.ut = performance.now(); slackEffekter(); klang([523, 392], 0.03); rita(); setTimeout(() => { if (p === bana) vidare(); }, 430);
 }
@@ -40,9 +42,10 @@ function satt(l) { // lägger en bit där lösningen vill ha den, och låser den
 const tackta = (b) => (b.pos ? b.celler.map(([x, y]) => [x + b.pos[0], y + b.pos[1]]) : []);
 let tittade = 0; // Minnet: formen syns i p.titta ms till och döljs sedan. Klockan står still och formen är dold medan en ruta ligger framför.
 function visaForst() { p.titta = p.minne * 1000; tittade = performance.now(); }
+const allaRutor = () => { const [b, h] = matt(p.form); return Array.from({ length: b * h }, (_, i) => String([i % b, Math.floor(i / b)])); };
 function lattaDimman() { // bara rutorna runt den senast lagda biten syns, resten döljs igen
   p.ordn = p.ordn.filter((i) => p.bitar[i].pos); p.bitar.forEach((b, i) => { if (b.pos && !p.ordn.includes(i)) p.ordn.push(i); });
-  if (p.minne) { const [b, h] = matt(p.form); p.sedda = new Set(p.titta && $('ark').hidden ? Array.from({ length: b * h }, (_, i) => String([i % b, Math.floor(i / b)])) : []); }
+  if (p.minne) p.sedda = new Set(p.titta && $('ark').hidden ? allaRutor() : []);
   if (p.dimma) p.sedda = new Set(synligt(p.ordn.length ? tackta(p.bitar[p.ordn.at(-1)]) : [p.dimma]));
 }
 const fylld = () => (p.motiv ? p.bitar.every((b) => b.fast) : p.form.length === upptagna().size);
@@ -159,10 +162,19 @@ $('tips').onclick = () => {
   tryck = dra = vrid = los = null;
   const ratt = (l) => String(tackta(p.bitar[l.bit]).map(String).sort()) === String(l.celler.map(String).sort()), kvar = p.losning.filter((q) => !p.bitar[q.bit].fast), l = kvar.find((q) => !ratt(q)) || kvar[0];
   if (!l) return;
-  const dit = new Set(l.celler.map(String)); p.bitar.forEach((b) => { if (!b.fast && tackta(b).some((q) => dit.has(String(q)))) b.pos = null; });
-  satt(l); p.tips.dra(); vald = -1; klang([587, 880]); efter(); ritaTips();
+  rojOchSatt(l); p.tips.dra(); vald = -1; klang([587, 880]); efter(); ritaTips();
   if (fylld()) klart(tid());
 };
+function rojOchSatt(l) { const dit = new Set(l.celler.map(String)); p.bitar.forEach((b) => { if (!b.fast && tackta(b).some((q) => dit.has(String(q)))) b.pos = null; }); satt(l); }
+// Regeln är köpt loss mitt i banan: extra bitar går i kras, stenen läggs rätt, och dimman eller Minnets slöja tonas bort. Allt annat ligger kvar.
+export function kopLoss() {
+  if (!p || p.slut) return; tryck = dra = vrid = los = null; vald = -1;
+  const forr = p.bitar, lagen = forr.map((_, i) => mal(i)), r = c.getBoundingClientRect(); Object.assign(p, utanRegler(p), { kop: null, titta: 0 });
+  forr.forEach((b, i) => { if (!p.bitar.includes(b)) splitter(r.left + lagen[i].x, r.top + lagen[i].y, b.farg, 22); });
+  p.ordn = p.ordn.map((i) => p.bitar.indexOf(forr[i])).filter((i) => i >= 0); p.kol = kolumner(); p.last.forEach(rojOchSatt);
+  if (p.sedda) p.sedda = new Set(allaRutor());
+  $('regelbox').hidden = true; klang([392, 523, 659, 784]); efter(); ritaTips(); mata(); if (fylld()) klart(tid());
+}
 
 const ritaEn = (b, s, lyft, ljus = 0) => (p.motiv ? ritaMotivbit(ctx, b.celler, s, p.motiv, b.ur, lyft) : ritaBit(ctx, b.celler, s, b.farg, { lage: lyft ? 'lyft' : 'lagd', ljus })); // pusselbilder har motiv i stället för glas
 
@@ -300,7 +312,7 @@ function klart(ms) {
     const bana = p, lagda = [...new Set([...p.ordn].reverse().map((i) => p.bitar[i]).concat(p.bitar))].filter((b) => b?.pos && b.celler.length > 1);
     extra.flyg(lagda.map((b) => { const [w, h] = matt(b.celler), lage = () => { const r = c.getBoundingClientRect(); return { x: r.left + g.x + (b.pos[0] + w / 2) * g.r, y: r.top + g.y + (b.pos[1] + h / 2) * g.r, r: g.r }; }; return { lage: () => (p === bana ? lage() : null), celler: b.celler, farg: b.farg, tas: (tid) => { b.tagen ??= tid; } }; })); // läget läses hela tiden, för brädet krymper när segerrutan kommer fram
   }
-  $('verktyg').hidden = $('hoppa').hidden = true; $('klar').hidden = false; $('klar').classList.toggle('fest', !!p.fest); mata();
+  $('verktyg').hidden = $('kop').hidden = true; $('klar').hidden = false; $('klar').classList.toggle('fest', !!p.fest); mata();
 }
 // Bara för testerna: var bitarna och formen ligger på skärmen.
 export const testlage = () => ({ slut: p.slut, g, titta: p.titta, sedda: p.sedda ? [...p.sedda] : null, bitar: p.bitar, losning: p.losning, mal: p.bitar.map((_, i) => mal(i)), ruta: c.getBoundingClientRect().toJSON() });

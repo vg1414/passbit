@@ -1,7 +1,7 @@
 // Alla nivåer i Resan: lösningen följer reglerna, svårigheten ökar, och ledtrådarna räknas rätt.
 import assert from 'node:assert/strict';
 import { FRON } from '../js/resafron.js';
-import { SISTA, VARLDAR, arJatte, infoFor, varldFor, byggNiva, horn, mattFor, reglerFor, synligt, tips, varldsform } from '../js/resa.js';
+import { SISTA, VARLDAR, arJatte, infoFor, utanRegler, varldFor, byggNiva, horn, mattFor, reglerFor, synligt, tips, varldsform } from '../js/resa.js';
 import { steg } from './svarighet.mjs';
 import { allaLagen, normera } from '../js/pussel.js';
 const sett = new Set(), svar = [0]; let langst = 0;
@@ -16,6 +16,10 @@ for (const n of [...alla, ...sena]) {
   }
   assert.equal(b.losning.some((l) => l.celler.length === 1), b.regler.includes('sten')); assert.equal(!!b.minne, b.regler.includes('minne')); if (b.minne) assert.ok(horn(b.form) <= mattFor(n).horn && b.form.length <= 16);
   if (b.dimma) assert.ok(synligt([b.dimma]).filter((k) => b.form.map(String).includes(k)).length >= 2);
+  if (b.regler.length) { // regeln köpt loss: samma form och lösning, men inget extra
+    const u = utanRegler(b); assert.deepEqual(u.form, b.form); assert.equal(u.bitar.length, u.losning.length); assert.equal(u.bitar.length, b.bitar.length - (b.regler.includes('roran') ? 2 : 0)); assert.ok(!u.minne && !u.dimma && !u.regler.length); assert.equal(u.last.length, +b.regler.includes('sten'));
+    u.losning.forEach((l, i) => { assert.deepEqual(l.celler, b.losning[i].celler); assert.equal(u.bitar[l.bit], b.bitar[b.losning[i].bit]); });
+  }
   assert.equal(b.bitar.length, mattFor(n).antal + mattFor(n).extra + b.regler.includes('sten')); assert.ok(b.bitar.length <= 8);
 }
 assert.ok(sett.size >= alla.length * 0.98, `nästan alla former ska vara olika: ${sett.size}`); assert.deepEqual([9, 10, 23].map((v) => infoFor(v).namn), ['Stjärnorna', 'Skogen 2', 'Fjället 3']); assert.equal(VARLDAR.length, 10);

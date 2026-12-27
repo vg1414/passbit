@@ -10,12 +10,12 @@ export const VARLDAR = [
 export const varldFor = (n) => Math.floor((n - 1) / 10);
 export const infoFor = (v) => { const q = VARLDAR[v % 10]; return v < 10 ? q : { ...q, namn: `${q.namn} ${Math.floor(v / 10) + 1}` }; }; // värld 11 är Skogen 2
 
-// En regel ska ge mer att pröva eller mindre att se. Den får aldrig ge en ledtråd, då blir nivån lättare.
+// En regel ska ge mer att pröva eller mindre att se. Den får aldrig ge en ledtråd, då blir nivån lättare. Sist: vad som händer när man köper loss regeln.
 export const REGLER = {
-  roran: ['Röran', 'Du får två bitar för mycket. Alla ska alltså inte användas.'],
-  sten: ['Stenen', 'Du får en liten sten som täcker en valfri ruta. Resten ska bitarna fylla.'],
-  minne: ['Minnet', 'Du ser en liten form några sekunder, sedan är den helt dold. Töm för att se den igen.'],
-  dimma: ['Dimma', 'Du ser bara rutorna runt biten du lade senast. Resten är dold.'],
+  roran: ['Röran', 'Du får två bitar för mycket. Alla ska alltså inte användas.', 'De två extra bitarna försvinner.'],
+  sten: ['Stenen', 'Du får en liten sten som täcker en valfri ruta. Resten ska bitarna fylla.', 'Stenen läggs på rätt plats.'],
+  minne: ['Minnet', 'Du ser en liten form några sekunder, sedan är den helt dold. Töm för att se den igen.', 'Formen syns hela tiden.'],
+  dimma: ['Dimma', 'Du ser bara rutorna runt biten du lade senast. Resten är dold.', 'Dimman lättar.'],
 };
 // Var femte nivå som inte är en jättenivå. Först en regel i taget, sedan flera ihop. Minnet står alltid för sig självt, det kräver en liten form.
 const SPECIAL = [['roran'], ['sten'], ['minne'], ['dimma'], ['roran', 'sten'], ['roran', 'dimma'], ['minne'], ['sten', 'dimma'], ['minne'], ['roran', 'sten', 'dimma']];
@@ -59,6 +59,12 @@ export function byggNiva(n, k = FRON[n - 1]) {
   return bana;
 }
 
+// Regeln är köpt loss: bitarna som blir över är borta, hela formen syns, och stenen ska låsas på sin plats (last).
+export function utanRegler(bana) {
+  const kvar = bana.losning.map((l) => l.bit).sort((a, b) => a - b), losning = bana.losning.map((l) => ({ ...l, bit: kvar.indexOf(l.bit) }));
+  return { ...bana, bitar: kvar.map((i) => bana.bitar[i]), losning, last: losning.filter((l) => l.celler.length === 1), regler: [], minne: 0, dimma: null };
+}
+
 // Rutorna som blir synliga runt en eller flera rutor i dimman
 export const synligt = (celler) => celler.flatMap(([x, y]) => [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => String([x + a, y + b]))));
 
@@ -83,7 +89,7 @@ function hal(alla, x0, y0, b, h) { // tomma rutor som inte når utkanten går in
 }
 
 // Ledtrådar: en ny per dag, högst tre sparade. datum är ÅÅÅÅ-MM-DD.
-export const MAXTIPS = 3;
+export const MAXTIPS = 3, LOSPRIS = 2; // LOSPRIS: vad det kostar att köpa loss regeln på en specialnivå
 export function tips(sparat, datum) {
   if (!sparat) return { antal: MAXTIPS, datum };
   const dagar = Math.round((Date.parse(datum) - Date.parse(sparat.datum)) / 864e5);

@@ -1,4 +1,4 @@
-// Spelar nivåer i Resan med musen: varje regel, ledtrådar, omladdning, låsta nivåer och när en värld blir klar. Kör: node test/resa-webb.test.cjs <port> <bildmapp> [bredd]
+// Spelar nivåer i Resan med musen: varje regel, köpa loss den, ledtrådar, omladdning, låsta nivåer och när en värld blir klar. Kör: node test/resa-webb.test.cjs <port> <bildmapp> [bredd]
 const assert = require('assert/strict'), { chromium } = require('./pw.cjs');
 const [, , port, ut, bredd = '375'] = process.argv;
 (async () => {
@@ -37,10 +37,26 @@ const [, , port, ut, bredd = '375'] = process.argv;
     if (n === 95) { await s.waitForTimeout(400); await bild('tre'); }
     await los(); await s.locator('#klar').waitFor(); assert.equal(await s.evaluate(() => JSON.parse(localStorage['pb-resa']).klara), n);
   }
-  // Hoppa över en specialnivå och ta den senare.
-  await klara(44); await karta(); await s.click('#resaSpela'); await s.click('#hoppa'); assert.equal(await s.locator('#spelRubrik').textContent(), 'Nivå 46'); assert.ok(await s.locator('#hoppa').isHidden(), 'vanliga nivåer går inte att hoppa över');
-  await karta(); assert.equal(await s.locator('#resaInfo').textContent(), 'Värld 5 · 4 av 10 klara'); await bild('hoppad'); assert.deepEqual(await s.evaluate(() => JSON.parse(localStorage['pb-resa'])), { klara: 45, hoppade: [45] });
-  await tryckNiva(45); assert.equal(await s.locator('#spelRubrik').textContent(), 'Nivå 45'); await los(); assert.match(await s.locator('#klarText').textContent(), /\+4\u00a0pusselbitar/); await karta(); assert.equal(await s.locator('#resaInfo').textContent(), 'Värld 5 · 5 av 10 klara'); assert.equal((await s.evaluate(() => JSON.parse(localStorage['pb-resa']))).klara, 45);
+  // Köp loss regeln: varje sort, även flera ihop och efter nivå 100. Lagda bitar ligger kvar, köpet gäller efter omladdning, och nivån ger lika många bitar.
+  await s.evaluate(() => localStorage.setItem('pb-varldsbilder', '[0,1,2,3,4,5,6,7,8,9]'));
+  const tipsa = (antal) => s.evaluate((antal) => localStorage.setItem('pb-tips', JSON.stringify({ antal, datum: '2999-01-01' })), antal), minns = (k) => s.evaluate((k) => JSON.parse(localStorage['pb-' + k] || 'null'), k), oppna = async () => { await karta(); await s.click('#resaSpela'); };
+  for (const [n, extra, sten] of [[5, 2, 0], [15, 0, 1], [25, 0, 0], [35, 0, 0], [45, 2, 1], [55, 2, 0], [75, 0, 1], [95, 2, 1], [105, 2, 0], [125, 0, 0]]) {
+    await klara(n - 1); await tipsa(3); await oppna(); await los(1); const fore = await lage(), lagd = fore.bitar.findIndex((q) => q.pos);
+    await s.click('#kop'); await s.waitForTimeout(450); await bild('kop' + n); await s.click('text=Avbryt'); assert.equal((await minns('tips')).antal, 3, 'Avbryt kostar inget'); assert.equal((await lage()).bitar.length, fore.bitar.length);
+    await s.click('#kop'); await s.click('#kopNu'); await s.waitForTimeout(130); await bild('kras' + n); await s.waitForTimeout(700); const efter = await lage(); await bild('kopt' + n);
+    assert.equal((await minns('tips')).antal, 1); assert.equal(await s.locator('#tipsAntal').textContent(), '1'); assert.ok((await minns('kopta')).includes(n)); assert.ok(await s.locator('#regelbox').isHidden()); assert.ok(await s.locator('#ark').isHidden());
+    assert.equal(efter.bitar.length, fore.bitar.length - extra); assert.equal(efter.bitar.length, efter.losning.length, 'inga bitar för mycket ' + n); assert.equal(efter.bitar.filter((q) => q.fast).length, sten, 'stenen är låst'); assert.equal(efter.titta, 0); if (efter.sedda) assert.equal(efter.sedda.length, efter.g.b * efter.g.h, 'allt syns');
+    if (!sten || fore.bitar[lagd].celler.length > 1) assert.ok(efter.bitar.some((q) => String(q.pos) === String(fore.bitar[lagd].pos) && String(q.celler) === String(fore.bitar[lagd].celler)), 'den lagda biten ligger kvar ' + n);
+    await oppna(); const igen = await lage(); assert.ok(await s.locator('#regelbox').isHidden(), 'köpet gäller efter omladdning'); assert.deepEqual(igen.bitar.map((q) => [q.celler, q.pos, q.fast]), efter.bitar.map((q) => [q.celler, q.pos, q.fast])); assert.equal(igen.sedda, null);
+    await s.click('#tom'); assert.equal((await lage()).bitar.filter((q) => q.pos).length, sten, 'Töm rör inte stenen'); await los(); await s.locator('#klar').waitFor(); assert.match(await s.locator('#klarText').textContent(), n < 100 ? /\+4\u00a0pusselbitar/ : /klar!$/); assert.deepEqual(await minns('resa'), { klara: n, hoppade: [] });
+  }
+  { // köp medan formen i Minnet visas, för få ledtrådar, en klarad nivå, och en nivå som hoppades över förut
+    await s.evaluate(() => localStorage.removeItem('pb-kopta')); await klara(24); await tipsa(2); await oppna(); assert.ok((await lage()).titta > 0); await s.click('#kop'); await s.click('#kopNu'); await s.waitForTimeout(300); assert.equal((await lage()).titta, 0); assert.ok(await s.locator('#tips').isDisabled()); await s.waitForTimeout(6000); assert.equal((await lage()).sedda.length, (await lage()).g.b * (await lage()).g.h, 'formen döljs inte igen'); await los(); await s.locator('#klar').waitFor();
+    for (const [antal, text] of [[1, 'Du har 1 ledtråd. Du får en ny varje dag.'], [0, 'Du har inga ledtrådar. Du får en ny varje dag.']]) { await klara(34); await tipsa(antal); await oppna(); await s.click('#kop'); assert.ok(await s.locator('#kopNu').isDisabled()); assert.equal(await s.locator('#ark .info').last().textContent(), text); await s.waitForTimeout(450); await bild('forfa' + antal); await s.click('text=Avbryt'); }
+    await klara(35); await karta(); await tryckNiva(35); assert.ok(await s.locator('#regelrad').isVisible()); assert.ok(await s.locator('#kop').isHidden(), 'inget att köpa på en klarad nivå'); await klara(36); await oppna(); assert.ok(await s.locator('#regelbox').isHidden(), 'vanlig nivå');
+    await s.evaluate(() => localStorage.setItem('pb-resa', '{"klara":45,"hoppade":[45]}')); await tipsa(3); await karta(); assert.equal(await s.locator('#resaInfo').textContent(), 'Värld 5 · 4 av 10 klara'); await tryckNiva(45); await s.click('#kop'); await s.click('#kopNu'); await los(); assert.match(await s.locator('#klarText').textContent(), /\+4\u00a0pusselbitar/); assert.deepEqual(await minns('resa'), { klara: 45, hoppade: [] });
+    await s.evaluate(() => localStorage.removeItem('pb-varldsbilder'));
+  }
   { // kartknappen: mitt i en nivå, och bitarna ligger kvar när man kommer tillbaka
     await klara(7); await karta(); await s.click('#resaSpela'); await los(1); await bild('kartknapp'); await s.click('#tillKarta'); await s.locator('text=Spela nivå 8').waitFor(); await s.click('#resaSpela'); assert.equal((await lage()).bitar.filter((q) => q.pos).length, 1); await s.click('#spelBak'); await s.click('#resa .ikon'); await s.click('#nivaer button >> nth=0'); assert.ok(await s.locator('#tillKarta').isHidden(), 'ingen karta i träningen');
   }

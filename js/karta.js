@@ -1,16 +1,17 @@
 // Resans karta: varje värld är en egen form där klarade nivåer fylls med glas.
 import { $, el, knapp, minne } from './bas.js';
 import { duk, ritaBit, ritaForm, ritaSkimmer } from './glas.js';
-import { REGLER, SISTA, arJatte, byggNiva, infoFor, reglerFor, tips, varldFor, varldsform } from './resa.js';
+import { LOSPRIS, REGLER, SISTA, arJatte, byggNiva, infoFor, reglerFor, tips, utanRegler, varldFor, varldsform } from './resa.js';
 import { segerregn, splitter, stilla } from './effekter.js';
 import { klang, notis, oppnaArk, stangArk, visa } from './skal.js';
 import { idag } from './topplista.js';
 import { spelaRegelfilm } from './regelfilm.js';
 import { MOTIV } from './motiv.js';
-import { arKlar, attLagga, bildFor, bitarFor, kanLaggas, klara, lagda, nagotNytt, sparaKlar, sparr } from './framsteg.js';
+import { arKlar, arKopt, attLagga, bildFor, bitarFor, kanLaggas, klara, lagda, nagotNytt, sparaKlar, sparaKopt, sparr } from './framsteg.js';
 import * as Album from './album.js';
 import { franKod, slaIhop, tillKod } from './flytt.js';
 import { varldsbyte } from './varldsbyte.js';
+import { kopLoss } from './spel.js';
 
 const nasta = () => klara() + 1, farg = (n) => (n * 7 + 2) % 6, BLOCK = [[0, 0], [1, 0], [0, 1], [1, 1]];
 const former = [], formFor = (v) => (former[v] ??= varldsform(v));
@@ -115,13 +116,13 @@ $('flytta').onclick = () => {
   };
 };
 const lador = () => { const t = tips(minne.las('tips'), idag()); minne.spara('tips', t); return t; };
-export const ledtrad = { antal: () => lador().antal, dra() { const t = lador(); minne.spara('tips', { ...t, antal: t.antal - 1 }); } }; // samma ledtrådar i nivåerna och i pusslet
+export const ledtrad = { antal: () => lador().antal, dra(antal = 1) { const t = lador(); minne.spara('tips', { ...t, antal: t.antal - antal }); } }; // samma ledtrådar i nivåerna och i pusslet
 function startaNiva(n) {
   const stopp = n > klara() && sparr(); if (stopp) return stopp.niva ? startaNiva(stopp.niva) : Album.laggBild(stopp.varld); // det som fattas i världen först
-  const pussel = byggNiva(n), regler = reglerFor(n), v = varldFor(n); farga(v); iResan = true;
+  const kopt = arKopt(n), pussel = kopt ? utanRegler(byggNiva(n)) : byggNiva(n), regler = kopt ? [] : reglerFor(n), v = varldFor(n); farga(v); iResan = true;
   spela({ pussel, rubrik: (arJatte(n) ? 'Jättenivå ' : 'Nivå ') + n, spara: 'resa-' + n, lugn: true, karta: () => { nyss = 0; visa('resa'); }, fest: { varld: v, stor: arJatte(n), ljus: infoFor(v).glans }, regelrad: regler.map((r) => REGLER[r][0]).join(' + '),
     tips: ledtrad,
-    ...(regler.length && n > klara() ? { hoppa() { sparaKlar(n, true); nyss = 0; notis('Ta den från kartan innan nästa värld'); startaNiva(n + 1); } } : {}),
+    kop: regler.length && !arKlar(n) ? () => visaKop(n, regler) : null, // fastnar man på en specialnivå
     klar() {
       const forsta = !arKlar(n); if (forsta) { sparaKlar(n); nyss = n; }
       const s = sparr(), text = s?.niva && n === klara() ? `Nivå ${n} klar! Nu fattas bara nivå ${s.niva}.` : n === SISTA ? 'Hundra nivåer klara!' : arJatte(n) ? `${infoFor(v).namn} är klar!` : `Nivå ${n} klar!`;
@@ -141,5 +142,11 @@ function visaRegler(regler, forsta) {
   const d = el('div', 'knappar'), filmer = [];
   for (const r of regler) { const c = el('canvas', 'regelfilm'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', REGLER[r][1]); filmer.push([c, r]); d.append(el('h3', '', REGLER[r][0]), c, el('p', 'info', REGLER[r][1])); }
   d.append(knapp(forsta ? 'Nu kör vi' : 'Fortsätt', 'knapp ljus', stangArk)); oppnaArk(d); filmer.forEach(([c, r]) => spelaRegelfilm(c, r));
+}
+function visaKop(n, regler) { // köpet görs först på knappen i rutan, eftersom ledtrådarna inte går att få tillbaka
+  const d = el('div', 'knappar'), har = ledtrad.antal(), racker = har >= LOSPRIS;
+  const kop = knapp(`Köp loss för ${LOSPRIS} ledtrådar`, 'knapp ljus', () => { ledtrad.dra(LOSPRIS); sparaKopt(n); stangArk(); kopLoss(); }); kop.id = 'kopNu'; kop.disabled = !racker;
+  d.append(el('h3', '', regler.length > 1 ? 'Köp loss reglerna' : 'Köp loss regeln'), el('p', '', regler.map((r) => REGLER[r][2]).join(' ')), el('p', 'info', `Sedan löser du banan som en vanlig nivå.${bildFor(n) < MOTIV.length ? ' Du får ändå alla fyra pusselbitar.' : ''}`),
+    el('p', 'info', `Du har ${har || 'inga'} ledtråd${har === 1 ? '' : 'ar'}.${racker ? '' : ' Du får en ny varje dag.'}`), kop, knapp('Avbryt', 'knapp', stangArk)); oppnaArk(d);
 }
 $('regelrad').onclick = () => visaRegler(reglerFor(+$('spelRubrik').textContent.replace(/\D/g, '')));

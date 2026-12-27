@@ -35,7 +35,7 @@
 - Världen Glöden heter nu Vulkanen.
 - Nästa värld öppnas först när pusslet är lagt. Ett påbörjat pussel fortsätter man direkt från kartan.
 - Ledtrådarna går att använda även i pusslet.
-- Överhoppade specialnivåer måste klaras innan nästa värld öppnas.
+- Fastnar man på en specialnivå kan man köpa loss regeln för två ledtrådar och lösa den som en vanlig bana. Det går inte längre att hoppa över nivåer, och den som redan har hoppat över en måste klara den innan nästa värld öppnas.
 - Pusselbiten man vinner lyfter från brädet, vänder sig i luften och landar på sin plats i pusslet.
 - Statistiken till Spelkollen räknar även nivåer och världar efter nivå 100.
 - Resan tar inte slut vid nivå 100: nya världar med samma teman kommer hela tiden. Flyttkoden blir lite längre efter nivå 100, upp till dess är den som förut.

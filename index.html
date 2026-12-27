@@ -117,8 +117,8 @@
 </main>
 
 <main id="spel" class="vy" hidden>
-  <div class="topp"><button class="ikon" id="spelBak" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><span id="spelRubrik"></span><span id="klocka"></span><button id="hoppa" class="lank" hidden>Hoppa över</button><button id="tillKarta" class="ikon" aria-label="Visa kartan" hidden><svg><use href="#i-karta"/></svg></button><button class="ikon" id="geUpp" aria-label="Visa lösningen"><svg><use href="#i-flagga"/></svg></button></div>
-  <p id="regelrad" class="info mitt" hidden></p>
+  <div class="topp"><button class="ikon" id="spelBak" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><span id="spelRubrik"></span><span id="klocka"></span><button id="tillKarta" class="ikon" aria-label="Visa kartan" hidden><svg><use href="#i-karta"/></svg></button><button class="ikon" id="geUpp" aria-label="Visa lösningen"><svg><use href="#i-flagga"/></svg></button></div>
+  <div id="regelbox" hidden><button id="regelrad" class="info"></button><button id="kop" aria-label="Köp loss regeln för 2 ledtrådar" hidden>Köp loss <svg aria-hidden="true"><use href="#i-lampa"/></svg>2</button></div>
   <div class="yta"><canvas id="plan" aria-label="Pusslet"></canvas></div>
   <div class="botten">
     <div id="verktyg" class="par"><button id="vand" class="knapp" disabled><svg><use href="#i-vand"/></svg>Vänd</button><button id="tom" class="knapp" disabled>Töm formen</button><button id="tips" class="knapp" hidden aria-label="Ledtråd"><svg aria-hidden="true"><use href="#i-lampa"/></svg>Ledtråd <b id="tipsAntal"></b></button></div>
@@ -141,7 +141,7 @@
     <li>Tryck på en lagd bit för att ta tillbaka den.</li>
     <li>På svår nivå blir alltid en bit över.</li>
     <li>I en match får båda samma banor. Snabbast vinner ronden, och flest ronder vinner matchen. Vid lika vinner den med kortast sammanlagd tid.</li>
-    <li><b>Resan</b> tar aldrig slut och spelas utan klocka. Var femte har en egen regel och kan sparas till senare, men måste klaras innan nästa värld öppnas, och var tionde är en jättenivå. Varje nivå ger pusselbitar. När en av de tio första världarna är klar pusslar du ihop en bild av nästa, och då öppnas den. Du får en ny ledtråd varje dag och kan spara tre.</li>
+    <li><b>Resan</b> tar aldrig slut och spelas utan klocka. Var femte har en egen regel, som du kan köpa loss för två ledtrådar om du fastnar, och var tionde är en jättenivå. Varje nivå ger pusselbitar. När en av de tio första världarna är klar pusslar du ihop en bild av nästa, och då öppnas den. Du får en ny ledtråd varje dag och kan spara tre.</li>
     <li>Alla får samma <b>dagens bana</b>. Klarar du den hamnar ditt namn på topplistan, som alla kan se.</li>
   </ol>
   <button id="tillHem" class="knapp bred" data-ark="hem"><svg aria-hidden="true"><use href="#i-hem"/></svg>Lägg till på hemskärmen (film)</button>
