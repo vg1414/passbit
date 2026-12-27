@@ -1,7 +1,7 @@
 // Tio egna motiv till Resans pusselbilder, ett per värld: bilden visar världen som kommer härnäst.
 // De är ritade direkt med former och färgtoningar. Ytan är 600 x 600.
 import { slump } from './pussel.js';
-export const MOTIV = ['Djupet', 'Glöden', 'Fjället', 'Öknen', 'Skymningen', 'Mossen', 'Stormen', 'Natten', 'Stjärnorna', 'Hemma igen']; // den sista är resans slut
+export const MOTIV = ['Djupet', 'Vulkanen', 'Fjället', 'Öknen', 'Skymningen', 'Mossen', 'Stormen', 'Natten', 'Stjärnorna', 'Hemma igen']; // den sista är resans slut
 const L = 600;
 const toning = (x, y0, y1, ...f) => { const g = x.createLinearGradient(0, y0, 0, y1); f.forEach((c, i) => g.addColorStop(i / (f.length - 1), c)); return g; };
 const sken = (x, a, b, r, farg, styrka = 1) => { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${farg},${styrka})`); g.addColorStop(1, `rgba(${farg},0)`); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); };

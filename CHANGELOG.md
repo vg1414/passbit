@@ -32,6 +32,7 @@
 - Segerögonblicket när en bana klaras är längre, och partiklarna kommer i två omgångar.
 - Nya pusselbitar faller ner i en rad i segerrutan och flyger in på sina platser i albumet.
 - Pusselbilderna: varje nivå ger bitar, och efter varje värld pusslar man ihop sexton bitar till en bild av nästa värld. Tio motiv.
+- Världen Glöden heter nu Vulkanen.
 - När pusslet är lagt smälter fogarna ihop och bilden börjar leva. Den lever också i albumet, och Res till zoomar in i den.
 - Övergång mellan banor: bitarna faller bort och nästa bana kommer fram.
 - Flyttkoden för Resan har sju tecken.

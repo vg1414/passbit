@@ -4,7 +4,7 @@ import { FRON } from './resafron.js';
 
 export const SISTA = 100;
 export const VARLDAR = [
-  ['Skogen', '#24503a', '#111a18', '#c6f07a'], ['Djupet', '#1d5068', '#0f1b26', '#8fe3ff'], ['Glöden', '#6b3326', '#1d1312', '#ffa04a'], ['Fjället', '#4a6072', '#151b21', '#d8ecff'], ['Öknen', '#6d5530', '#1d1812', '#ffd77a'],
+  ['Skogen', '#24503a', '#111a18', '#c6f07a'], ['Djupet', '#1d5068', '#0f1b26', '#8fe3ff'], ['Vulkanen', '#6b3326', '#1d1312', '#ffa04a'], ['Fjället', '#4a6072', '#151b21', '#d8ecff'], ['Öknen', '#6d5530', '#1d1812', '#ffd77a'],
   ['Skymningen', '#5b3560', '#1a131f', '#f0a0ea'], ['Mossen', '#4d5a24', '#161a10', '#d8f07a'], ['Stormen', '#3c4a63', '#11151d', '#fff2a0'], ['Natten', '#28306a', '#0d0f1d', '#aab8ff'], ['Stjärnorna', '#5a4a86', '#0c0b18', '#ffd98a'],
 ].map(([namn, ljus, mork, glans]) => ({ namn, ljus, mork, glans })); // glans = ljuset när man klarar en nivå
 export const varldFor = (n) => Math.floor((n - 1) / 10);
