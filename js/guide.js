@@ -4,7 +4,6 @@ import { duk, ritaMarke, ritaMotiv } from './glas.js';
 import { stilla } from './effekter.js';
 import { stangArk } from './skal.js';
 
-const installerad = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const iphone = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const STEG = {
   iphone: ['Öppna sidan i <b>Safari</b> och tryck på <b>Dela</b>, fyrkanten med en pil uppåt. Syns den inte, tryck på <b>⋯</b> först.', 'Leta upp <b>Lägg till på hemskärmen</b>. Du kan behöva svepa uppåt i listan.', 'Tryck på <b>Lägg till</b>.', 'Klart! Öppna Passbit från hemskärmen.'],
@@ -19,7 +18,6 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installatio
 let varv = 0; // ökar när en ny film startar, så att den gamla slutar rita
 addEventListener('ark', ({ detail: mall }) => {
   varv++;
-  if (mall === 'regler') $('tillHem').hidden = installerad;
   if (mall !== 'hem') return;
   const nu = $('installeraNu'); nu.hidden = !installation;
   nu.onclick = async () => { const i = installation; installation = null; i.prompt(); await i.userChoice; stangArk(); };
