@@ -5,6 +5,8 @@ import { duk, ritaBit } from './glas.js';
 import { matt } from './pussel.js';
 import { arenabotten, figur, krona, lagesrad } from './matchvy.js';
 
+const LISTA = new URLSearchParams(location.search).get('kort') === 'lista'; // tillfälligt, för att jämföra förslagen
+const FORST = 3; let alla = false; // listan visar de tre viktigaste, resten fälls ut
 const antalRonder = (n) => `${n} ${n === 1 ? 'rond' : 'ronder'}`;
 
 function bit(namn, hoger, storlek, vinst) { // en glasbit, med krona om den vann
@@ -20,7 +22,7 @@ function rutor(s) { // en ruta per rond: vänster halva fylls när du har spelat
 function skapa({ kod, s, jag, pagar }, { oppna, bort }) {
   const tur = s.nasta >= 0, kvar = s.ronder.filter((r) => !r.klar).length, vem = s.andra || 'Ingen motståndare än', knapptext = `${pagar ? 'Fortsätt' : 'Spela'} rond ${s.nasta + 1}`, vinnare = s.vann > 0 ? 'Du vann' : s.vann < 0 ? `${s.andra} vann` : 'Oavgjort';
   const kort = el('div', `parti ${s.slut ? 'slut' : tur ? 'tur' : 'vantar'}${s.vann > 0 ? ' vinst' : s.vann < 0 ? ' forlust' : ''} ny`), k = knapp('', 'oppna', () => oppna(kod)), botten = el('canvas', 'pbotten');
-  const lage = s.slut ? vinnare : tur ? knapptext : s.andra ? `${antalRonder(kvar)} kvar` : 'Du är klar';
+  kort.style.setProperty('--n', s.ronder.length); const lage = s.slut ? vinnare : tur ? (LISTA ? (pagar ? 'Fortsätt' : `Rond ${s.nasta + 1}`) : knapptext) : s.andra ? `${antalRonder(kvar)} kvar` : 'Du är klar';
   k.setAttribute('aria-label', `${vem}. ${s.poang.join('–')}. ${tur ? `Din tur, ${knapptext.toLowerCase()}` : s.slut ? vinnare : lagesrad(s)}`);
   k.append(botten, el('i', 'pskarv'), bit(jag, false, 31, s.slut && s.vann > 0), bit(s.andra, true, 31, s.slut && s.vann < 0), el('i', 'pgnista'), el('b', 'pstall', s.poang.join('–')), rutor(s), el('span', 'pnamn', s.andra || 'Väntar'), el('span', 'plage', lage)); if (s.vann < 0) k.lastChild.replaceChildren(el('span', '', s.andra), 'vann'); // långa namn kortas, men aldrig ordet vann
   const x = knapp('', 'ikon pbort', () => bort(kod)); x.setAttribute('aria-label', 'Ta bort matchen'); x.innerHTML = '<svg><use href="#i-kryss"/></svg>'; kort.append(k, x);
@@ -32,10 +34,11 @@ function skapa({ kod, s, jag, pagar }, { oppna, bort }) {
 let gamla = new Map();
 export function ritaMatchkort(rader, val) {
   const lada = $('matchLista'); $('matcher').hidden = !rader.length;
-  const nya = new Map(), turer = rader.filter((r) => r.s.nasta >= 0).length; $('matchTurer').textContent = turer > 1 ? `Din tur i ${turer}` : '';
+  const nya = new Map(), turer = rader.filter((r) => r.s.nasta >= 0).length; $('matchTurer').textContent = turer > 1 && !LISTA ? `Din tur i ${turer}` : '';
   rader.forEach((r, i) => { const nyckel = JSON.stringify([r.s, r.pagar, r.jag]), g = gamla.get(r.kod), e = g?.nyckel === nyckel ? g.e : skapa(r, val); e.style.setProperty('--i', i); nya.set(r.kod, { nyckel, e }); });
   const e = [...nya.values()].map((n) => n.e); gamla = nya;
   if (e.length !== lada.children.length || e.some((k, i) => lada.children[i] !== k)) lada.replaceChildren(...e);
+  if (LISTA) { const m = $('matchAlla'), visa = () => { e.forEach((k, i) => { k.hidden = !alla && i >= FORST; }); m.textContent = alla ? 'Visa färre' : `Visa alla ${e.length}`; m.hidden = e.length <= FORST; }; lada.className = 'lista'; m.onclick = () => { alla = !alla; visa(); }; visa(); return; }
   e.forEach((k) => k.rita()); // ritar bara om bredden har ändrats, ett ensamt kort är bredare
 }
 addEventListener('resize', () => gamla.forEach(({ e }) => e.rita()));
