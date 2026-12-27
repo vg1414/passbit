@@ -35,6 +35,7 @@
 - Världen Glöden heter nu Vulkanen.
 - Nästa värld öppnas först när pusslet är lagt. Ett påbörjat pussel fortsätter man direkt från kartan.
 - Ledtrådarna går att använda även i pusslet.
+- När en nivå är klar lyfts biten med samma form som pusselbiten ut ur brädet, vänder sig och flyger till pusslet. Pusselbilderna är omdelade för det, 9 x 9 rutor med mitten färdiglagd. Ett halvlagt pussel börjar om, men inga bitar försvinner.
 - Svep från vänsterkanten för att backa, precis som i andra appar. Sidan följer fingret och den förra syns under.
 - Rättat: knappar kunde behöva flera tryck, särskilt när ett pussel just hade blivit klart. Animationerna är lättare för mobilen, och ett tryck som mobilen tappar räddas.
 - I en match kan man köpa en ledtråd för en minuts straff. En bit läggs på rätt plats och minuten läggs på rondens tid. En urtavla sveper ett varv, och ljuset från den lyfter biten till sin plats.

@@ -41,7 +41,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/svep.test.cjs <port> <bildmapp>`: svepet bakåt och tryck på knappar, med riktiga fingerhändelser.
 - `node test/hall.test.cjs <port>`: håll inne vänder, tryck roterar och drag påverkas inte.
 - `node test/dimma.test.cjs <port>`: dimman följer biten som senast lades eller flyttades.
-- `node test/album.test.cjs <port> <bildmapp> [bredd]`: bitarna man vinner och hur bilden läggs. `node test/bildbitar.mjs` räknar ut hur bilderna delas.
+- `node test/album.test.cjs <port> <bildmapp> [bredd]`: bitarna man vinner och hur bilden läggs. `node test/bildbitar.mjs` räknar ut hur bilderna delas, så att varje bit har samma form som en bit i nivån där den vinns. Kör den om nivåerna ändras, och sedan `node test/bildbitar.test.js`.
 - `node test/adminlogik.test.js`: siffrorna till adminsidan.
 - `node test/notis.test.js`: notisernas innehåll. `node test/notiskedja.test.cjs <port>`: hela kedjan mot riktiga servern, kontrollera tjänstens logg efteråt.
 - `node test/guide.test.cjs <port> <bildmapp>`: guiden för hemskärmen.

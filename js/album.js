@@ -5,25 +5,21 @@ import { MOTIV, motiv } from './motiv.js';
 import { levande } from './levande.js';
 import { VARLDAR } from './resa.js';
 import { DELNING, SIDA } from './bildbitar.js';
-import { slump } from './pussel.js';
+import { normera, rotera, vand } from './pussel.js';
 import { BITAR, attLagga, kanLaggas, lagda, markeraSedda, osedda, saknas, sparaLagd, vunna } from './framsteg.js';
 import { scen, segerregn, splitter, stilla } from './effekter.js';
 import { klang, visa } from './skal.js';
 
-// En bilds sexton bitar i blandad ordning, så att bitarna man vinner först inte ligger bredvid varandra.
-export function bitarna(bild) {
-  const r = slump('album' + bild), kvar = [...'ABCDEFGHIJKLMNOP'], ut = [];
-  while (kvar.length) {
-    const b = kvar.splice(Math.floor(r() * kvar.length), 1)[0], rutor = [...DELNING[bild]].flatMap((v, i) => (v === b ? [[i % SIDA, Math.floor(i / SIDA)]] : [])), x = Math.min(...rutor.map((c) => c[0])), y = Math.min(...rutor.map((c) => c[1]));
-    ut.push({ celler: rutor.map(([a, d]) => [a - x, d - y]), ur: [x, y] });
-  }
-  return ut;
-}
+// En bilds sexton bitar i den ordning man vinner dem, och fältet i mitten som ligger från början. Varje bit har samma form som en bit i nivån där man vinner den.
+const bitAv = (bild, tecken) => { const rutor = [...DELNING[bild]].flatMap((v, i) => (v === tecken ? [[i % SIDA, Math.floor(i / SIDA)]] : [])), x = Math.min(...rutor.map((c) => c[0])), y = Math.min(...rutor.map((c) => c[1])); return { celler: rutor.map(([a, d]) => [a - x, d - y]), ur: [x, y] }; };
+export const bitarna = (bild) => [...'ABCDEFGHIJKLMNOP'].map((t) => bitAv(bild, t));
+// Hur många kvarts varv biten på brädet är vriden jämfört med pusselbiten, och om den är spegelvänd. null om det inte är samma form.
+export function passa(glas, bit) { const mal = String(normera(glas)); for (const speg of [false, true]) { let c = speg ? vand(bit) : normera(bit); for (let k = 0; k < 4; k++) { if (String(c) === mal) return { k, speg }; c = rotera(c); } } return null; }
 let spela, vald = 0, nylagd = -1, bildruta = 0;
 let resVidare;
 export const koppla = (f, res) => { spela = f; resVidare = res; };
 export const valj = (bild) => { vald = bild; };
-export const pusseltext = (bild) => (minne.las('pagar-bild16-' + bild)?.lagen?.some((b) => b.pos) ? 'Fortsätt pusslet' : 'Lägg pusslet');
+export const pusseltext = (bild) => (minne.las('pagar-bild81-' + bild)?.lagen?.some((b, i) => i < BITAR && b.pos) ? 'Fortsätt pusslet' : 'Lägg pusslet');
 export function laggBild(bild) { vald = bild; lagg(); }
 export function oppna() { const n = attLagga(), pa = MOTIV.findIndex((_, i) => !lagda().includes(i)); vald = n >= 0 ? n : Math.max(0, pa); visa('album'); }
 
@@ -77,9 +73,9 @@ export function slutaAlbum() { cancelAnimationFrame(bildruta); }
 addEventListener('resize', () => { if (!$('album').hidden) ritaAlbum(); });
 
 function lagg() { // bitarna behöver inte vridas, bilden visar vad som är upp
-  const bild = vald, bitar = bitarna(bild), form = Array.from({ length: SIDA * SIDA }, (_, i) => [i % SIDA, Math.floor(i / SIDA)]);
-  spela({ pussel: { form, bitar: bitar.map((b, i) => ({ celler: b.celler, ur: b.ur, farg: i % 6 })), losning: bitar.map((b, i) => ({ bit: i, celler: b.celler.map(([a, d]) => [a + b.ur[0], d + b.ur[1]]) })) },
-    motiv: motiv(bild), levande: levande(bild), fest: { varld: Math.min(9, bild + 1), stor: true, ljus: VARLDAR[Math.min(9, bild + 1)].glans }, rubrik: 'Lägg bilden', spara: 'bild16-' + bild, lugn: true,
+  const bild = vald, bitar = [...bitarna(bild), bitAv(bild, '.')], losning = bitar.map((b, i) => ({ bit: i, celler: b.celler.map(([a, d]) => [a + b.ur[0], d + b.ur[1]]) })), form = Array.from({ length: SIDA * SIDA }, (_, i) => [i % SIDA, Math.floor(i / SIDA)]);
+  spela({ pussel: { form, bitar: bitar.map((b, i) => ({ celler: b.celler, ur: b.ur, farg: i % 6 })), losning, last: [losning[BITAR]] }, // mitten ligger från början
+    motiv: motiv(bild), levande: levande(bild), fest: { varld: Math.min(9, bild + 1), stor: true, ljus: VARLDAR[Math.min(9, bild + 1)].glans }, rubrik: 'Lägg bilden', spara: 'bild81-' + bild, lugn: true,
     klar() {
       const forsta = !lagda().includes(bild), sista = bild === MOTIV.length - 1, se = ['Se bilden', () => { vald = bild; nylagd = bild; visa('album'); }]; sparaLagd(bild);
       return { text: sista ? 'Du är hemma igen. Vilken resa!' : `Så här ser ${MOTIV[bild]} ut!`, knappar: forsta ? [[sista ? 'Res vidare' : `Res till ${MOTIV[bild]}`, () => resVidare(bild + 1), 'zooma'], se] : [se] };
@@ -87,7 +83,7 @@ function lagg() { // bitarna behöver inte vridas, bilden visar vad som är upp
 }
 
 // Raderna i segerrutan: bildens sexton platser. De nya bitarna lyfter från brädet, vänder sig i luften så att motivet syns och landar bland dem man redan har.
-const LYFT = (n) => 1000 + n * 260, FLYG = 1700, mjuk = (k) => k * k * (3 - 2 * k);
+const LYFT = (n) => 750 + n * 420, TAND = 520, UPPE = 1000, VAND = 1850, FLYG = 2650, mjuk = (k) => k * k * (3 - 2 * k);
 export function bitrad(bild, nya) {
   const c = el('canvas', 'bitrad'), bitar = bitarna(bild), har = vunna(bild), t0 = performance.now(), landat = new Set(); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${har.length} av ${BITAR} pusselbitar`);
   const matten = () => { const W = c.clientWidth, H = c.clientHeight, q = Math.min(W / 8, H / 2); return { W, H, q, x0: (W - q * 8) / 2 }; }, plats = (i, { q, x0 }) => [x0 + ((i % 8) + 0.5) * q, (Math.floor(i / 8) + 0.5) * q], sida = (b, q) => (q * 0.8) / Math.max(4, ...storlek(b));
@@ -108,20 +104,24 @@ export function bitrad(bild, nya) {
       if (!stilla && c.isConnected && ms < LYFT(nya.length - 1) + FLYG + 600) requestAnimationFrame(ett);
     })(t0);
   });
-  // fran: bitarna på brädet, [{ lage() -> { x, y, r } i skärmens mått, celler, farg, tas(tid) }]
+  // fran: bitarna på brädet, [{ lage() -> { x, y, r } i skärmens mått, celler, farg, tas(tid) }]. Biten med samma form som pusselbiten tänds, lyfter och lämnar ett hål, vänder sig så att bilden syns och flyger till sin plats.
   c.flyg = (fran) => {
-    if (stilla || !fran.length) return;
-    nya.forEach((i, n) => { const f = fran[n % fran.length]; f.tas(t0 + LYFT(n)); });
+    if (stilla || !fran.length) return; const anv = new Set(), stor = nya.length > 1 ? 1.3 : 1.75;
+    const par = nya.map((i, n) => { const lika = fran.filter((f) => passa(f.celler, bitar[i].celler)), f = lika.find((q) => !anv.has(q)) || lika[0] || fran[n % fran.length]; anv.add(f); f.tas(t0 + LYFT(n), TAND); return { f, b: bitar[i], pass: passa(f.celler, bitar[i].celler) || { k: 0, speg: false } }; });
     scen(LYFT(nya.length - 1) + FLYG + 60, (x) => {
-      const ms = performance.now() - t0; if (!c.isConnected || !c.clientWidth) return; const m = matten(), o = c.getBoundingClientRect();
-      nya.forEach((i, n) => {
-        const k = (ms - LYFT(n)) / FLYG; if (k <= 0) return; const b = bitar[i], kalla = fran[n % fran.length], l = kalla.lage(); if (!l) return; const f = { ...kalla, ...l }, [px, py] = plats(i, m), mx = o.left + px, my = o.top + py;
-        if (k >= 1) { if (!landat.has(i)) { landat.add(i); klang([[659, 784, 988, 1175][n % 4]], 0.05); splitter(mx, my, 3, 14); } return; }
-        const upp = mjuk(Math.min(1, k / 0.2)), vand = mjuk(Math.min(1, Math.max(0, (k - 0.18) / 0.32))), e = k < 0.42 ? 0 : mjuk((k - 0.42) / 0.58), bage = (f.x < innerWidth / 2 ? 1 : -1) * 46, vid = (e2) => [f.x + (mx - f.x) * e2 + Math.sin(e2 * Math.PI) * bage, f.y - 16 * upp * (1 - e2) + (my - f.y) * e2];
-        const [a, d] = vid(e), v = Math.cos(vand * Math.PI), glas = v > 0, rut = glas ? f.r : f.r * 0.9, slutR = sida(b, m.q), s = rut * (1 + 0.16 * upp) * (1 - e) + slutR * e, form = glas ? f.celler : b.celler, [w, h] = storlek({ celler: form });
+      const nu = performance.now() - t0; if (!c.isConnected || !c.clientWidth) return; const m = matten(), o = c.getBoundingClientRect();
+      par.forEach(({ f, b, pass }, n) => {
+        const ms = nu - LYFT(n); if (ms <= 0) return; const l = f.lage(); if (!l) return; const [px, py] = plats(nya[n], m), mx = o.left + px, my = o.top + py, [w, h] = storlek({ celler: f.celler });
+        if (ms >= FLYG) { if (!landat.has(nya[n])) { landat.add(nya[n]); klang([[659, 784, 988, 1175][n % 4]], 0.05); splitter(mx, my, 3, 14); } return; }
+        const tand = mjuk(Math.min(1, ms / TAND)), upp = mjuk(Math.min(1, Math.max(0, (ms - TAND) / (UPPE - TAND)))), e = mjuk(Math.min(1, Math.max(0, (ms - VAND) / (FLYG - VAND)))), v = Math.min(1, Math.max(0, (ms - UPPE) / (VAND - UPPE - 90))), varv = mjuk(v) * (pass.speg ? 1 : 2), cos = Math.cos(varv * Math.PI); // ett halvt varv om biten är spegelvänd, annars ett helt
+        const skala = 1 + (stor - 1) * upp, halv = (w * l.r * skala) / 2 + 8, a0 = l.x + (Math.min(innerWidth - halv, Math.max(halv, l.x)) - l.x) * upp, d0 = l.y - l.r * 0.95 * upp, bage = (l.x < innerWidth / 2 ? 1 : -1) * 40, vid = (q) => [a0 + (mx - a0) * q + Math.sin(q * Math.PI) * bage, d0 + (my - d0) * q], [a, d] = vid(e), s = l.r * skala * (1 - e) + sida(b, m.q) * e;
         if (e) for (let j = 1; j < 9; j++) { const [sx, sy] = vid(Math.max(0, e - j * 0.03)); x.fillStyle = `rgba(255,226,140,${0.45 * (1 - j / 9)})`; x.beginPath(); x.arc(sx + Math.sin(j * 5 + n) * 7, sy + Math.cos(j * 4) * 7, 4.2 * (1 - j / 10), 0, 7); x.fill(); } // en svans av guld
-        const R = 20 + s * 2.4, g = x.createRadialGradient(a, d, 0, a, d, R); g.addColorStop(0, `rgba(255,220,120,${0.65 * upp})`); g.addColorStop(1, 'rgba(255,220,120,0)'); x.fillStyle = g; x.fillRect(a - R, d - R, R * 2, R * 2);
-        x.save(); x.translate(a, d); x.scale(Math.max(0.04, Math.abs(v)), 1); x.translate((-w * s) / 2, (-h * s) / 2); if (glas) ritaBit(x, form, s, f.farg, { lage: 'lyft', ljus: 0.35 * upp }); else ritaMotivbit(x, form, s, motiv(bild), b.ur, true); x.restore();
+        const R = Math.max(w, h) * s * 0.95, g = x.createRadialGradient(a, d, 0, a, d, R); g.addColorStop(0, `rgba(255,220,120,${0.55 * tand})`); g.addColorStop(1, 'rgba(255,220,120,0)'); x.fillStyle = g; x.fillRect(a - R, d - R, R * 2, R * 2);
+        x.save(); x.translate(a, d); x.scale(Math.max(0.04, Math.abs(cos)), 1);
+        const motivet = varv > (pass.speg ? 0.5 : 1.5), baksidan = !motivet && varv > 0.5;
+        if (motivet) { const k = pass.speg ? -pass.k : pass.k; x.rotate((((((k + 1) % 4) + 4) % 4) - 1) * (Math.PI / 2) * (1 - e)); const [bw, bh] = storlek(b); x.translate((-bw * s) / 2, (-bh * s) / 2); ritaMotivbit(x, b.celler, s, motiv(bild), b.ur, true); } // samma kontur, nu med bilden på. Den vrids rätt på vägen
+        else { if (baksidan) x.scale(-1, 1); x.translate((-w * s) / 2, (-h * s) / 2); if (baksidan) baksida(x, f.celler, s); else ritaBit(x, f.celler, s, f.farg, { lage: 'lyft', ljus: 0.45 * Math.sin(Math.min(1, ms / UPPE) * Math.PI) }); const k = bitKant(f.celler, s), puls = tand * (0.75 + 0.25 * Math.sin(ms / 70)); x.strokeStyle = '#ffe9a8'; for (const [q, i2] of [[0.34, 0.16], [0.18, 0.3], [0.07, 1]]) { x.globalAlpha = puls * i2; x.lineWidth = s * q; x.stroke(k); } x.globalAlpha = 1; }
+        x.restore();
       });
     });
   };

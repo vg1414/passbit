@@ -121,7 +121,8 @@ function steg(nu) {
     }
     ctx.save(); ctx.translate(b.x, b.y); ctx.scale(Math.abs(b.speg) < 0.03 ? 0.03 : b.speg, 1); ctx.rotate(b.vink); ctx.translate(-w / 2 * b.s, -h / 2 * b.s);
     if ((p.slut || p.titta) && !b.pos) ctx.globalAlpha = 0.35;
-    if (b.tagen && nu > b.tagen) ctx.globalAlpha = 1 - 0.8 * Math.min(1, (nu - b.tagen) / 220) * Math.min(1, Math.max(0, 1 - (nu - b.tagen - 1700) / 500)); // biten är på väg till pusslet, och tonas tillbaka när den har landat
+    if (p.lyft && b.tagen !== undefined && nu > b.tagen) { ctx.restore(); continue; } // biten har lyft och blivit en pusselbit: kvar är hålet i formen
+    if (p.lyft && b.pos) ctx.globalAlpha = 1 - (b.tagen === undefined ? 0.62 : 0) * Math.min(1, Math.max(0, (nu - p.lyft) / 380)) * Math.min(1, Math.max(0, 1 - (nu - p.lyft - 1900) / 500)); // de andra mörknar, så att man ser vilken bit det är
     const hopp = p.slut && b.pos && !stilla ? Math.sin(Math.PI * Math.min(1, Math.max(0, (nu - p.slutNu - (b.vag || 0)) / 560))) : m?.steg === 2 && b.pos && i !== m.i && dra?.i !== i ? stot(Math.hypot(b.x - p.bitar[m.i].x, b.y - p.bitar[m.i].y) / g.r, m.t) : 0; // en våg av hopp när banan är klar, och en liten när en köpt bit slår ner
     if (hopp > 0) { ctx.translate((w / 2) * b.s, (h / 2 - 0.3 * hopp) * b.s); ctx.scale(1 + 0.09 * hopp, 1 + 0.09 * hopp); ctx.translate((-w / 2) * b.s, (-h / 2) * b.s); }
     ritaEn(b, b.s, (dra?.i === i && dra.flyttat) || !!flyger || nu - (b.landad || 0) < 260, Math.max(0.5 * hopp, ljus)); if (nu - (b.landad || 0) < 260) ror = true;
@@ -342,8 +343,8 @@ function klart(ms) {
   const { text, knappar, extra } = p.klar(ms);
   $('klarText').textContent = text; $('klarExtra').replaceChildren(...(extra ? [extra] : [])); $('klarKnappar').replaceChildren(...knappar.map(([t, f, byt], i) => knapp(t, 'knapp' + (i ? '' : ' ljus'), byt === 'zooma' ? () => zooma(f) : byt ? () => lamna(f) : f)));
   if (extra?.flyg && ms < GAVUPP) { // en vunnen pusselbit lyfter från en av bitarna man lade, den sista först
-    const bana = p, lagda = [...new Set([...p.ordn].reverse().map((i) => p.bitar[i]).concat(p.bitar))].filter((b) => b?.pos && b.celler.length > 1);
-    extra.flyg(lagda.map((b) => { const [w, h] = matt(b.celler), lage = () => { const r = c.getBoundingClientRect(); return { x: r.left + g.x + (b.pos[0] + w / 2) * g.r, y: r.top + g.y + (b.pos[1] + h / 2) * g.r, r: g.r }; }; return { lage: () => (p === bana ? lage() : null), celler: b.celler, farg: b.farg, tas: (tid) => { b.tagen ??= tid; } }; })); // läget läses hela tiden, för brädet krymper när segerrutan kommer fram
+    const bana = p, lagda = [...new Set([...p.ordn].reverse().map((i) => p.bitar[i]).concat(p.bitar))].filter((b) => b?.celler.length > 1);
+    extra.flyg(lagda.map((b) => { const lage = () => { const r = c.getBoundingClientRect(), q = mal(p.bitar.indexOf(b)); return { x: r.left + q.x, y: r.top + q.y, r: q.s }; }; return { lage: () => (p === bana ? lage() : null), celler: b.celler, farg: b.farg, tas: (tid, tand) => { p.lyft ??= tid; b.tagen ??= tid + tand; } }; })); // läget läses hela tiden, för brädet krymper när segerrutan kommer fram
   }
   $('verktyg').hidden = $('kop').hidden = true; $('klar').hidden = false; $('klar').classList.toggle('fest', !!p.fest); mata();
 }
