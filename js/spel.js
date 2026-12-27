@@ -8,7 +8,7 @@ import { fira } from './fira.js';
 import { klang, visa } from './skal.js';
 
 const c = $('plan');
-const VANDKNAPP = new URLSearchParams(location.search).get('vand'); // prov: 'alla' = en liten vändknapp vid varje bit, 'vald' = bara vid den man senast rörde
+const VANDKNAPP = new URLSearchParams(location.search).get('vand'); // prov: 'alla' = en liten vändknapp vid varje bit, 'vald' = bara vid den man senast rörde, 'hall' = håll inne biten
 let ctx, W = 0, H = 0, g = null, p = null; // g = måtten, p = pågående bana
 let dra = null, tryck = null, vrid = null, los = null, vald = -1, igang = false, forra = 0;
 
@@ -208,7 +208,7 @@ c.addEventListener('pointerdown', (e) => {
   const i = traff(x, y); if (i < 0 && !finger) return;
   c.setPointerCapture(e.pointerId);
   if (i < 0 && !los) { los = { id: e.pointerId, x, y }; return; }
-  tryck = { id: e.pointerId, i, x, y, nx: x, ny: y, finger };
+  tryck = { id: e.pointerId, i, x, y, nx: x, ny: y, finger }; if (VANDKNAPP === 'hall') hallInne(tryck);
   if (los) { const l = los; los = null; borjaVrid(l.id, l.x, l.y); }
 });
 c.addEventListener('pointermove', (e) => {
@@ -228,6 +228,12 @@ c.addEventListener('pointermove', (e) => {
   dra.x = x; dra.y = y - (tryck.finger ? (h / 2 + 0.8) * g.r : 0); // biten hålls ovanför fingret så att den syns
   dra.plats = narmaste(dra.i); rita();
 });
+// Håll inne en bit i hyllan för att vända den. Börjar man dra eller vrida innan tiden har gått händer inget, och efteråt kan man dra direkt.
+const HALLTID = 380;
+function hallInne(t) {
+  if (t.i < 0 || p.motiv || p.bitar[t.i].pos) return; const bana = p;
+  setTimeout(() => { if (tryck !== t || dra || vrid || p !== bana || p.slut || p.titta) return; t.vridit = true; snurra(t.i, vand); navigator.vibrate?.(12); }, HALLTID);
+}
 // Ett tryck roterar direkt. Kommer ett till väldigt snabbt på samma bit ångras rotationen och biten vänds i stället.
 const DUBBELT = VANDKNAPP ? 0 : minne.las('dubbeltryck') ?? 260; let forraTryck = { i: -1, tid: 0 }; // ms mellan trycken, 0 = av
 function tryckPa(i, tid) {
