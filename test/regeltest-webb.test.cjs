@@ -16,7 +16,16 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
     await s.locator('.kort').nth(i).locator('.knapp').nth(svar).click();
     if (i && !svar) { await s.waitForTimeout(i === 1 ? 5200 : i === 4 ? 3600 : 400); await bild('film' + i); await s.click('text=Nu kör vi'); }
     await s.locator('#spel').waitFor(); await s.waitForTimeout(300); if (svar) await bild('spel' + i);
-    if (i === 4) { assert.match(await s.locator('#regelrad').textContent(), /minnet: \d/); await s.waitForTimeout(svar ? 8600 : 5600); assert.doesNotMatch(await s.locator('#regelrad').textContent(), /minnet: /); await s.waitForTimeout(600); if (svar) await bild('dold'); }
+    if (i === 4) { assert.match(await s.locator('#regelrad').textContent(), /minnet: \d/);
+      { // bitarna är låsta medan man tittar: varken tryck, drag eller tangent gör något
+        const last = async (vad) => { const f = await lage(), m = f.mal[0], x = f.ruta.x + m.x, y = f.ruta.y + m.y; await s.mouse.click(x, y); await s.keyboard.press('r'); await s.keyboard.press('f'); await s.mouse.move(x, y); await s.mouse.down(); await s.mouse.move(f.ruta.x + f.g.x + 1.5 * f.g.r, f.ruta.y + f.g.y + 1.5 * f.g.r, { steps: 3 }); await s.mouse.up(); const e = await lage(); assert.deepEqual(e.bitar.map((q) => [q.celler, q.pos]), f.bitar.map((q) => [q.celler, q.pos]), vad); assert.ok(await s.locator('#vand').isDisabled()); assert.ok(await s.locator('#tom').isDisabled()); };
+        await last('låst vid start'); await bild('last' + svar);
+        if (!svar) { // Töm visar formen igen, och då är det låst på nytt
+          await s.waitForTimeout(4300); const f = await lage(), l = f.losning[0]; assert.equal(f.sedda.length, 0); await s.mouse.click(f.ruta.x + f.mal[l.bit].x, f.ruta.y + f.mal[l.bit].y); assert.notDeepEqual((await lage()).bitar[l.bit].celler, f.bitar[l.bit].celler, 'går att rotera efteråt');
+          await s.evaluate(async () => { const t = (await import('/js/spel.js')).testlage(); const q = t.losning[0], x = Math.min(...q.celler.map((c) => c[0])), y = Math.min(...q.celler.map((c) => c[1])); Object.assign(t.bitar[q.bit], { celler: q.celler.map(([a, d]) => [a - x, d - y]), pos: [x, y] }); });
+          await s.evaluate(() => { document.getElementById('tom').disabled = false; }); await s.click('#tom'); assert.ok((await lage()).sedda.length > 0, 'formen syns igen'); await last('låst efter Töm');
+        }
+      } await s.waitForTimeout(svar ? 8600 : 5600); assert.doesNotMatch(await s.locator('#regelrad').textContent(), /minnet: /); await s.waitForTimeout(600); if (svar) await bild('dold'); }
     if (i === 4) { const { losning } = await lage(); assert.equal(losning.length, svar ? 3 : 2); assert.equal((await lage()).sedda.length, 0, 'helt dold'); }
     await los(); await s.click('text=Till testsidan');
   }

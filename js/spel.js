@@ -44,7 +44,7 @@ export const tid = () => Math.min(GAVUPP - 1000, Math.max(300, (p.slut || Date.n
 function tick() {
   if (p?.titta && !p.slut && !$('spel').hidden) {
     const kvar = Math.ceil((p.titta - Date.now()) / 1000); $('regelrad').textContent = kvar > 0 ? `Lägg formen på minnet: ${kvar}` : p.regelrad;
-    if (kvar <= 0) { p.titta = 0; lattaDimman(); rita(); }
+    if (kvar <= 0) { p.titta = 0; efter(); }
   } if (p && !$('spel').hidden) $('klocka').textContent = klocka(tid()); }
 setInterval(tick, 100);
 
@@ -101,7 +101,7 @@ function steg(nu) {
       const d = till - b[f]; if (Math.abs(d) < (f === 'x' || f === 'y' ? 0.2 : 0.004)) b[f] = till; else { b[f] += d * ((f === 'vink' ? vrid?.i === i : dra?.i === i) ? Math.min(1, k * 1.8) : k); ror = true; }
     }
     ctx.save(); ctx.translate(b.x, b.y); ctx.scale(Math.abs(b.speg) < 0.03 ? 0.03 : b.speg, 1); ctx.rotate(b.vink); ctx.translate(-w / 2 * b.s, -h / 2 * b.s);
-    if (p.slut && !b.pos) ctx.globalAlpha = 0.35;
+    if ((p.slut || p.titta) && !b.pos) ctx.globalAlpha = 0.35;
     ritaBit(ctx, b.celler, b.s, b.farg, { lage: dra?.i === i && dra.flyttat ? 'lyft' : 'lagd' });
     if (b.fast && !p.slut && b.s > g.r * 0.9) ritaNitar(ctx, b.celler, b.s);
     if (p.slut && b.pos && nu - p.slutNu < 2400 && !stilla) { ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu) / 1000); ror = true; }
@@ -124,7 +124,7 @@ function ritaDimma(k) {
 // En ledtråd lägger nästa bit rätt och låser den. Bitar som ligger i vägen åker tillbaka till hyllan.
 function ritaTips() { if (p.tips) { const n = p.tips.antal(); $('tipsAntal').textContent = n; $('tips').disabled = !n || !!p.slut; } }
 $('tips').onclick = () => {
-  if (!p?.tips || p.slut || !p.tips.antal()) return;
+  if (!p?.tips || p.slut || p.titta || !p.tips.antal()) return;
   tryck = dra = vrid = los = null;
   const ratt = (l) => String(tackta(p.bitar[l.bit]).map(String).sort()) === String(l.celler.map(String).sort()), kvar = p.losning.filter((q) => !p.bitar[q.bit].fast), l = kvar.find((q) => !ratt(q)) || kvar[0];
   if (!l) return;
@@ -139,7 +139,7 @@ function snurra(i, satt) {
   if (dra?.i === i) dra.plats = narmaste(i);
   vald = i; klang([520], 0.025); efter();
 }
-function efter() { $('vand').disabled = vald < 0; $('tom').disabled = !p.bitar.some((b) => b.pos && !b.fast); lattaDimman(); spara(); rita(); }
+function efter() { $('vand').disabled = vald < 0 || !!p.titta; $('tom').disabled = !!p.titta || !p.bitar.some((b) => b.pos && !b.fast); lattaDimman(); spara(); rita(); }
 
 function traff(x, y, finger) {
   for (let i = 0; i < p.bitar.length; i++) {
@@ -179,7 +179,7 @@ function slutaVrida() { // en påbörjad vridning räcker, man behöver inte vri
   vrid = null; tryck.x = tryck.nx; tryck.y = tryck.ny; efter();
 }
 c.addEventListener('pointerdown', (e) => {
-  if (!p || p.slut || e.button > 0 || vrid) return;
+  if (!p || p.slut || p.titta || e.button > 0 || vrid) return; // p.titta: i Minnet är bitarna låsta medan man tittar
   const [x, y] = punkt(e), finger = e.pointerType === 'touch';
   if (tryck) { if (finger && tryck.finger) { c.setPointerCapture(e.pointerId); borjaVrid(e.pointerId, x, y); } return; }
   const i = traff(x, y); if (i < 0 && !finger) return;
@@ -220,11 +220,11 @@ function slapp(e, avbruten) {
 c.addEventListener('pointerup', (e) => slapp(e, false)); c.addEventListener('pointercancel', (e) => slapp(e, true));
 c.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => { // på dator: R roterar och F vänder, även medan man drar
-  if (!p || p.slut || $('spel').hidden || !$('ark').hidden || vald < 0) return;
+  if (!p || p.slut || p.titta || $('spel').hidden || !$('ark').hidden || vald < 0) return;
   if (e.key.toLowerCase() === 'r') snurra(vald, rotera); if (e.key.toLowerCase() === 'f') snurra(vald, vand);
 });
 $('vand').onclick = () => { if (vald >= 0) snurra(vald, vand); };
-$('tom').onclick = () => { p.bitar.forEach((b) => { if (!b.fast) b.pos = null; }); visaForst(); efter(); };
+$('tom').onclick = () => { tryck = dra = vrid = los = null; vald = -1; p.bitar.forEach((b) => { if (!b.fast) b.pos = null; }); visaForst(); efter(); };
 
 export function geUpp() { // visar en lösning
   if (!p || p.slut) return;
