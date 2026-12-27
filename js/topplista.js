@@ -4,6 +4,8 @@ import { duk, ritaBit } from './glas.js';
 import { matt, skapaPussel } from './pussel.js';
 import { stilla } from './effekter.js';
 import { anslut } from './nat.js';
+import { stotande, visat } from './namn.js';
+import { notis } from './skal.js';
 
 const TEST = new URLSearchParams(location.search).has('testnat');
 export const PA = true; // false gömmer topplistan i hela appen
@@ -15,7 +17,7 @@ const skriv = (datum, val) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'UTC'
 // Skickar dagens tid. Saknas nät eller namn ligger den kvar i mobilen och skickas nästa gång.
 export async function skickaDag() {
   const d = minne.las('dag'), namn = minne.las('namn');
-  if (!PA || !d || d.skickad || !namn || d.tid >= GAVUPP) return;
+  if (!PA || !d || d.skickad || !namn || stotande(namn) || d.tid >= GAVUPP) return;
   const n = await anslut(), dag = dagnr(d.datum);
   try { await n.skriv({ [`topplista/${dag}/${n.uid}`]: { namn, tid: Math.round(d.tid), dag, nar: n.nu() } }); } catch (e) { if (!/permission/i.test(e.message + e.code)) throw e; } // nekad: redan skickad, eller för gammal
   const nu = minne.las('dag'); if (nu?.datum === d.datum) minne.spara('dag', { ...nu, skickad: true });
@@ -60,9 +62,9 @@ function ritaMed() {
   const d = minne.las('dag'); $('toppMed').replaceChildren();
   if (vald !== idag()) return;
   if (d?.datum !== vald) return $('toppMed').append(knapp('Spela dagens bana', 'knapp ljus sand', () => $('dagens').click()));
-  if (d.tid >= GAVUPP || d.skickad || minne.las('namn')) return;
+  if (d.tid >= GAVUPP || d.skickad || (minne.las('namn') && !stotande(minne.las('namn')))) return;
   const rad = el('div', 'rad'), falt = el('input', 'namnfalt'); falt.maxLength = 14; falt.placeholder = 'Ditt namn'; falt.setAttribute('aria-label', 'Ditt namn');
-  rad.append(falt, knapp('Var med', 'knapp ljus', () => { const v = falt.value.trim(); if (!v) return falt.focus(); minne.spara('namn', v); valj(vald); }));
+  rad.append(falt, knapp('Var med', 'knapp ljus', () => { const v = falt.value.trim(); if (!v) return falt.focus(); if (stotande(v)) { falt.select(); return notis('Välj ett annat namn'); } minne.spara('namn', v); valj(vald); }));
   $('toppMed').append(el('p', 'info', `Din tid är ${klocka(d.tid)}. Namnet syns för alla.`), rad);
 }
 
@@ -70,7 +72,7 @@ function rad(plats, namn, tid, jag) {
   const r = el('div', 'topprad' + (jag ? ' jag' : '')); r.append(el('span', 'p', plats), el('span', 'n', namn), el('span', 't', klocka(tid))); return r;
 }
 async function visaLista(n, datum, l) {
-  l = l.filter((q) => q.namn && q.tid > 0).sort((a, b) => a.tid - b.tid || a.nar - b.nar).map((q) => ({ ...q, jag: q.uid === n.uid, visas: q.uid === n.uid ? 'Du' : String(q.namn).slice(0, 14) }));
+  l = l.filter((q) => q.namn && q.tid > 0).sort((a, b) => a.tid - b.tid || a.nar - b.nar).map((q) => ({ ...q, jag: q.uid === n.uid, visas: q.uid === n.uid ? 'Du' : visat(q.namn) }));
   ritaMed();
   $('toppFot').textContent = !l.length ? (datum === idag() ? 'Ingen har klarat dagens bana än. Bli först!' : 'Ingen klarade banan den här dagen.') : (l.length < ANTAL ? `${l.length} har klarat banan` : `De ${ANTAL} snabbaste`) + ' · ' + skriv(datum, { weekday: 'long', day: 'numeric', month: 'long' });
   $('pall').hidden = !l.length;

@@ -1,7 +1,7 @@
 // Startar appen och kopplar ihop vyerna: ensam, matcher och spelet.
 import { $, GAVUPP, el, klocka, knapp, minne } from './bas.js';
 import { NIVAER } from './pussel.js';
-import { MATCHNIVAER, rondniva, stallning } from './match.js';
+import { MATCHNIVAER, rondniva, stallning as rakna } from './match.js';
 import * as Nat from './nat.js';
 import * as Notis from './notis.js';
 import * as Topp from './topplista.js';
@@ -10,6 +10,7 @@ import * as Karta from './karta.js';
 import * as Album from './album.js';
 import { ritaKort, ritaStart, slutaSjalv, tillMidnatt, traningskort } from './sjalv.js';
 import { besok } from './besok.js';
+import { stotande, visat } from './namn.js';
 import { ritaKontakt } from './kontakt.js';
 import { duk, ritaMotiv } from './glas.js';
 import { stilla } from './effekter.js';
@@ -73,8 +74,10 @@ function segment(id, alt, falt, spara) {
   rita();
 }
 segment('valNiva', MATCHNIVAER.map((n, i) => [i, n]), 'niva', 'valNiva'); segment('valAntal', [3, 5, 7].map((n) => [n, n]), 'antal', 'valAntal');
+const stallning = (...a) => { const s = rakna(...a); if (s?.andra) s.andra = visat(s.andra); return s; }; // motståndarens namn genom filtret
 function lasNamn(falt) {
   const n = $(falt).value.trim(); if (!n) { $(falt).focus(); notis('Skriv ditt namn först'); return null; }
+  if (stotande(n)) { $(falt).focus(); notis('Välj ett annat namn'); return null; }
   minne.spara('namn', n); return n;
 }
 const upptagen = async (k, f) => { k.disabled = true; try { await f(); } catch (e) { notis(fel(e)); } k.disabled = false; };
@@ -137,8 +140,8 @@ async function franLank(kod, direkt = false) {
   if (!m?.info) throw new Error('Det finns ingen match med den koden.');
   if (Nat.minPlats(m, n.uid) !== undefined) return oppnaMatch(kod);
   if (m.spelare[1]) throw new Error('Matchen har redan två spelare.');
-  if (direkt) { await Nat.gaMed(kod, minne.las('namn') || 'Spelare 2'); return oppnaMatch(kod); }
-  $('bjudenText').textContent = `${m.spelare[0].namn} utmanar dig: ${m.info.antal} ronder, ${MATCHNIVAER[m.info.niva].toLowerCase()}. Ni får samma banor och spelar när ni vill. Snabbast vinner ronden.`;
+  if (direkt) { await Nat.gaMed(kod, visat(minne.las('namn') || 'Spelare 2')); return oppnaMatch(kod); }
+  $('bjudenText').textContent = `${visat(m.spelare[0].namn)} utmanar dig: ${m.info.antal} ronder, ${MATCHNIVAER[m.info.niva].toLowerCase()}. Ni får samma banor och spelar när ni vill. Snabbast vinner ronden.`;
   $('bjudenNamn').value = minne.las('namn') || '';
   $('anta').onclick = () => { const namn = lasNamn('bjudenNamn'); if (namn) upptagen($('anta'), async () => { await Nat.gaMed(kod, namn); oppnaMatch(kod); }); };
   visa('bjuden');

@@ -25,3 +25,4 @@
 - Kartan i Resan har fått en egen knapp uppe till höger i varje nivå.
 - Resan mellan två världar är animerad: man flyger genom en port som har den nya världens form.
 - Kartan: alla siffror är lika stora, och stjärnan och kronan ligger i bakgrunden.
+- Stötande namn stoppas på topplistan och i matcher.
