@@ -3,7 +3,7 @@ import { minne } from './bas.js';
 import { klara } from './framsteg.js';
 import { idag } from './topplista.js';
 import { raknaBesok } from './nat.js';
-const PA = false; // slås på när reglerna för besok och dagar ligger i Firebase
+const PA = true; // false stänger av räknaren
 export async function besok() {
   if (!PA || !location.hostname.endsWith('.github.io')) return; // förhandsvisning och tester räknas inte
   const datum = idag(), niva = klara(), app = !!(matchMedia('(display-mode: standalone)').matches || navigator.standalone), notis = minne.las('notiser') === true, nyckel = [datum, niva, app, notis].join();

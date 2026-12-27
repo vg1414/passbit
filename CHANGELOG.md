@@ -15,5 +15,9 @@
 - Resan: hundra nivåer i tio världar för en spelare, utan klocka. Egna regler var femte nivå (röran, stenen, minnet och dimma) som går att hoppa över, jättenivå var tionde och en ny ledtråd per dag.
 - Pusselbilder: special- och jättenivåerna ger bitar till fem bilder som man lägger själv.
 - Rättat: om mobilen hackade till kunde bitarna sluta ritas.
+<<<<<<< HEAD
 - Förberett men avstängt: räknare för hur många som spelar (utan namn) och Skriv till David på startsidan. Siffrorna och meddelandena visas i Spelkollen.
 - Ett segerögonblick när man klarar en bana: bitarna hoppar i en våg, ett ljus löper runt formen, och varje värld i Resan har egna partiklar.
+=======
+- Räknare för hur många som spelar (utan namn) och Skriv till David på startsidan, högst fem meddelanden per dag. Siffrorna och meddelandena visas i Spelkollen.
+>>>>>>> main

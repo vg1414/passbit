@@ -56,8 +56,8 @@ export function mata() {
   const r = c.parentElement.getBoundingClientRect(); if (!p || !r.width) return;
   W = r.width; H = r.height; c.style.width = W + 'px'; c.style.height = H + 'px'; ctx = duk(c, W, H);
   const [b, h] = matt(p.form), rader = Math.ceil(p.bitar.length / p.kol), fackB = W / p.kol, fackH = Math.min(fackB, 104, H * 0.42 / rader), brH = H - rader * fackH - 10;
-  const s = Math.min((W - 12) / b, (brH - 12) / h, 58);
-  g = { r: s, x: (W - b * s) / 2, y: (brH - h * s) / 2, b, h, fackB, fackH, hyllY: H - rader * fackH, liten: Math.min(fackB, fackH) / 4.5 };
+  const s = Math.min((W - 12) / b, (brH - 12) / (p.fest ? h + 0.55 : h), 58); // plats för hoppet när nivån är klar
+  g = { r: s, x: (W - b * s) / 2, y: p.fest ? Math.max((brH - h * s) / 2, 0.45 * s) : (brH - h * s) / 2, b, h, fackB, fackH, hyllY: H - rader * fackH, liten: Math.min(fackB, fackH) / 4.5 };
   p.bitar.forEach((_, i) => { const m = mal(i); if (p.bitar[i].x === undefined || stilla) Object.assign(p.bitar[i], m); });
   rita();
 }
