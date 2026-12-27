@@ -17,3 +17,4 @@
 - Rättat: om mobilen hackade till kunde bitarna sluta ritas.
 - Ett segerögonblick när man klarar en bana: bitarna hoppar i en våg, ett ljus löper runt formen, och varje värld i Resan har egna partiklar.
 - Räknare för hur många som spelar (utan namn) och Skriv till David på startsidan, högst fem meddelanden per dag. Siffrorna och meddelandena visas i Spelkollen.
+- Skriv till David ser ut som ett brev med frimärke, som flyger iväg när man skickar.
