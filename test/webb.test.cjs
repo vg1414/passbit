@@ -36,6 +36,10 @@ const [, , port, ut, bredd = '375'] = process.argv, url = `http://localhost:${po
   await a.goto(url); await a.click('[data-till=ny]'); await a.fill('#namn', 'Kim'); await a.click('#valAntal >> text=3'); await a.click('#valNiva >> text=Lätt'); await bild(a, 'ny');
   a.on('dialog', (d) => d.dismiss()); await a.click('#skapa'); await a.locator('text=Spela rond 1').waitFor();
   const kod = await a.evaluate(() => Object.keys(JSON.parse(localStorage.latsas).matcher)[0]);
+  assert.equal((await a.locator('.kodrutor').textContent()), kod, 'koden står stort'); await bild(a, 'kod');
+  { // gå med genom att skriva koden, med små bokstäver och utan länk
+    const g = await sida(); await g.goto(url); await g.click('[data-till=ny]'); await g.fill('#namn', 'Gäst'); await g.fill('#kod', kod.toLowerCase()); await g.click('#gaMed'); await g.locator('#bjuden').waitFor(); assert.match(await g.locator('#bjudenText').textContent(), /Kim utmanar dig/); await g.close();
+  }
   await a.click('text=Spela rond 1'); await los(a); await a.waitForTimeout(400); await bild(a, 'rond'); await a.click('text=Nästa rond'); await los(a); await a.click('text=Till matchen');
   const e = await sida(); await e.goto(url + '#' + kod); await e.locator('#bjuden').waitFor(); await bild(e, 'bjuden'); await e.fill('#bjudenNamn', 'Alex'); await e.click('#anta');
   await e.locator('text=Spela rond 1').waitFor(); assert.equal(await e.locator('.rond >> text=Klar').count(), 2); await bild(e, 'match');
@@ -43,7 +47,7 @@ const [, , port, ut, bredd = '375'] = process.argv, url = `http://localhost:${po
   await e.click('text=Nästa rond'); await los(e); await e.click('text=Nästa rond'); await los(e); await e.click('text=Till matchen');
   await a.bringToFront(); // en sida i bakgrunden får musrörelserna för långsamt, då räknas ett drag som håll inne
   await a.click('text=Spela rond 3'); await los(a); await a.click('text=Till matchen'); await a.locator('text=/vann matchen/').waitFor(); await bild(a, 'slut');
-  await a.click('text=Revansch'); await a.locator('text=Spela rond 1').waitFor(); await e.click('text=Till revanschen'); await e.locator('text=Spela rond 1').waitFor(); assert.match(await e.locator('#matchRubrik').textContent(), /Kim/);
+  await a.click('text=Revansch'); await a.locator('text=Spela rond 1').waitFor(); await e.click('text=Till revanschen'); await e.locator('text=Spela rond 1').waitFor(); assert.match(await e.locator('.arenanamn').textContent(), /Kim/);
   await a.click('#match .ikon'); await a.locator('.parti').nth(1).waitFor(); await a.waitForTimeout(1700); await bild(a, 'lista');
   await b.close(); assert.deepEqual(fel, []); console.log('Webbtestet klart, bredd', bredd);
 })().catch((e) => { console.error(String(e.stack).slice(0, 900)); process.exit(1); });

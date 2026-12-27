@@ -67,7 +67,7 @@ function sjalvkort(c) { // en bit i taget svävar ner på sin plats i en liten f
 function utmankort(c) { // två bitar möts och det slår gnistor
   const W = c.clientWidth, H = c.clientHeight, x = duk(c, W, H), r = 20, mx = W - 66, my = H / 2 + 1;
   const botten = bild(W, H, (q) => { const g = q.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#ffd0a0'); g.addColorStop(0.45, '#f79a9b'); g.addColorStop(1, '#b57be0'); q.fillStyle = g; q.fillRect(0, 0, W, H); q.translate(mx, my); q.fillStyle = 'rgba(255,255,255,.15)'; for (let i = 0; i < 14; i++) { q.rotate(Math.PI / 7); q.beginPath(); q.moveTo(0, 0); q.lineTo(W, -W * 0.07); q.lineTo(W, W * 0.07); q.fill(); } });
-  const A = bild(4 * r, 5 * r, (q) => { q.translate(r, r); ritaBit(q, [[0, 0], [1, 0], [0, 1], [0, 2]].map(([a, b]) => [1 - a, b]), r, 2); }), B = bild(4 * r, 5 * r, (q) => { q.translate(r, r); ritaBit(q, [[0, 0], [0, 1], [1, 1], [0, 2]], r, 0); });
+  const A = bild(4 * r, 5 * r, (q) => { q.translate(r, r); ritaBit(q, [[1, 0], [0, 1], [1, 1], [0, 2]], r, 2); }), B = bild(4 * r, 5 * r, (q) => { q.translate(r, r); ritaBit(q, [[0, 0], [0, 1], [1, 1], [0, 2]], r, 0); });
   return (t) => {
     lagg(x, botten, 0, 0); const q = t % 2.6, slag = q < 0.5 ? q / 0.5 : q < 0.62 ? 1 : Math.max(0, 1 - (q - 0.62) / 0.7), d = 13 * (1 - slag * slag), vrid = 0.16 * (1 - slag);
     for (const [s, h] of [[A, -1], [B, 1]]) { x.save(); x.translate(mx + h * (r + 3 + d), my); x.rotate(h * vrid); lagg(x, s, -s.b / 2, -s.h / 2); x.restore(); }

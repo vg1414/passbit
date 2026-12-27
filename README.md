@@ -18,7 +18,7 @@ Ett pusselspel för 1–2 spelare i mobilen. Fyll formen helt med bitarna, så s
 
 ## Teknik
 Vanlig HTML, CSS och JavaScript utan byggsteg.
-- `js/pussel.js` skapar banorna ur ett frö (samma frö ger samma bana), `js/match.js` räknar ställningen, `js/spel.js` pusslandet, `js/app.js` vyerna, `js/nat.js` Firebase, `js/glas.js` ritar bitarna. En ny fil i `js/` måste också in i listan i `sw.js`.
+- `js/pussel.js` skapar banorna ur ett frö (samma frö ger samma bana), `js/match.js` räknar ställningen, `js/matchvy.js` ritar matchen, `js/spel.js` pusslandet, `js/app.js` vyerna, `js/nat.js` Firebase, `js/glas.js` ritar bitarna. En ny fil i `js/` måste också in i listan i `sw.js`.
 - Ändras generatorn får pågående matcher andra banor.
 - Firebase Realtime Database sparar spelare och tider. Reglerna finns i `database.rules.json` och måste läggas in i Firebase när de ändras, inställningarna i `js/firebase-config.js`. En tid kan bara skrivas en gång, av spelaren själv. Tiden mäts i mobilen, så den som vill fuska kan det.
 - `js/resa.js` nivåernas mått och regler, `js/karta.js` kartan, `js/fira.js` effekterna när en nivå klaras, `js/varldsbyte.js` resan mellan världarna, `js/sjalv.js` korten på startsidan och Spela själv, `js/flytt.js` koden som flyttar Resan mellan enheter, `js/resafron.js` uträknade frön. Specialreglerna får inte ge ledtrådar: `test/svarighet.mjs` räknar hur många lägen man måste prova. Ändras `resa.js` eller generatorn: kör `node test/resafron.mjs`, då byts banorna i Resan.

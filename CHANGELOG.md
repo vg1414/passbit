@@ -27,3 +27,5 @@
 - Kartan: alla siffror är lika stora, och stjärnan och kronan ligger i bakgrunden.
 - Stötande namn stoppas på topplistan och i matcher.
 - Dagens bana visar alltid dagens datum, både på kortet och i rubriken.
+- Matchen har fått en ny vy: en arena med varsin glasbit, och ronder där staplarna visar vem som var snabbast.
+- Matchkoden visas stort medan man väntar på en motståndare, så att man kan säga den i stället för att skicka en länk.

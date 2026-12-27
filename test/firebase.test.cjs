@@ -7,7 +7,7 @@ const assert = require('assert/strict'), { chromium } = require('./pw.cjs');
   await a.click('[data-till=ny]'); await a.fill('#namn', '§Anna'); await a.click('#valAntal >> text=3'); await a.click('#skapa'); await a.locator('text=Spela rond 1').waitFor({ timeout: 20000 });
   const kod = await a.evaluate(async () => { const n = await (await import('/js/nat.js')).anslut(); return Object.keys(await n.las('mina/' + n.uid))[0]; }); console.log('KOD', kod);
   await e.goto(url + '#' + kod); await e.locator('#bjuden').waitFor({ timeout: 20000 }); await e.fill('#bjudenNamn', '§Bo'); await e.click('#anta'); await e.locator('text=Spela rond 1').waitFor({ timeout: 20000 });
-  await a.locator('#matchRubrik:has-text("§Bo")').waitFor({ timeout: 10000 });
+  await a.locator('.arenanamn:has-text("§Bo")').waitFor({ timeout: 10000 });
   await a.evaluate(async (k) => { const N = await import('/js/nat.js'); for (const r of [0, 1, 2]) await N.sparaTid(k, 0, r, 5000 + r); }, kod);
   await e.locator('.rond >> text=Klar').nth(2).waitFor({ timeout: 10000 });
   for (let r = 1; r <= 3; r++) { await e.click(r === 1 ? 'text=Spela rond 1' : 'text=Nästa rond'); await e.click('#geUpp'); await e.click('#ark >> text=Visa lösningen >> nth=1'); }

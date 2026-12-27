@@ -11,10 +11,11 @@ import * as Album from './album.js';
 import { ritaKort, ritaStart, slutaSjalv, tillMidnatt, traningskort } from './sjalv.js';
 import { besok } from './besok.js';
 import { stotande, visat } from './namn.js';
+import { arena, kodkort, lagesrad, rondlista, slutaArena } from './matchvy.js';
 import { ritaKontakt } from './kontakt.js';
 import { duk, ritaMotiv } from './glas.js';
-import { stilla } from './effekter.js';
-import { notis, oppnaArk, stangArk, visa } from './skal.js';
+import { segerregn, stilla } from './effekter.js';
+import { klang, notis, oppnaArk, stangArk, visa } from './skal.js';
 import { geUpp, slappBana, starta } from './spel.js';
 
 const fel = (e) => (/permission/i.test(e.message + e.code) ? 'Servern sa nej. Prova igen.' : /import|fetch|network|module/i.test(e.message) ? 'Ingen kontakt med servern. Kolla nätet.' : e.message);
@@ -81,7 +82,7 @@ function lasNamn(falt) {
   minne.spara('namn', n); return n;
 }
 const upptagen = async (k, f) => { k.disabled = true; try { await f(); } catch (e) { notis(fel(e)); } k.disabled = false; };
-$('skapa').onclick = () => { const n = lasNamn('namn'); if (n) upptagen($('skapa'), async () => { const kod = await Nat.skapaMatch(n, val.niva, val.antal); oppnaMatch(kod); bjudIn(kod); }); };
+$('skapa').onclick = () => { const n = lasNamn('namn'); if (n) upptagen($('skapa'), async () => { const kod = await Nat.skapaMatch(n, val.niva, val.antal); oppnaMatch(kod); }); };
 $('gaMed').onclick = () => { const kod = $('kod').value.trim().toUpperCase(); if (!/^[A-Z]{6}$/.test(kod)) return notis('Koden är sex bokstäver'); const n = lasNamn('namn'); if (n) upptagen($('gaMed'), () => franLank(kod)); };
 async function bjudIn(kod) {
   const u = new URL(location.href); u.hash = kod; const text = `${minne.las('namn')} utmanar dig i Passbit! Kod ${kod}`;
@@ -99,30 +100,21 @@ async function oppnaMatch(kod) {
     Notis.fornya();
   } catch (e) { $('matchInnehall').replaceChildren(el('p', 'info', fel(e))); }
 }
+let visadMatch = null;
 function ritaMatch(uid) {
   const kod = oppen, m = senaste, plats = Nat.minPlats(m, uid), s = plats === undefined ? null : stallning(m, plats, Nat.osant(kod));
   if (!s) return $('matchInnehall').replaceChildren(el('p', 'info', 'Matchen finns inte längre.'));
-  const andra = s.andra || 'Motståndaren', ut = [];
-  $('matchRubrik').textContent = s.andra ? `Du mot ${s.andra}` : 'Ny match';
-  const st = el('div', 'stallning'); st.append(el('b', s.vann > 0 ? 'vann' : '', s.poang[0]), el('i', '', '–'), el('b', s.vann < 0 ? 'vann' : '', s.poang[1])); ut.push(st);
-  const lage = s.slut ? (s.vann > 0 ? 'Du vann matchen!' : s.vann < 0 ? `${andra} vann matchen` : 'Oavgjort') + (s.pasaTid ? ' på sammanlagd tid' : '')
-    : s.jagKlar ? (s.andra ? `Väntar på att ${andra} ska spela klart` : 'Du är klar. Bjud in någon att möta.') : `${MATCHNIVAER[m.info.niva]} · ${m.info.antal} ronder · spela när du vill`;
-  ut.push(el('p', 'info mitt', lage));
-  const tab = el('div', 'ronder'), huvud = el('div', 'rond huvud'); huvud.append(el('span', '', 'Rond'), el('span', '', 'Du'), el('span', '', andra)); tab.append(huvud);
-  s.ronder.forEach((r, i) => {
-    const rad = el('div', 'rond'); rad.append(el('span', '', i + 1), el('span', r.vann > 0 ? 'bast' : '', r.min === undefined ? '–' : klocka(r.min)),
-      el('span', r.vann < 0 ? 'bast' : '', r.andra !== undefined ? klocka(r.andra) : r.andraKlar ? 'Klar' : '–')); tab.append(rad);
-  });
-  ut.push(tab);
+  const ny = visadMatch !== kod, a = arena(s, m.spelare[plats].namn), ut = [a, el('p', 'lagesrad', lagesrad(s)), ...(s.andra ? [] : [kodkort(kod, () => bjudIn(kod), () => notis('Koden är kopierad'))]), rondlista(s, ny)]; visadMatch = kod; // rörelserna spelas bara när vyn öppnas, inte när en ny tid kommer in
+  $('matchRubrik').textContent = `${MATCHNIVAER[m.info.niva]} · ${m.info.antal} ronder`;
   if (s.nasta >= 0) ut.push(knapp(minne.las(`pagar-${kod}-${s.nasta}`) ? `Fortsätt rond ${s.nasta + 1}` : `Spela rond ${s.nasta + 1}`, 'knapp ljus', () => rond(kod, m, plats, s.nasta)));
-  if (!s.andra) ut.push(knapp('Bjud in', 'knapp' + (s.jagKlar ? ' ljus' : ''), () => bjudIn(kod)));
   if (s.slut) {
     const k = knapp(m.revansch ? 'Till revanschen' : 'Revansch', 'knapp ljus', () => upptagen(k, async () => {
       if (m.revansch) return franLank(m.revansch, true);
       oppnaMatch(await Nat.skapaMatch(m.spelare[plats].namn, m.info.niva, m.info.antal, kod));
     })); ut.push(k);
   }
-  $('matchInnehall').replaceChildren(...ut);
+  $('matchInnehall').replaceChildren(...ut); a.visa();
+  if (s.slut && s.vann > 0 && !(minne.las('firade') || []).includes(kod)) { minne.spara('firade', [...(minne.las('firade') || []).slice(-30), kod]); segerregn([0, 1, 2, 3, 4, 5]); klang([523, 659, 784, 1047, 1319]); } // en gång per vunnen match
 }
 function rond(kod, m, plats, r) {
   bakat = () => oppnaMatch(kod);
@@ -186,6 +178,7 @@ let toppFran = 'start'; // tillbakapilen i topplistan går dit man kom ifrån
 addEventListener('vy', ({ detail: vy }) => {
   if (vy === 'start' || vy === 'sjalv') toppFran = vy;
   if (vy !== 'spel') slappBana();
+  slutaArena(); if (vy !== 'match') visadMatch = null;
   if (vy !== 'match' && vy !== 'spel') { slutaMatch?.(); slutaMatch = null; oppen = null; }
   if (vy === 'start') { ritaHjalte(); foljMatcher(); } else slutaFolja();
   Topp.slutaTopp(); if (vy === 'topp') Topp.ritaTopp();
