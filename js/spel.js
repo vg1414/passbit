@@ -36,7 +36,7 @@ const tackta = (b) => (b.pos ? b.celler.map(([x, y]) => [x + b.pos[0], y + b.pos
 function visaForst() { p.titta = p.minne ? Date.now() + p.minne * 1000 : 0; } // Minnet: formen syns en stund och döljs sedan
 function lattaDimman() { // bara rutorna runt den senast lagda biten syns, resten döljs igen
   p.ordn = p.ordn.filter((i) => p.bitar[i].pos); p.bitar.forEach((b, i) => { if (b.pos && !p.ordn.includes(i)) p.ordn.push(i); });
-  if (p.minne) { const [b, h] = matt(p.form); p.sedda = new Set(p.titta ? Array.from({ length: b * h }, (_, i) => String([i % b, Math.floor(i / b)])) : []); }
+  if (p.minne) { const [b, h] = matt(p.form); p.sedda = new Set(p.titta ? Array.from({ length: b * h }, (_, i) => String([i % b, Math.floor(i / b)])) : synligt(p.bitar.flatMap(tackta))); }
   if (p.dimma) p.sedda = new Set(synligt(p.ordn.length ? tackta(p.bitar[p.ordn.at(-1)]) : [p.dimma]));
 }
 const fylld = () => p.form.length - upptagna().size === p.tomma;

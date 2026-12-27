@@ -16,7 +16,8 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
     await s.locator('.kort').nth(i).locator('.knapp').nth(svar).click();
     if (i && !svar) { await s.waitForTimeout(i === 1 ? 5200 : i === 4 ? 3600 : 400); await bild('film' + i); await s.click('text=Nu kör vi'); }
     await s.locator('#spel').waitFor(); await s.waitForTimeout(300); if (svar) await bild('spel' + i);
-    if (i === 4) { assert.match(await s.locator('#regelrad').textContent(), /minnet: \d/); await s.waitForTimeout(5600); assert.doesNotMatch(await s.locator('#regelrad').textContent(), /minnet: /); await s.waitForTimeout(600); if (svar) await bild('dold'); }
+    if (i === 4) { assert.match(await s.locator('#regelrad').textContent(), /minnet: \d/); await s.waitForTimeout(svar ? 8600 : 5600); assert.doesNotMatch(await s.locator('#regelrad').textContent(), /minnet: /); await s.waitForTimeout(600); if (svar) await bild('dold'); }
+    if (i === 4) { const { losning } = await lage(); assert.equal(losning.length, svar ? 4 : 3); }
     await los(); await s.click('text=Till testsidan');
   }
   await s.locator('.kort').nth(1).locator('text=Behåll').click(); await s.reload(); await s.locator('#regeltest').waitFor(); assert.equal(await s.locator('.kort').nth(1).locator('[aria-pressed=true]').textContent(), 'Behåll'); assert.match(await s.locator('.kort').nth(1).textContent(), /Lätt: .*1 st.*Svår: /);

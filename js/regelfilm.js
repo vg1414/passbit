@@ -36,7 +36,10 @@ function rita(x, W, { bitar, fack, antal, r, tider, over = [], start, lucka, far
     }
     ritaDis(x, dis, r);
   }
-  if (minne) { const v = del(t, 1.6, 2.3) * (1 - del(t, klar, klar + 0.5)); ritaDis(x, new Map(Array.from({ length: bredd * hojd }, (_, i) => [String([i % bredd, Math.floor(i / bredd)]), v])), r); }
+  if (minne) { // formen döljs, men syns igen runt varje bit som läggs
+    const dis = new Map(); for (let b = 0; b < hojd; b++) for (let a = 0; a < bredd; a++) { let v = del(t, 1.6, 2.3); bitar.forEach((l, i) => { if (l.some(([p, q]) => Math.abs(p - a) < 2 && Math.abs(q - b) < 2)) v *= 1 - del(t, tider[i][1], tider[i][1] + 0.5); }); dis.set(String([a, b]), v); }
+    ritaDis(x, dis, r);
+  }
   x.restore();
   let finger = null; const rita_ = [];
   bitar.forEach((lagd, i) => {
