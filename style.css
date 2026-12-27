@@ -119,6 +119,7 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 #spel { height: 100dvh; min-height: 0; gap: 8px; padding-left: 12px; padding-right: 12px; padding-top: calc(env(safe-area-inset-top) + 8px); }
 .topp { display: flex; align-items: center; gap: 6px; }
 #spelRubrik { flex: 1; font-weight: 600; } #klocka { font-size: 20px; font-weight: 600; }
+#hoppa { padding: 0 12px; font-size: 15px; }
 #geUpp { color: var(--svag); }
 .yta { flex: 1; min-height: 0; position: relative; } #plan { position: absolute; inset: 0; touch-action: none; }
 #klar { display: grid; gap: 10px; animation: in .4s .25s backwards; } #klarText { text-align: center; font-weight: 570; min-height: 24px; }

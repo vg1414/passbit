@@ -1,6 +1,6 @@
 // Själva pusslandet: en duk med formen överst och bitarna under. Bitarna glider mjukt mot sina mål.
 import { $, GAVUPP, klocka, knapp, minne } from './bas.js';
-import { duk, ritaBit, ritaDis, ritaForm, ritaLucka, ritaNitar, ritaSkimmer } from './glas.js';
+import { duk, ritaBit, ritaDis, ritaForm, ritaNitar, ritaSkimmer } from './glas.js';
 import { matt, rotera, skapaPussel, vand } from './pussel.js';
 import { synligt } from './resa.js';
 import { splitter, stilla } from './effekter.js';
@@ -15,14 +15,14 @@ let dra = null, tryck = null, vrid = null, los = null, vald = -1, igang = false,
 export function starta(bana) {
   const pussel = bana.pussel || skapaPussel(bana.fro, bana.niva), sparat = bana.spara && minne.las('pagar-' + bana.spara);
   p = { ...bana, form: pussel.form, losning: pussel.losning, full: new Set(pussel.form.map(String)), start: sparat?.start || Date.now(), slut: 0,
-    bitar: pussel.bitar.map((b, i) => ({ celler: sparat?.lagen?.[i]?.celler || b.celler, pos: sparat?.lagen?.[i]?.pos || null, fast: !!sparat?.lagen?.[i]?.fast, farg: b.farg, vink: 0, speg: 1 })),
-    dimma: pussel.dimma || null, tomma: pussel.lucka ? 1 : 0, // så många rutor ska bli över
-    ordn: sparat?.ordn || [] };
+    bitar: pussel.bitar.map((b, i) => ({ celler: sparat?.lagen?.[i]?.celler || b.celler, pos: ((!pussel.minne || sparat?.lagen?.[i]?.fast) && sparat?.lagen?.[i]?.pos) || null, // Minnet börjar om, annars kunde man titta igen gratis
+      fast: !!sparat?.lagen?.[i]?.fast, farg: b.farg, vink: 0, speg: 1 })),
+    dimma: pussel.dimma || null, ordn: sparat?.ordn || [] };
   p.kol = p.bitar.length > 6 ? 4 : 3;
   p.dis = new Map(); p.sedda = null; p.minne = pussel.minne || 0; visaForst(); lattaDimman();
   vald = -1; dra = tryck = vrid = los = null;
   $('spelRubrik').textContent = bana.rubrik; $('klar').hidden = true; $('verktyg').hidden = false;
-  $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('tips').hidden = !bana.tips; $('tom').textContent = bana.lugn ? 'Töm' : 'Töm formen'; ritaTips();
+  $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('tips').hidden = !bana.tips; $('hoppa').hidden = !bana.hoppa; $('hoppa').onclick = bana.hoppa || null; $('tom').textContent = bana.lugn ? 'Töm' : 'Töm formen'; ritaTips();
   $('regelrad').hidden = !bana.regelrad; $('regelrad').textContent = bana.regelrad || '';
   visa('spel'); mata(); efter(); tick();
 }
@@ -33,19 +33,22 @@ function satt(l) { // lägger en bit där lösningen vill ha den, och låser den
   b.celler = l.celler.map(([a, d]) => [a - x, d - y]); b.pos = [x, y]; b.fast = true;
 }
 const tackta = (b) => (b.pos ? b.celler.map(([x, y]) => [x + b.pos[0], y + b.pos[1]]) : []);
-function visaForst() { p.titta = p.minne ? Date.now() + p.minne * 1000 : 0; } // Minnet: formen syns en stund och döljs sedan
+let tittade = 0; // Minnet: formen syns i p.titta ms till och döljs sedan. Klockan står still och formen är dold medan en ruta ligger framför.
+function visaForst() { p.titta = p.minne * 1000; tittade = performance.now(); }
 function lattaDimman() { // bara rutorna runt den senast lagda biten syns, resten döljs igen
   p.ordn = p.ordn.filter((i) => p.bitar[i].pos); p.bitar.forEach((b, i) => { if (b.pos && !p.ordn.includes(i)) p.ordn.push(i); });
-  if (p.minne) { const [b, h] = matt(p.form); p.sedda = new Set(p.titta ? Array.from({ length: b * h }, (_, i) => String([i % b, Math.floor(i / b)])) : []); }
+  if (p.minne) { const [b, h] = matt(p.form); p.sedda = new Set(p.titta && $('ark').hidden ? Array.from({ length: b * h }, (_, i) => String([i % b, Math.floor(i / b)])) : []); }
   if (p.dimma) p.sedda = new Set(synligt(p.ordn.length ? tackta(p.bitar[p.ordn.at(-1)]) : [p.dimma]));
 }
-const fylld = () => p.form.length - upptagna().size === p.tomma;
+const fylld = () => p.form.length === upptagna().size;
 export const tid = () => Math.min(GAVUPP - 1000, Math.max(300, (p.slut || Date.now()) - p.start));
 function tick() {
   if (p?.titta && !p.slut && !$('spel').hidden) {
-    const kvar = Math.ceil((p.titta - Date.now()) / 1000); $('regelrad').textContent = kvar > 0 ? `Lägg formen på minnet: ${kvar}` : p.regelrad;
-    if (kvar <= 0) { p.titta = 0; efter(); }
-  } if (p && !$('spel').hidden) $('klocka').textContent = klocka(tid()); }
+    const nu = performance.now(); if ($('ark').hidden) p.titta = Math.max(0, p.titta - Math.min(250, nu - tittade)); tittade = nu;
+    $('regelrad').textContent = p.titta ? `Lägg formen på minnet: ${Math.ceil(p.titta / 1000)}` : p.regelrad;
+    if (!p.titta) efter(); else if (!!p.sedda?.size !== $('ark').hidden) { lattaDimman(); rita(); }
+  }
+  if (p && !$('spel').hidden) $('klocka').textContent = klocka(tid()); }
 setInterval(tick, 100);
 
 export function mata() {
@@ -84,7 +87,6 @@ function steg(nu) {
   ctx.clearRect(0, 0, W, H);
   ctx.save(); ctx.translate(g.x, g.y); ritaForm(ctx, p.form, g.r);
   if (p.sedda && ritaDimma(k)) ror = true;
-  if (p.slut && p.tomma) { const t = upptagna(), c = p.form.find((q) => !t.has(String(q))); if (c) ritaLucka(ctx, c, g.r, 1); }
   if (dra?.plats && !(p.sedda && p.bitar[dra.i].celler.some(([a, d]) => !p.sedda.has(String([a + dra.plats[0], d + dra.plats[1]]))))) { // i dimman avslöjas inget i förväg
     // visar var biten hamnar om man släpper
     const b = p.bitar[dra.i]; ctx.translate(dra.plats[0] * g.r, dra.plats[1] * g.r); ctx.globalAlpha = 0.38; ritaBit(ctx, b.celler, g.r, b.farg);
@@ -245,7 +247,7 @@ function klart(ms) {
   }
   const { text, knappar } = p.klar(ms);
   $('klarText').textContent = text; $('klarKnappar').replaceChildren(...knappar.map(([t, f], i) => knapp(t, 'knapp' + (i ? '' : ' ljus'), f)));
-  $('verktyg').hidden = true; $('klar').hidden = false; mata();
+  $('verktyg').hidden = $('hoppa').hidden = true; $('klar').hidden = false; mata();
 }
 // Bara för testerna: var bitarna och formen ligger på skärmen.
-export const testlage = () => ({ g, sedda: p.sedda ? [...p.sedda] : null, bitar: p.bitar, losning: p.losning, mal: p.bitar.map((_, i) => mal(i)), ruta: c.getBoundingClientRect().toJSON() });
+export const testlage = () => ({ g, titta: p.titta, sedda: p.sedda ? [...p.sedda] : null, bitar: p.bitar, losning: p.losning, mal: p.bitar.map((_, i) => mal(i)), ruta: c.getBoundingClientRect().toJSON() });

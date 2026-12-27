@@ -12,7 +12,7 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
   async function vrid(x, y, r, fran, till) {
     const p0 = par(x, y, r, fran * GR); await skicka('touchStart', [p0[0]]); await skicka('touchStart', p0);
     for (let k = 1; k <= 8; k++) await skicka('touchMove', par(x, y, r, (fran + (till - fran) * k / 8) * GR));
-    await skicka('touchEnd', []); await s.waitForTimeout(350);
+    await skicka('touchEnd', []); for (let i = 0; (await lage()).bitar.some((q) => Math.abs(q.vink) >= 0.01); i++) { assert.ok(i < 100, 'biten stannar aldrig'); await s.waitForTimeout(50); } // tills biten har stannat
   }
   // I hyllan: medsols, motsols, ett halvt varv, och en för liten vridning. Brett grepp så att fingrarna landar i grannfacken.
   for (const [r, fran, till, n] of [[30, 0, 80, 1], [30, 20, -60, -1], [40, 0, 180, 2], [40, 90, 100, 0], [75, 0, 85, 1]]) {

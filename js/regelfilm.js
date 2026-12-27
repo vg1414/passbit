@@ -1,5 +1,5 @@
 // Korta filmer som visar Resans specialregler, ritade med spelets egna bitar på ett litet bräde.
-import { duk, ritaBit, ritaDis, ritaForm, ritaLucka, ritaSkimmer } from './glas.js';
+import { duk, ritaBit, ritaDis, ritaForm, ritaSkimmer } from './glas.js';
 import { matt } from './pussel.js';
 import { stilla } from './effekter.js';
 
@@ -8,10 +8,8 @@ const LILLA = [[[0, 0], [0, 1], [0, 2], [1, 2]], [[1, 0], [2, 0], [2, 1], [1, 1]
 const SCEN = {
   roran: { bitar: LILLA, fack: [1, 3, 4], antal: 5, r: 36, tider: [[0.7, 1.4], [1.9, 2.6], [3.1, 3.8]], langd: 6.4, over: [[[[0, 0], [1, 0], [2, 0], [3, 0]], 0], [[[0, 0], [1, 0], [2, 0], [1, 1]], 2]] },
   dimma: { bitar: [[[2, 0], [3, 0], [4, 0], [2, 1], [3, 1]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[5, 0], [6, 0], [4, 1], [5, 1], [6, 1]]], fack: [1, 0, 2], antal: 3, r: 34, tider: [[1, 1.8], [3, 3.8], [5.4, 6.2]], langd: 8, start: [3, 0] },
-  dubbel: { bitar: [[[0, 0], [0, 1], [0, 2], [1, 2]], [[4, 0], [5, 0], [4, 1], [5, 1]], [[1, 0], [1, 1], [2, 1], [2, 2]], [[6, 1], [6, 2], [5, 2]]], fack: [2, 0, 3, 1], antal: 4, r: 34, tider: [[0.7, 1.4], [1.9, 2.6], [3.1, 3.8], [4.3, 5]], langd: 7 },
   sten: { bitar: [...LILLA, [[3, 0]]], fack: [1, 0, 2, 3], antal: 4, r: 36, tider: [[0.7, 1.4], [1.8, 2.5], [2.9, 3.6], [4.2, 4.9]], langd: 7, farger: [0, 1, 2, 7] },
   minne: { bitar: [[[0, 0], [0, 1], [0, 2], [1, 2]], [[1, 0], [1, 1], [2, 1], [2, 2]]], fack: [0, 1], antal: 2, r: 38, tider: [[2.7, 3.5], [4.1, 4.9]], langd: 7.2, minne: true },
-  lucka: { bitar: LILLA, fack: [1, 0, 2], antal: 3, r: 36, tider: [[0.7, 1.4], [1.9, 2.6], [3.1, 3.8]], langd: 6.4, lucka: [3, 0] },
 };
 const mjuk = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, del = (t, a, b) => mjuk((t - a) / (b - a));
 
@@ -25,9 +23,9 @@ export function spelaRegelfilm(c, regel) {
   })(t0);
 }
 
-function rita(x, W, { bitar, fack, antal, r, tider, over = [], start, lucka, farger = [0, 1, 2, 4, 3], minne }, t) {
-  const form = [...bitar.flat(), ...(lucka ? [lucka] : [])], [bredd, hojd] = matt(form), bx = W / 2 - (bredd / 2) * r, by = 74 - (hojd / 2) * r, steg = antal === 5 ? Math.min(66, W / 5.2) : antal === 4 ? 78 : 92, plats = (i) => [W / 2 + (i - (antal - 1) / 2) * steg, 186], klar = tider.at(-1)[1] + 0.1;
-  x.save(); x.translate(bx, by); ritaForm(x, form, r); if (lucka) ritaLucka(x, lucka, r, del(t, klar, klar + 0.4) * (0.75 + 0.25 * Math.sin(t * 5)));
+function rita(x, W, { bitar, fack, antal, r, tider, over = [], start, farger = [0, 1, 2, 4, 3], minne }, t) {
+  const form = bitar.flat(), [bredd, hojd] = matt(form), bx = W / 2 - (bredd / 2) * r, by = 74 - (hojd / 2) * r, steg = antal === 5 ? Math.min(66, W / 5.2) : antal === 4 ? 78 : 92, plats = (i) => [W / 2 + (i - (antal - 1) / 2) * steg, 186], klar = tider.at(-1)[1] + 0.1;
+  x.save(); x.translate(bx, by); ritaForm(x, form, r);
   if (start) { // dimman: bara rutorna runt den senast lagda biten syns
     const lagen = [[start], ...bitar], dis = new Map();
     for (let b = 0; b < hojd; b++) for (let a = 0; a < bredd; a++) {

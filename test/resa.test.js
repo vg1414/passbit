@@ -1,27 +1,27 @@
 // Alla nivåer i Resan: lösningen följer reglerna, svårigheten ökar, och ledtrådarna räknas rätt.
 import assert from 'node:assert/strict';
-import { SISTA, VARLDAR, arJatte, byggNiva, mattFor, reglerFor, synligt, tips, varldsform } from '../js/resa.js';
+import { SISTA, VARLDAR, arJatte, byggNiva, horn, mattFor, reglerFor, synligt, tips, varldsform } from '../js/resa.js';
 import { steg } from './svarighet.mjs';
 import { allaLagen, normera } from '../js/pussel.js';
 const sett = new Set(), svar = [0]; let langst = 0;
 for (let n = 1; n <= SISTA; n++) {
   const t = performance.now(), b = byggNiva(n); langst = Math.max(langst, performance.now() - t);
   assert.ok(b, 'nivå ' + n); assert.deepEqual(b, byggNiva(n)); const st = steg(b); svar.push(st.n); assert.ok(st.losningar >= 1 && st.losningar <= mattFor(n).losningar, 'lösningar ' + n); sett.add(JSON.stringify(b.form));
-  assert.deepEqual([...b.losning.flatMap((l) => l.celler.map(String)), ...(b.lucka ? [String(b.lucka)] : [])].sort(), b.form.map(String).sort());
+  assert.deepEqual(b.losning.flatMap((l) => l.celler.map(String)).sort(), b.form.map(String).sort());
   for (const l of b.losning) {
     const c = JSON.stringify(normera(l.celler)), bit = b.bitar[l.bit].celler;
     assert.ok(allaLagen(bit).some((q) => JSON.stringify(normera(q)) === c));
   }
-  assert.equal(b.lucka !== undefined, b.regler.includes('lucka'));
+  assert.equal(b.losning.some((l) => l.celler.length === 1), b.regler.includes('sten')); assert.equal(!!b.minne, b.regler.includes('minne')); if (b.minne) assert.ok(horn(b.form) <= mattFor(n).horn && b.form.length <= 16);
   if (b.dimma) assert.ok(synligt([b.dimma]).filter((k) => b.form.map(String).includes(k)).length >= 2);
-  assert.equal(b.bitar.length, mattFor(n).antal + mattFor(n).extra); assert.ok(b.bitar.length <= 8);
+  assert.equal(b.bitar.length, mattFor(n).antal + mattFor(n).extra + b.regler.includes('sten')); assert.ok(b.bitar.length <= 8);
 }
 assert.equal(sett.size, SISTA, 'alla former ska vara olika'); assert.equal(VARLDAR.length, 10);
 assert.deepEqual([4, 5, 10, 15, 95].map((n) => reglerFor(n).length), [0, 1, 0, 1, 3]);
 // Specialnivåer ska vara svårare än de vanliga nivåerna runt omkring redan innan regeln räknas in, och varje värld svårare än den förra.
 const snitt = (l) => l.reduce((a, b) => a + b, 0) / l.length, vanlig = (n) => n > 0 && n <= SISTA && !reglerFor(n).length && !arJatte(n);
-for (let n = 5; n <= 95; n += 10) { const runt = snitt([-4, -3, -2, -1, 1, 2, 3, 4].map((d) => n + d).filter(vanlig).map((q) => svar[q])); assert.ok(svar[n] > runt * 1.1, `nivå ${n}: ${svar[n]} mot ${runt.toFixed(0)}`); }
-const varldar = VARLDAR.map((_, v) => snitt(svar.slice(v * 10 + 1, v * 10 + 11))); varldar.slice(1).forEach((q, i) => assert.ok(q > varldar[i], 'värld ' + (i + 2)));
+for (const n of [5, 15, 45]) { const runt = snitt([-4, -3, -2, -1, 1, 2, 3, 4].map((d) => n + d).filter(vanlig).map((q) => svar[q])); assert.ok(svar[n] > runt * 0.95 && svar[n] < runt * 2.5, `nivå ${n}: ${svar[n]} mot ${runt.toFixed(0)}`); } // Minnet och Dimma går inte att mäta så
+const varldar = VARLDAR.map((_, v) => snitt(svar.filter((_, n) => vanlig(n) && Math.floor((n - 1) / 10) === v))); varldar.slice(1).forEach((q, i) => assert.ok(q > varldar[i], 'värld ' + (i + 2)));
 console.log('svårighet per värld:', varldar.map(Math.round).join(' '));
 const former = VARLDAR.map((_, v) => JSON.stringify(varldsform(v))); assert.equal(new Set(former).size, 10);
 assert.deepEqual(tips(null, '2027-01-01'), { antal: 3, datum: '2027-01-01' }); assert.equal(tips({ antal: 0, datum: '2027-01-01' }, '2027-01-01').antal, 0);

@@ -100,17 +100,7 @@ const MOTIV = [
   [4, [[3, 2], [3, 3], [4, 3], [3, 4], [2, 4]]], [1, [[4, 1], [5, 1], [4, 2], [5, 2]]],
 ];
 export const MOTIVFORM = MOTIV.flatMap((m) => m[1]);
-function delar(celler) { // sammanhängande grupper av rutor
-  const kvar = new Map(celler.map((c) => [String(c), c])), ut = [];
-  while (kvar.size) {
-    const [forst] = kvar.values(), grupp = [forst]; kvar.delete(String(forst));
-    for (const [x, y] of grupp) for (const k of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].map(String)) if (kvar.has(k)) { grupp.push(kvar.get(k)); kvar.delete(k); }
-    ut.push(grupp);
-  }
-  return ut;
-}
-export function ritaForm(ctx, celler, r) { for (const del of delar(celler)) ritaEnForm(ctx, del, r); }
-function ritaEnForm(ctx, celler, r) { // den tomma formen, som en grund fördjupning
+export function ritaForm(ctx, celler, r) { // den tomma formen, som en grund fördjupning
   const v = vag(kontur(celler), r, -r * 0.06, r * 0.26);
   ctx.save();
   ctx.fillStyle = '#0b1211'; ctx.fill(v);
@@ -176,9 +166,4 @@ export function ritaNitar(ctx, celler, s, storlek = 1) {
     const a = (x + 0.5) * s, d = (y + 0.5) * s, m = ctx.createRadialGradient(a - q * 0.04, d - q * 0.05, 0, a, d, q * 0.13); m.addColorStop(0, '#fbfdfc'); m.addColorStop(0.55, '#a9b5b3'); m.addColorStop(1, '#4a5755');
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(a, d + q * 0.03, q * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = m; ctx.beginPath(); ctx.arc(a, d, q * 0.12, 0, 7); ctx.fill();
   }
-}
-// Luckan: rutan som blev tom får en liten ring när banan är klar.
-export function ritaLucka(ctx, [x, y], r, styrka) {
-  ctx.save(); ctx.globalAlpha *= styrka; ctx.strokeStyle = '#f0ce8e'; ctx.lineWidth = r * 0.07; ctx.shadowColor = '#f0ce8e'; ctx.shadowBlur = r * 0.3 * ctx.getTransform().a;
-  ctx.beginPath(); ctx.arc((x + 0.5) * r, (y + 0.5) * r, r * 0.24, 0, 7); ctx.stroke(); ctx.restore();
 }

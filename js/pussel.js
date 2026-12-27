@@ -79,13 +79,8 @@ function forsok(r, niva) {
   while (valda.length < niva.antal + niva.extra) valda.push(FORMER[pool.splice(Math.floor(r() * pool.length), 1)[0]]);
   const bitar = valda.slice(0, niva.antal);
   if (bitar.reduce((s, b) => s + b.length, 0) < niva.minst) return null;
-  const f = niva.dubbel ? tvaFormer(r, bitar, niva) : fogaIhop(r, bitar, niva);
+  const f = fogaIhop(r, bitar, niva);
   return f && { ...f, valda };
-}
-function tvaFormer(r, bitar, niva) { // sida vid sida med en tom kolumn emellan
-  const halva = bitar.length >> 1, a = fogaIhop(r, bitar.slice(0, halva), niva), b = a && fogaIhop(r, bitar.slice(halva), niva); if (!b) return null;
-  const [ba, ha] = matt(a.form), [, hb] = matt(b.form), h = Math.max(ha, hb), flytta = (c, x, y) => c.map(([i, j]) => [i + x, j + y]), ya = (h - ha) >> 1, yb = (h - hb) >> 1;
-  return { form: normera([...flytta(a.form, 0, ya), ...flytta(b.form, ba + 1, yb)]), lagda: [...a.lagda.map((l) => flytta(l, 0, ya)), ...b.lagda.map((l) => flytta(l, ba + 1, yb))] };
 }
 function fogaIhop(r, bitar, niva) {
   let form = [], lagda = [];

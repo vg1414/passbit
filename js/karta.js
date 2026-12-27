@@ -7,7 +7,10 @@ import { klang, notis, oppnaArk, stangArk, visa } from './skal.js';
 import { idag } from './topplista.js';
 import { spelaRegelfilm } from './regelfilm.js';
 
-const klara = () => minne.las('resa')?.klara || 0; // högsta klarade nivån
+const klara = () => minne.las('resa')?.klara || 0; // högsta nivån man har tagit sig förbi
+const hoppade = () => minne.las('resa')?.hoppade || []; // specialnivåer man har hoppat över men kan ta senare
+const arKlar = (n) => n <= klara() && !hoppade().includes(n);
+function sparaKlar(n, hoppa) { minne.spara('resa', { klara: Math.max(klara(), n), hoppade: [...hoppade().filter((q) => q !== n), ...(hoppa ? [n] : [])] }); }
 const nasta = () => Math.min(SISTA, klara() + 1), farg = (n) => (n * 7 + 2) % 6, BLOCK = [[0, 0], [1, 0], [0, 1], [1, 1]];
 const FORMER = VARLDAR.map((_, v) => varldsform(v));
 export const status = () => (klara() >= SISTA ? 'Alla 100 nivåer klara' : klara() ? `Nivå ${nasta()} · ${VARLDAR[varldFor(nasta())].namn}` : 'Hundra nivåer som blir svårare');
@@ -27,7 +30,7 @@ export function byt(vy) {
 }
 
 function ritaResa() {
-  const v = VARLDAR[varld], k = klara(), antal = Math.min(10, Math.max(0, k - varld * 10)); farga(varld);
+  const v = VARLDAR[varld], k = klara(), antal = Array.from({ length: 10 }, (_, i) => varld * 10 + 1 + i).filter(arKlar).length; farga(varld);
   $('resaNamn').textContent = v.namn; $('resaInfo').textContent = `Värld ${varld + 1} · ${antal} av 10 klara`;
   const n = nasta(), knappen = $('resaSpela');
   if (k >= SISTA) { knappen.textContent = 'Hela resan är klar'; knappen.disabled = true; } else { knappen.disabled = false; knappen.textContent = varldFor(n) === varld ? `Spela nivå ${n}` : `Till ${VARLDAR[varldFor(n)].namn}`; }
@@ -36,7 +39,7 @@ function ritaResa() {
     const oppen = i <= varldFor(n), b = knapp('', 'varld' + (oppen ? '' : ' stangd'), () => { if (!oppen) return notis(`Öppnas när du har klarat nivå ${i * 10}`); nyss = 0; varld = i; ritaResa(); }), c = el('canvas');
     b.setAttribute('aria-pressed', i === varld); b.setAttribute('aria-label', `Värld ${i + 1}, ${q.namn}${oppen ? '' : ', låst'}`); b.append(c, el('span', '', q.namn));
     const f = FORMER[i], r = Math.min(56 / f.b, 50 / f.h), x = duk(c, 56, 50), klar = k - i * 10; x.translate((56 - f.b * r) / 2, (50 - f.h * r) / 2);
-    [...f.rutor.map((q2, j) => [q2, j + 1]), ...BLOCK.map(([a, d]) => [[f.jatte[0] + a, f.jatte[1] + d], 10])].forEach(([[a, d], nr]) => { x.fillStyle = nr <= klar ? ['#bad65c', '#f492b0', '#68c6ec', '#f0ce8e', '#b2a0f4', '#80e2b6'][farg(i * 10 + nr)] : 'rgba(255,255,255,.2)'; x.beginPath(); x.roundRect(a * r + 0.5, d * r + 0.5, r - 1, r - 1, r * 0.22); x.fill(); });
+    [...f.rutor.map((q2, j) => [q2, j + 1]), ...BLOCK.map(([a, d]) => [[f.jatte[0] + a, f.jatte[1] + d], 10])].forEach(([[a, d], nr]) => { x.fillStyle = nr <= klar && arKlar(i * 10 + nr) ? ['#bad65c', '#f492b0', '#68c6ec', '#f0ce8e', '#b2a0f4', '#80e2b6'][farg(i * 10 + nr)] : 'rgba(255,255,255,.2)'; x.beginPath(); x.roundRect(a * r + 0.5, d * r + 0.5, r - 1, r - 1, r * 0.22); x.fill(); });
     return b;
   }));
   const vald = $('varldar').children[varld]; $('varldar').scrollLeft = vald.offsetLeft - ($('varldar').clientWidth - vald.clientWidth) / 2;
@@ -48,12 +51,12 @@ function ritaKarta() {
   cancelAnimationFrame(bild);
   const c = $('resaKarta'), W = c.clientWidth, H = c.clientHeight, f = FORMER[varld], r = Math.min((W - 16) / f.b, (H - 16) / f.h, 74), nu = nasta(), k = klara(), ny = nyss, t0 = performance.now(); if (!W || !H) return;
   g = { r, x: (W - f.b * r) / 2, y: (H - f.h * r) / 2 };
-  c.setAttribute('aria-label', `${VARLDAR[varld].namn}, nivå ${varld * 10 + 1} till ${varld * 10 + 10}. Klarade: ${Math.min(10, Math.max(0, k - varld * 10))}.`);
+  c.setAttribute('aria-label', `${VARLDAR[varld].namn}, nivå ${varld * 10 + 1} till ${varld * 10 + 10}. Klarade: ${$('resaInfo').textContent.match(/(\d+) av/)[1]}.`);
   const form = [...f.rutor, ...BLOCK.map(([a, d]) => [f.jatte[0] + a, f.jatte[1] + d])], helt = ny && arJatte(ny), slut = helt ? 2600 : 700; let ringt = false;
   (function ett(tid) {
     const x = duk(c, W, H), t = ny && !stilla ? Math.max(0, tid - t0) : 1e6; x.translate(g.x, g.y); ritaForm(x, form, r);
     for (let n = varld * 10 + 1; n <= varld * 10 + 10; n++) {
-      const [[a, d], st] = mal(n), s = st * r, celler = st === 2 ? BLOCK : [[0, 0]], klar = n <= k, denna = n === nu && k < SISTA;
+      const [[a, d], st] = mal(n), s = st * r, celler = st === 2 ? BLOCK : [[0, 0]], klar = arKlar(n), denna = n === nu && k < SISTA;
       const fall = n === ny ? Math.min(1, t / 420) : 1; x.save(); x.translate(a * r, d * r);
       if (denna) { const gl = x.createRadialGradient(s / 2, s / 2, r * 0.3, s / 2, s / 2, s * 1.1); gl.addColorStop(0, 'rgba(214,236,130,.42)'); gl.addColorStop(1, 'rgba(214,236,130,0)'); x.fillStyle = gl; x.fillRect(-s * 0.6, -s * 0.6, s * 2.2, s * 2.2); }
       if (klar || denna) {
@@ -98,8 +101,9 @@ function startaNiva(n) {
   const pussel = byggNiva(n), regler = reglerFor(n), v = varldFor(n); farga(v); iResan = true;
   spela({ pussel, rubrik: (arJatte(n) ? 'Jättenivå ' : 'Nivå ') + n, spara: 'resa-' + n, lugn: true, regelrad: regler.map((r) => REGLER[r][0]).join(' + '),
     tips: { antal: () => lador().antal, dra: () => { const t = lador(); minne.spara('tips', { ...t, antal: t.antal - 1 }); } },
+    ...(regler.length && n > klara() ? { hoppa() { sparaKlar(n, true); nyss = 0; notis('Du kan ta den senare från kartan'); startaNiva(n + 1); } } : {}),
     klar() {
-      const forsta = n > klara(); if (forsta) { minne.spara('resa', { klara: n }); nyss = n; }
+      const forsta = !arKlar(n); if (forsta) { sparaKlar(n); nyss = n; }
       const text = n === SISTA ? 'Hela resan är klar!' : arJatte(n) ? `${VARLDAR[v].namn} är klar!` : `Nivå ${n} klar!`;
       return { text, knappar: [...(n < SISTA && !(arJatte(n) && forsta) ? [['Nästa nivå', () => { nyss = 0; startaNiva(n + 1); }]] : []), ['Till kartan', () => visa('resa')]] };
     } });

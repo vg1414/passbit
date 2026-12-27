@@ -1,24 +1,32 @@
-// Letar upp ett frö per nivå så att varje bana går att lösa och har lagom många lösningar. Skriver js/resafron.js. Tar några minuter.
-// node test/resafron.mjs special räknar bara om specialnivåerna.
-// Kör bara om resa.js eller generatorn ändras, då byts alla banor ut: node test/resafron.mjs
+// Letar upp ett frö per nivå så att varje bana går att lösa och är lagom svår. Skriver js/resafron.js. Räknar på tre kärnor samtidigt.
+// Kör bara om resa.js eller generatorn ändras, då byts banor ut: node test/resafron.mjs, eller med ordet special för bara specialnivåerna.
 import fs from 'node:fs';
+import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { SISTA, byggNiva, mattFor, reglerFor } from '../js/resa.js';
 import { FRON } from '../js/resafron.js';
 import { steg } from './svarighet.mjs';
-// Målet stiger jämnt från nivå till nivå. En specialnivå ska vara svårare än sina grannar redan utan regeln.
-const mal = (n) => 10 * 1.07 ** n * (reglerFor(n).length ? 1.5 : 1) * (n % 10 === 0 ? 2 : 1);
-const fron = [], svar = [], t0 = Date.now();
-for (let n = 1; n <= SISTA; n++) {
-  if (process.argv[2] === 'special' && !reglerFor(n).length) { fron.push(FRON[n - 1]); svar.push(steg(byggNiva(n)).n); continue; }
+// Målet stiger jämnt från nivå till nivå. Röran och Stenen ingår i räkningen, så de siktar strax över grannarna. Dimman syns inte i siffran, så där är banan i sig mycket lättare.
+const mal = (n) => 10 * 1.06 ** n * (reglerFor(n).includes('dimma') ? 0.4 : reglerFor(n).length ? 1.2 : 1) * (n % 10 === 0 ? 1.7 : 1);
+function leta(n) {
   let bast = null;
-  for (let k = 0; k < 1500; k++) {
+  for (let k = 0; k < 500 && !(bast && k > 160); k++) {
     const b = byggNiva(n, k); if (!b) continue;
-    const s = steg(b, mal(n) * 3), fel = Math.abs(Math.log(s.n / mal(n))); if ((bast && fel >= bast.fel) || s.losningar > mattFor(n).losningar || s.n > mal(n) * 3) continue;
-    bast = { k, s: s.n, fel }; if (fel < 0.1) break;
+    if (b.minne) { const s = steg(b); if (s.losningar <= mattFor(n).losningar) return { k, s: s.n }; continue; } // Minnet är svårt för att formen är dold, inte för att den är stor
+    const s = steg(b, mal(n) * 8), fel = Math.abs(Math.log(s.n / mal(n))); if ((bast && fel >= bast.fel) || s.losningar > mattFor(n).losningar || s.n > mal(n) * 8) continue;
+    bast = { k, s: s.n, fel }; if (fel < (k < 40 ? 0.1 : k < 100 ? 0.25 : 0.5)) break;
   }
-  if (n % 10 === 0) console.log('klar med', n, Math.round((Date.now() - t0) / 1000) + ' s');
-  fron.push(bast.k); svar.push(bast.s);
+  return bast;
 }
-console.log('steg per nivå:'); for (let i = 0; i < SISTA; i += 10) console.log(String(i + 1).padStart(3), svar.slice(i, i + 10).join(' '));
-fs.writeFileSync(new URL('../js/resafron.js', import.meta.url), `// Uträknat av test/resafron.mjs: fröet som ger en bra bana för varje nivå i Resan.\nexport const FRON = [${fron}];\n`);
-console.log('klart', Math.round((Date.now() - t0) / 1000) + ' s');
+if (!isMainThread) parentPort.on('message', (n) => parentPort.postMessage([n, leta(n)]));
+else {
+  const t0 = Date.now(), fron = [...FRON], svar = [], ko = [];
+  for (let n = SISTA; n; n--) if (process.argv[2] !== 'special' || reglerFor(n).length) ko.push(n); else svar[n - 1] = steg(byggNiva(n)).n;
+  ko.sort((a, b) => a - b); // de tyngsta först
+  await Promise.all([1, 2, 3].map(() => new Promise((klar, fel) => {
+    const w = new Worker(new URL(import.meta.url)), nasta = () => { const n = ko.pop(); if (n) w.postMessage(n); else { w.terminate(); klar(); } };
+    w.on('error', fel); w.on('message', ([n, b]) => { if (!b) throw new Error('ingen bana för nivå ' + n); fron[n - 1] = b.k; svar[n - 1] = b.s; if (ko.length % 20 === 0) console.log(ko.length, 'kvar', Math.round((Date.now() - t0) / 1000) + ' s'); nasta(); }); nasta();
+  })));
+  console.log('steg per nivå:'); for (let i = 0; i < SISTA; i += 10) console.log(String(i + 1).padStart(3), svar.slice(i, i + 10).join(' '));
+  fs.writeFileSync(new URL('../js/resafron.js', import.meta.url), `// Uträknat av test/resafron.mjs: fröet som ger en bra bana för varje nivå i Resan.\nexport const FRON = [${fron}];\n`);
+  console.log('klart', Math.round((Date.now() - t0) / 1000) + ' s');
+}

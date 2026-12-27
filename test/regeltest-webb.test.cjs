@@ -3,6 +3,7 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await b.newPage({ viewport: { width: 360, height: 700 } }), fel = []; s.on('pageerror', (e) => fel.push(e.stack)); s.on('console', (m) => m.type() === 'error' && fel.push(m.text()));
   const lage = () => s.evaluate(async () => (await import('/js/spel.js')).testlage()), bild = (n) => s.screenshot({ path: `${ut}/t-${n}.png` });
+  const dold = async () => { for (let i = 0; (await lage()).titta; i++) { assert.ok(i < 200, 'Minnet räknar aldrig klart'); await s.waitForTimeout(100); } }; // tills Minnet har räknat ner
   async function los() {
     for (const l of (await lage()).losning) {
       const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), w = Math.max(...l.celler.map((q) => q[0])) - x + 1, h = Math.max(...l.celler.map((q) => q[1])) - y + 1, vill = l.celler.map(([a, d]) => [a - x, d - y] + '').sort() + ''; let t;
@@ -21,11 +22,11 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
         const last = async (vad) => { const f = await lage(), m = f.mal[0], x = f.ruta.x + m.x, y = f.ruta.y + m.y; await s.mouse.click(x, y); await s.keyboard.press('r'); await s.keyboard.press('f'); await s.mouse.move(x, y); await s.mouse.down(); await s.mouse.move(f.ruta.x + f.g.x + 1.5 * f.g.r, f.ruta.y + f.g.y + 1.5 * f.g.r, { steps: 3 }); await s.mouse.up(); const e = await lage(); assert.deepEqual(e.bitar.map((q) => [q.celler, q.pos]), f.bitar.map((q) => [q.celler, q.pos]), vad); assert.ok(await s.locator('#vand').isDisabled()); assert.ok(await s.locator('#tom').isDisabled()); };
         await last('låst vid start'); await bild('last' + svar);
         if (!svar) { // Töm visar formen igen, och då är det låst på nytt
-          await s.waitForTimeout(4300); const f = await lage(), l = f.losning[0]; assert.equal(f.sedda.length, 0); await s.mouse.click(f.ruta.x + f.mal[l.bit].x, f.ruta.y + f.mal[l.bit].y); assert.notDeepEqual((await lage()).bitar[l.bit].celler, f.bitar[l.bit].celler, 'går att rotera efteråt');
+          await dold(); const f = await lage(), l = f.losning[0]; assert.equal(f.sedda.length, 0); await s.mouse.click(f.ruta.x + f.mal[l.bit].x, f.ruta.y + f.mal[l.bit].y); assert.notDeepEqual((await lage()).bitar[l.bit].celler, f.bitar[l.bit].celler, 'går att rotera efteråt');
           await s.evaluate(async () => { const t = (await import('/js/spel.js')).testlage(); const q = t.losning[0], x = Math.min(...q.celler.map((c) => c[0])), y = Math.min(...q.celler.map((c) => c[1])); Object.assign(t.bitar[q.bit], { celler: q.celler.map(([a, d]) => [a - x, d - y]), pos: [x, y] }); });
           await s.evaluate(() => { document.getElementById('tom').disabled = false; }); await s.click('#tom'); assert.ok((await lage()).sedda.length > 0, 'formen syns igen'); await last('låst efter Töm');
         }
-      } await s.waitForTimeout(svar ? 8600 : 5600); assert.doesNotMatch(await s.locator('#regelrad').textContent(), /minnet: /); await s.waitForTimeout(600); if (svar) await bild('dold'); }
+      } await dold(); assert.doesNotMatch(await s.locator('#regelrad').textContent(), /minnet: /); await s.waitForTimeout(600); if (svar) await bild('dold'); }
     if (i === 4) { const { losning } = await lage(); assert.equal(losning.length, svar ? 3 : 2); assert.equal((await lage()).sedda.length, 0, 'helt dold'); }
     await los(); await s.click('text=Till testsidan');
   }

@@ -11,38 +11,48 @@ export const varldFor = (n) => Math.floor((n - 1) / 10);
 
 // En regel ska ge mer att pröva eller mindre att se. Den får aldrig ge en ledtråd, då blir nivån lättare.
 export const REGLER = {
-  roran: ['Röran', 'Flera bitar hör inte hemma i formen. Lista ut vilka.'],
-  dimma: ['Dimma', 'Du ser bara runt biten du lade senast. Försök minnas resten av formen.'],
-  dubbel: ['Dubbelform', 'Två former ska fyllas med samma bitar. Vilken bit hör till vilken form?'],
-  lucka: ['Luckan', 'Formen har en ruta för mycket. En ruta ska bli tom, och du avgör vilken.'],
+  roran: ['Röran', 'Du får två bitar för mycket. Alla ska alltså inte användas.'],
+  sten: ['Stenen', 'Du får en liten sten som täcker en valfri ruta. Resten ska bitarna fylla.'],
+  minne: ['Minnet', 'Du ser en liten form några sekunder, sedan är den helt dold. Töm för att se den igen.'],
+  dimma: ['Dimma', 'Du ser bara rutorna runt biten du lade senast. Resten är dold.'],
 };
-// Var femte nivå som inte är en jättenivå. Först en regel i taget, sedan två och till sist tre.
-const SPECIAL = [['roran'], ['dimma'], ['dubbel'], ['lucka'], ['roran', 'dimma'], ['roran', 'dubbel'], ['dimma', 'lucka'], ['dubbel', 'lucka'], ['dimma', 'dubbel'], ['roran', 'dimma', 'lucka']];
+// Var femte nivå som inte är en jättenivå. Först en regel i taget, sedan flera ihop. Minnet står alltid för sig självt, det kräver en liten form.
+const SPECIAL = [['roran'], ['sten'], ['minne'], ['dimma'], ['roran', 'sten'], ['roran', 'dimma'], ['minne'], ['sten', 'dimma'], ['minne'], ['roran', 'sten', 'dimma']];
+// Minnets former: största mått, högst så många hörn (få hörn = lätt att minnas) och sekunder att titta.
+const MINNEN = { 25: { bredd: 4, hojd: 3, minst: 10, horn: 6, tid: 5 }, 65: { bredd: 4, hojd: 4, minst: 12, horn: 8, tid: 6 }, 85: { bredd: 4, hojd: 4, minst: 12, horn: 10, tid: 5 } };
 export const reglerFor = (n) => (n % 10 === 5 ? SPECIAL[varldFor(n)] : []);
 export const arJatte = (n) => n % 10 === 0;
 
 export function mattFor(n) {
-  const v = varldFor(n), jatte = arJatte(n), regler = reglerFor(n), roran = regler.includes('roran'), dubbel = regler.includes('dubbel');
+  const v = varldFor(n), jatte = arJatte(n), regler = reglerFor(n), roran = regler.includes('roran'), sten = +regler.includes('sten');
+  if (MINNEN[n]) return { antal: 3, extra: 0, losningar: 8, ...MINNEN[n] };
   let antal = jatte ? Math.min(8, 5 + Math.floor(v / 2)) : n < 5 ? 3 : n < 16 ? 4 : n < 36 ? 5 : n < 66 ? 6 : 7;
-  let extra = jatte ? 0 : roran ? (dubbel ? 3 : 2) : n > 80 ? 1 : n > 50 ? n % 2 : n > 20 ? +(n % 3 === 0) : 0;
-  if (antal + extra > 8) antal = 8 - extra; // fler bitar får inte plats i hyllan
-  if (dubbel) return { antal, extra, dubbel, minst: Math.round(antal * 4.2), bredd: 4, hojd: 6, losningar: 6 };
-  return { antal, extra, minst: Math.round(antal * 4.4), bredd: antal > 6 ? 7 : antal > 3 ? 6 : 5, hojd: antal > 6 ? 7 : antal > 3 ? 6 : 5, losningar: regler.includes('lucka') ? 8 : v === 0 ? 40 : jatte ? 12 : v < 3 ? 6 : v < 6 ? 4 : 3 };
+  const extra = jatte ? 0 : roran ? 2 : regler.length ? 0 : n > 50 ? n % 2 : n > 20 && n < 36 ? +(n % 3 === 0) : 0;
+  if (regler.includes('dimma') || (roran && sten)) antal = n < 60 ? 4 : 5; // i dimma, och när två regler läggs ihop, räcker en mindre form
+  antal = Math.min(antal, 8 - extra - sten); // fler än åtta bitar får inte plats i hyllan
+  return { antal, extra, minst: Math.round(antal * 4.4), bredd: antal > 6 ? 7 : antal > 3 ? 6 : 5, hojd: antal > 6 ? 7 : antal > 3 ? 6 : 5, losningar: sten ? 8 : v === 0 ? 40 : jatte ? 12 : v < 3 ? 6 : v < 6 ? 4 : 3 };
 }
-
-// En extra ruta intill formen, inom samma mått, utan att skapa hål eller växa ihop två former.
-export function laggTillLucka(bana, r) {
-  const full = new Set(bana.form.map(String)), [b, h] = matt(bana.form), delar = (celler) => { const kvar = new Set(celler.map(String)); let n = 0; while (kvar.size) { n++; const ko = [[...kvar][0]]; kvar.delete(ko[0]); for (const k of ko) { const [x, y] = k.split(',').map(Number); for (const q of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].map(String)) if (kvar.delete(q)) ko.push(q); } } return n; };
-  const val = [];
-  for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) if (!full.has(String([x, y]))) { const ny = [...bana.form, [x, y]]; if (delar(ny) === delar(bana.form) && !hal(ny, 0, 0, b, h)) val.push([x, y]); }
+// Stenen: en extra ruta intill formen, inom samma mått och utan att skapa hål, och en bit på en ruta som täcker den.
+export function laggTillSten(bana, r) {
+  const full = new Set(bana.form.map(String)), [b, h] = matt(bana.form), val = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) if (!full.has(String([x, y])) && [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].some((c) => full.has(String(c))) && !hal([...bana.form, [x, y]], 0, 0, b, h)) val.push([x, y]);
   if (!val.length) return false;
-  bana.lucka = val[Math.floor(r() * val.length)]; bana.form = normera([...bana.form, bana.lucka]); return true;
+  const ruta = val[Math.floor(r() * val.length)]; bana.form = normera([...bana.form, ruta]);
+  bana.losning.push({ bit: bana.bitar.length, celler: [ruta] }); bana.bitar.push({ celler: [[0, 0]], farg: 7 }); return true;
+}
+// Antal hörn i formens ytterkant: en rektangel har fyra.
+export function horn(form) {
+  const full = new Set(form.map(String)); let n = 0;
+  for (let y = 0; y <= 8; y++) for (let x = 0; x <= 8; x++) n += [[x, y], [x - 1, y], [x, y - 1], [x - 1, y - 1]].filter((c) => full.has(String(c))).length % 2;
+  return n;
 }
 export function byggNiva(n, k = FRON[n - 1]) {
-  const p = provaPussel(`resa:${n}:${k}`, mattFor(n)); if (!p) return null;
+  const m = mattFor(n), p = provaPussel(`resa:${n}:${k}`, m); if (!p) return null;
   const { r, ...bana } = p; bana.regler = reglerFor(n);
+  if (bana.regler.includes('sten') && !laggTillSten(bana, r)) return null;
+  if (m.horn && horn(bana.form) > m.horn) return null;
+  if (m.tid) bana.minne = m.tid;
   if (bana.regler.includes('dimma')) bana.dimma = bana.form[Math.floor(r() * bana.form.length)];
-  if (bana.regler.includes('lucka') && !laggTillLucka(bana, r)) return null;
   return bana;
 }
 
