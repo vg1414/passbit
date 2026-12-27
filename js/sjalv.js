@@ -51,7 +51,7 @@ function dagen(c, gjord, tid) {
     for (const [i, q] of bitar.entries()) { if (marke && i === 2) continue; // där sitter märket
       x.save(); x.translate(q.a * W, q.b * H + Math.sin(t * 1.1 + q.f) * 5); x.rotate(Math.sin(t * 0.6 + q.f) * 0.28); lagg(x, q.s, -q.s.b / 2, -q.s.h / 2); x.restore(); }
     x.save(); x.translate(cx, cy + Math.sin(t * 1.3) * 2); x.rotate(0.07 + Math.sin(t * 0.7) * 0.025); lagg(x, blad, -56, -58); x.restore();
-    if (marke) { x.save(); x.translate(cx - 45, cy + 41 + Math.sin(t * 1.3 + 0.7) * 2); x.rotate(-0.1 + Math.sin(t * 0.8) * 0.03); lagg(x, marke, -42, -38); x.restore(); }
+    if (marke) { x.save(); x.translate(cx - 62, cy + 43 + Math.sin(t * 1.3 + 0.7) * 2); x.rotate(-0.1 + Math.sin(t * 0.8) * 0.03); x.scale(0.8, 0.8); lagg(x, marke, -42, -38); x.restore(); }
   };
 }
 export function tillMidnatt() { // hur länge det är till nästa bana, svensk tid

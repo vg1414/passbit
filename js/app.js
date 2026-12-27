@@ -49,7 +49,7 @@ function ritaSjalv() {
 }
 $('dagens').onclick = () => {
   const datum = idag(); bakat = () => visa('sjalv');
-  starta({ fro: 'dag' + datum, niva: 1, rubrik: `Dagens bana · ${new Intl.DateTimeFormat('sv-SE', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(datum + 'T12:00:00Z')).replace('.', '')}`, spara: 'dag' + datum, klar(ms) {
+  starta({ fro: 'dag' + datum, niva: 1, rubrik: `${new Intl.DateTimeFormat('sv-SE', { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(datum + 'T12:00:00Z'))}`, spara: 'dag' + datum, klar(ms) {
     const d = minne.las('dag') || {}, svit = d.datum === igar(datum) ? (d.svit || 0) + 1 : 1;
     minne.spara('dag', { datum, tid: ms, svit });
     Topp.skickaDag().catch(() => {}); // utan nät skickas tiden nästa gång
