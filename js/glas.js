@@ -86,8 +86,8 @@ export function ritaBit(ctx, celler, r, farg, { lage = 'lagd', ljus = 0 } = {}) 
   ctx.restore();
 }
 
-export function duk(canvas, b, h) {
-  const s = Math.min(3, window.devicePixelRatio || 1);
+export function duk(canvas, b, h, tak = 3) { // tak: högsta skärpan. Lägre är lättare att rita
+  const s = Math.min(tak, window.devicePixelRatio || 1);
   canvas.width = Math.round(b * s); canvas.height = Math.round(h * s);
   const ctx = canvas.getContext('2d');
   ctx.setTransform(s, 0, 0, s, 0, 0);

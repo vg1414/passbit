@@ -1,0 +1,6 @@
+// Synlig logg över fingrets händelser, för fel som bara märks på en riktig mobil. Öppnas med ?trycklogg i adressen. Ta en skärmbild när ett tryck inte tar.
+const ruta = document.createElement('pre'), rader = []; let forra = performance.now(), ruck = 0;
+ruta.style.cssText = 'position:fixed;left:4px;top:calc(env(safe-area-inset-top) + 56px);z-index:99;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.72);color:#d6ec82;font:11px/1.35 ui-monospace,monospace;pointer-events:none;white-space:pre'; document.body.append(ruta);
+const namn = (e) => { const k = e.target.closest?.('button'); return (k ? `[${(k.textContent.trim() || k.getAttribute('aria-label') || k.id).slice(0, 14)}]` : e.target.id || e.target.tagName || '').trim(); };
+for (const h of ['pointerdown', 'pointerup', 'pointercancel', 'touchcancel', 'click']) addEventListener(h, (e) => { rader.push(`${(performance.now() / 1000).toFixed(2)} ${h.replace('pointer', 'p.')}${h === 'click' && !e.isTrusted ? ' RÄDDAD' : ''} ${namn(e)} sent ${Math.round(performance.now() - e.timeStamp)} ms`); if (rader.length > 9) rader.shift(); }, true);
+(function ett(nu) { ruck = Math.max(ruck * 0.98, nu - forra); forra = nu; ruta.textContent = `längsta uppehåll ${Math.round(ruck)} ms\n${rader.join('\n')}`; requestAnimationFrame(ett); })(forra);

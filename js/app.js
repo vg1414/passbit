@@ -6,6 +6,7 @@ import * as Nat from './nat.js';
 import * as Notis from './notis.js';
 import * as Topp from './topplista.js';
 import './guide.js';
+import './finger.js';
 import * as Karta from './karta.js';
 import * as Album from './album.js';
 import { ritaKort, ritaStart, slutaSjalv, tillMidnatt, traningskort } from './sjalv.js';
@@ -206,6 +207,7 @@ Nat.skickaOsant().catch(() => {}); Topp.skickaDag().catch(() => {});
 visa('start'); kollaLank();
 setTimeout(() => besok().catch(() => {}), 4000); // räknar spelaren när spelet har hunnit starta
 // Testsidan för specialregler, bara med ?regeltest i adressen.
+if (new URLSearchParams(location.search).has('trycklogg')) import('../test/trycklogg.js');
 if (new URLSearchParams(location.search).has('regeltest')) import('../test/regeltest.js').then((m) => m.default((bana) => { bakat = () => visa('regeltest'); starta(bana); }));
 // Ett tryck på en notis när appen redan är öppen.
 navigator.serviceWorker?.addEventListener('message', ({ data }) => { if (/^[A-Z]{6}$/.test(data?.kod)) franLank(data.kod).catch((e) => notis(fel(e))); });

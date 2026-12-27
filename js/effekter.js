@@ -20,7 +20,7 @@ function steg(nu) {
 }
 function starta() {
   if (igang) return;
-  igang = true; c.hidden = false; ctx = duk(c, innerWidth, innerHeight); forra = performance.now(); requestAnimationFrame(steg);
+  igang = true; c.hidden = false; ctx = duk(c, innerWidth, innerHeight, 2); forra = performance.now(); requestAnimationFrame(steg);
 }
 // Ritar något eget ovanpå allt en viss tid. rita(ctx, ms sedan start).
 export function scen(ms, rita) { if (stilla) return; scener.push({ start: performance.now(), ms, rita }); starta(); }

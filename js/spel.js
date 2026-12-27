@@ -92,8 +92,11 @@ function narmaste(i) { // närmaste plats där biten får ligga, högst tre fjä
 }
 
 function rita() { if (!igang) { igang = true; forra = performance.now(); requestAnimationFrame(steg); } }
+let ritad = 0;
 function steg(nu) {
-  igang = false; if (!p || !g || $('spel').hidden) return; if (p.minut) minuten(nu); const m = p.minut;
+  igang = false; if (!p || !g || $('spel').hidden || p.zoom) return; // p.zoom: bilden står still medan man flyger in i den
+  if (p.slut && p.motiv && nu - p.slutNu > 2000 && nu - ritad < 30) return rita(); // den levande bilden nöjer sig med 30 bilder i sekunden, så att knapparna svarar direkt
+  ritad = nu; if (p.minut) minuten(nu); const m = p.minut;
   const k = stilla ? 1 : 1 - Math.exp(-Math.min(0.05, Math.max(0, (nu - forra) / 1000)) * 20); let ror = !!dra || !!m; forra = nu;
   ctx.clearRect(0, 0, W, H); ctx.save(); if (m) ctx.translate(...skak(m.t));
   const in_ = p.inn ? Math.min(1, (nu - p.inn) / 420) : 1, bort = p.ut && !p.motiv ? Math.max(0, 1 - (nu - p.ut) / 300) : 1, syns = Math.max(0, Math.min(1 - (1 - in_) ** 3, bort)); if (syns < 1 || p.ut) ror = true;
@@ -133,21 +136,28 @@ function steg(nu) {
   if (p.slut && !p.ut && !p.motiv && !stilla && nu - p.slutNu < 3600) { ritaVarv(nu - p.slutNu); ror = true; }
   if (ror) rita();
 }
+let glod = null; // skenet runt den färdiga bilden ritas en gång. Att sudda en så stor yta i varje bildruta gjorde hela spelet trögt.
+function skenet(s, ljus) {
+  if (glod?.s === s && glod.ljus === ljus) return glod.c; const k = document.createElement('canvas'), x = duk(k, s + 120, s + 120), q = x.getTransform().a;
+  x.shadowColor = ljus; x.shadowBlur = 34 * q; x.fillStyle = '#000'; x.beginPath(); x.roundRect(61, 61, s - 2, s - 2, 14); x.fill(); glod = { s, ljus, c: k }; return k;
+}
 function ritaLevande(t) { // pusselbilden: fogarna smälter ihop i en ljusring från den sista biten, och sedan rör sig bilden
-  const s = g.b * g.r, k = Math.min(1, t / 1300), e = k * k * (3 - 2 * k), b = p.bitar[p.ordn.at(-1)], l = b ? tackta(b) : [[g.b / 2, g.b / 2]], a = (l.reduce((q, c) => q + c[0] + 0.5, 0) / l.length) * g.r, d = (l.reduce((q, c) => q + c[1] + 0.5, 0) / l.length) * g.r, R = e * s * 1.5, puls = 1 + 0.035 * Math.sin(Math.min(1, Math.max(0, (t - 900) / 700)) * Math.PI), q = ctx.getTransform().a, ljus = p.fest?.ljus || '#fff';
-  ctx.save(); ctx.translate(g.x + s / 2, g.y + s / 2); ctx.scale(puls, puls); ctx.translate(-s / 2, -s / 2); if (k >= 1) { ctx.save(); ctx.shadowColor = ljus; ctx.shadowBlur = (26 + 12 * Math.sin(t / 420)) * q; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.roundRect(1, 1, s - 2, s - 2, 14); ctx.fill(); ctx.restore(); }
-  ctx.save(); ctx.beginPath(); ctx.roundRect(0, 0, s, s, 14); ctx.clip(); ctx.save(); ctx.beginPath(); ctx.arc(a, d, R, 0, 7); ctx.clip(); ctx.drawImage(p.motiv, 0, 0, s, s); p.levande(ctx, s, t / 1000); ctx.restore();
+  const s = g.b * g.r, k = Math.min(1, t / 1300), e = k * k * (3 - 2 * k), b = p.bitar[p.ordn.at(-1)], l = b ? tackta(b) : [[g.b / 2, g.b / 2]], a = (l.reduce((q, c) => q + c[0] + 0.5, 0) / l.length) * g.r, d = (l.reduce((q, c) => q + c[1] + 0.5, 0) / l.length) * g.r, R = e * s * 1.5, puls = 1 + 0.035 * Math.sin(Math.min(1, Math.max(0, (t - 900) / 700)) * Math.PI), ljus = p.fest?.ljus || '#fff';
+  ctx.save(); ctx.translate(g.x + s / 2, g.y + s / 2); ctx.scale(puls, puls); ctx.translate(-s / 2, -s / 2); if (k >= 1) { ctx.globalAlpha = 0.72 + 0.28 * Math.sin(t / 420); ctx.drawImage(skenet(s, ljus), -60, -60, s + 120, s + 120); ctx.globalAlpha = 1; }
+  ctx.save(); ctx.beginPath(); ctx.roundRect(0, 0, s, s, 14); ctx.clip(); ctx.save(); if (k < 1) { ctx.beginPath(); ctx.arc(a, d, R, 0, 7); ctx.clip(); } ctx.drawImage(p.motiv, 0, 0, s, s); p.levande(ctx, s, t / 1000); ctx.restore();
   if (k < 1) { ctx.globalCompositeOperation = 'lighter'; for (const [w, f] of [[26, 0.25], [12, 0.5], [4, 1]]) { ctx.strokeStyle = ljus; ctx.globalAlpha = f * (1 - k * k); ctx.lineWidth = w; ctx.beginPath(); ctx.arc(a, d, R, 0, 7); ctx.stroke(); } }
   ctx.restore(); if (k >= 1) { const v = t / 700, r = ctx.createConicGradient(v, s / 2, s / 2); r.addColorStop(0, ljus); r.addColorStop(0.16, 'rgba(255,255,255,.35)'); r.addColorStop(0.5, '#fff'); r.addColorStop(0.66, 'rgba(255,255,255,.35)'); r.addColorStop(1, ljus); ctx.strokeStyle = r; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(1, 1, s - 2, s - 2, 14); ctx.stroke(); } ctx.restore();
 }
 function zooma(vidare) { // rakt in i bilden, på väg till världen
-  if (stilla) return vidare(); if (p.ut) return; p.ut = 1e12; klang([392, 523, 659, 784], 0.04); $('klar').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
+  if (stilla) return vidare(); if (p.ut) return; p.ut = 1e12; p.zoom = true; klang([392, 523, 659, 784], 0.04); $('klar').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
   c.style.transformOrigin = `${W / 2}px ${g.y + (g.b * g.r) / 2}px`; const a = c.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(2.2)', opacity: 1, offset: 0.7 }, { transform: 'scale(3.6)', opacity: 0 }], { duration: 850, easing: 'cubic-bezier(.6,0,.85,.4)' }); a.onfinish = () => { $('klar').getAnimations().forEach((q) => q.cancel()); vidare(); };
 }
 function ritaVarv(t) { // ett ljus löper runt hela formen och bleknar sedan
   const k = Math.min(1, Math.max(0, (t - 250) / 1350)), syns = Math.min(1, (3600 - t) / 1100); if (!k) return;
-  const kant = p.form.reduce((n, [x, y]) => n + [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter((c) => !p.full.has(String(c))).length, 0) * g.r, q = ctx.getTransform().a;
-  ctx.save(); ctx.translate(g.x, g.y); ctx.globalAlpha = syns; ctx.lineCap = 'round'; ctx.setLineDash([kant * (k * k * (3 - 2 * k)) * 1.02, kant * 2]); ctx.strokeStyle = '#fff'; ctx.lineWidth = g.r * 0.085; ctx.shadowColor = p.fest ? p.fest.ljus : '#bad65c'; ctx.shadowBlur = g.r * 0.6 * q; const v = bitKant(p.form, g.r); ctx.stroke(v); ctx.stroke(v); ctx.restore();
+  const kant = p.form.reduce((n, [x, y]) => n + [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter((c) => !p.full.has(String(c))).length, 0) * g.r;
+  ctx.save(); ctx.translate(g.x, g.y); ctx.lineCap = 'round'; ctx.setLineDash([kant * (k * k * (3 - 2 * k)) * 1.02, kant * 2]); const v = bitKant(p.form, g.r); ctx.strokeStyle = p.fest ? p.fest.ljus : '#bad65c'; ctx.globalCompositeOperation = 'lighter';
+  for (const [b, a] of [[0.95, 0.07], [0.7, 0.1], [0.48, 0.14], [0.3, 0.22], [0.18, 0.4]]) { ctx.globalAlpha = syns * a; ctx.lineWidth = g.r * b; ctx.stroke(v); } // skenet byggs av bredare och svagare linjer, det är mycket lättare för mobilen än suddade skuggor
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = syns; ctx.strokeStyle = '#fff'; ctx.lineWidth = g.r * 0.085; ctx.stroke(v); ctx.restore();
 }
 
 // Dimman täcker hela rektangeln runt formen, så att den inte avslöjar vilka rutor som finns.
@@ -216,6 +226,7 @@ function traff(x, y, finger) {
   }
   return -1;
 }
+export const paBit = (x, y) => { const r = c.getBoundingClientRect(); return !!p && !p.slut && traff(x - r.left, y - r.top) >= 0; }; // börjar man på en bit ska den dras, inte sidan
 const punkt = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 // Två fingrar vrider biten. Den följer fingrarna och byter läge för varje kvarts varv.
 // tryck = fingret som håller biten, vrid = det andra fingret, los = ett finger som landade bredvid alla bitar.
