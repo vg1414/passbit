@@ -73,7 +73,7 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 .kort { position: relative; overflow: hidden; display: block; width: 100%; height: 152px; flex: none; padding: 0; border-radius: 24px; text-align: left; isolation: isolate; box-shadow: 0 18px 34px -18px rgba(0,0,0,.75); transition: transform .2s var(--ut); } .kort:active { transform: scale(.975); }
 .kort::after { content: ""; position: absolute; inset: 0; border-radius: 24px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.2), inset 0 1.5px 0 rgba(255,255,255,.3); pointer-events: none; } .kort canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .korttext { position: absolute; left: 20px; top: 0; bottom: 0; width: 47%; display: flex; flex-direction: column; justify-content: center; gap: 3px; } .korttext b { font-size: 27px; line-height: 1.08; font-weight: 680; letter-spacing: -.03em; text-shadow: 0 2px 12px rgba(0,0,0,.35); } .korttext small { font-size: 14px; line-height: 1.3; color: rgba(255,255,255,.82); }
-#resaSteg { display: flex; gap: 4px; margin-top: 9px; } #resaSteg i { width: 9px; height: 9px; border-radius: 3px; background: rgba(255,255,255,.2); } #resaSteg .klar { background: var(--glans); } #resaSteg .nu { box-shadow: inset 0 0 0 2px var(--glans); }
+#resaSteg { display: grid; grid-template-columns: repeat(10, 9px); gap: 4px; margin-top: 9px; } #resaSteg i { width: 9px; height: 9px; border-radius: 3px; background: rgba(255,255,255,.2); } #resaSteg .klar { background: var(--glans); } #resaSteg .nu { box-shadow: inset 0 0 0 2px var(--glans); }
 .dagkort { height: 142px; color: #41202c; } .dagkort .korttext { width: 51%; } .dagkort .korttext b { text-shadow: none; font-size: 23px; white-space: nowrap; } #dagText { white-space: pre-line; } #dagSvit { align-self: flex-start; margin-top: 6px; padding: 2px 10px; border-radius: 9px; font-size: 12.5px; font-style: normal; font-weight: 620; color: #fff6ea; background: #41202c; } .dagkort .korttext small { color: rgba(65,32,44,.82); font-weight: 520; } #dagens:disabled { opacity: 1; cursor: default; }
 #nivaer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; } .trana { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 13px 4px 11px; border-radius: 18px; background: var(--yta); box-shadow: inset 0 0 0 1px var(--linje), inset 0 1px 0 rgba(255,255,255,.07); transition: transform .2s var(--ut); } .trana:active { transform: scale(.96); } .trana b { margin-top: 5px; font-weight: 620; } .trana small { font-size: 12px; color: var(--svag); } .trana .tid { margin-top: 6px; padding: 2px 9px; border-radius: 9px; font-size: 12px; background: rgba(255,255,255,.07); color: var(--text); }
 
@@ -84,7 +84,7 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 #flytta { font-size: 13.5px; min-height: 36px; margin: -4px 0 -8px; } .flyttkod { width: 100%; margin: 6px 0 14px; padding: 12px; border-radius: 16px; font-size: 34px; font-weight: 680; letter-spacing: .12em; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px var(--linje); font-variant-numeric: tabular-nums; } #flyttIn:not(:placeholder-shown) { text-transform: uppercase; } #flyttInfo { min-height: 22px; margin-top: 10px; }
 
 #resa { height: 100dvh; min-height: 0; gap: 10px; }
-#resa > * { position: relative; } #resaLuft { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#resa > * { position: relative; } .luften, #resa > .luften { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 #resaKarta { position: absolute; inset: 0; width: 100%; height: 100%; }
 #resaInfo { line-height: 1.2; }
 #resa header > div, #album header > div { flex: 1; min-width: 0; }
@@ -95,9 +95,13 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 .bildruta { flex: none; width: 58px; height: 58px; padding: 2px; border-radius: 13px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--linje); } .bildruta canvas { display: block; width: 54px; height: 54px; border-radius: 11px; }
 .bildruta[aria-pressed=true] { box-shadow: 0 0 0 2px var(--lime); }
 
+/* Läsbart ovanpå världarnas bakgrunder: rutor och knappar får en egen mörk botten */
+#resa .varld, #spel .knapp:not(.ljus) { background: linear-gradient(rgba(226,240,232,.08) 0 0), color-mix(in srgb, var(--sida) 80%, transparent); } #spel .knapp:disabled { opacity: 1; color: rgba(236,244,240,.42); } #spel .knapp:disabled > * { opacity: .5; }
+#resa .varld.stangd { opacity: 1; } #resa .varld.stangd > * { opacity: .5; }
+#resa footer, #spel footer, #flytta, #resaInfo { color: rgba(236,244,240,.72); text-shadow: 0 1px 3px var(--sida), 0 0 8px var(--sida), 0 0 14px var(--sida); }
 #varldar { display: flex; gap: 8px; margin: 0 -20px; padding: 2px 20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; flex: none; }
 #varldar::-webkit-scrollbar { display: none; }
-.varld { flex: none; width: 92px; height: 88px; border-radius: 15px; display: grid; justify-items: center; align-content: space-between; padding: 8px 0 7px; background: rgba(255,255,255,.045); box-shadow: inset 0 0 0 1px var(--linje); font-size: 12px; line-height: 1.3; color: var(--svag); }
+.varld { flex: none; min-width: 92px; height: 88px; border-radius: 15px; display: grid; justify-items: center; align-content: space-between; padding: 8px 9px 7px; background: rgba(255,255,255,.045); box-shadow: inset 0 0 0 1px var(--linje); font-size: 12px; line-height: 1.3; color: var(--svag); }
 .varld canvas { width: 56px; height: 50px; } .varld.stangd { opacity: .5; }
 .varld[aria-pressed=true] { box-shadow: inset 0 0 0 1.5px var(--lime); color: var(--text); font-weight: 600; background: rgba(255,255,255,.09); }
 #tipsAntal { flex: none; min-width: 20px; padding: 1px 6px; border-radius: 9px; background: var(--lime); color: #141a10; font-size: 13px; font-weight: 700; }

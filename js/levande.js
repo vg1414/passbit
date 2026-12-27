@@ -1,4 +1,6 @@
 // Får de lagda pusselbilderna att leva: rörelser ovanpå det stilla motivet, i samma mått (600 x 600). t = sekunder.
+import { SCENER_A } from './motiv-a.js';
+import { SCENER_B } from './motiv-b.js';
 import { slump } from './pussel.js';
 const L = 600, TAU = Math.PI * 2, mod = (a, b) => ((a % b) + b) % b;
 const sken = (x, a, b, r, f, s) => { if (s <= 0) return; const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${f},${s})`); g.addColorStop(1, `rgba(${f},0)`); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); };
@@ -47,6 +49,7 @@ const SCENER = [
     stjarnor(x, s, t, 220); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 15; i++) { const g = 0.5 + 0.5 * Math.sin(t * 2.6 + i * 1.7); x.fillStyle = `rgba(255,246,214,${0.4 * g})`; x.beginPath(); x.ellipse(420 + Math.sin(t * 1.1 + i * 2) * 20, 398 + i * 12, 22 + i * 2.6 + g * 12, 2.4, 0, 0, 7); x.fill(); }
     for (let i = 0; i < 3; i++) { const q = t / 1.9 + i / 3, n = Math.floor(q), p = q - n, r = slump('fyr' + i + ':' + n), a = 80 + r() * 420, b = 70 + r() * 150, f = [[255, 150, 180], [255, 220, 120], [140, 230, 255], [190, 240, 130], [205, 170, 255]][Math.floor(r() * 5)]; if (p < 0.28) { const k = p / 0.28; prick(x, a, 400 - (400 - b) * k, 3, `rgba(255,240,200,${1 - k * 0.4})`); continue; } const k = (p - 0.28) / 0.72, e = 1 - (1 - k) ** 3; sken(x, a, b, 110, f, 0.4 * (1 - k)); for (let j = 0; j < 26; j++) { const v = (j / 26) * TAU, d = (j % 2 ? 92 : 62) * e; prick(x, a + Math.cos(v) * d, b + Math.sin(v) * d + 34 * k * k, 3.8 * (1 - k * 0.7), `rgba(${f},${1 - k})`); } sken(x, a, 480, 90, f, 0.2 * (1 - k)); } x.globalCompositeOperation = 'source-over';
   }; },
+  ...SCENER_A, ...SCENER_B,
 ];
 const klara = [];
 export function levande(nr) { const f = klara[nr] ??= SCENER[nr](); return (x, sida, t) => { x.save(); x.scale(sida / L, sida / L); f(x, t); x.restore(); }; }

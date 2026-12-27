@@ -46,3 +46,6 @@
 - När pusslet är lagt smälter fogarna ihop och bilden börjar leva. Den lever också i albumet, och Res till zoomar in i den.
 - Övergång mellan banor: bitarna faller bort och nästa bana kommer fram.
 - Flyttkoden för Resan har sju tecken.
+- 400 nya nivåer: tjugo nya världar med tjugo nivåer var, från Körsbärsdalen till Solriket, och tjugo nya pusselbilder med tjugo bitar. Efter nivå 500 fortsätter Resan utan slut.
+- Varje värld har en egen levande bakgrund, på kartan och bakom pusslet: lava och glöd i Vulkanen, solstrålar i Skogen, istappar i Isgrottan.
+- Flyttkoden tar med alla trettio bilder. Gamla koder fungerar fortfarande.

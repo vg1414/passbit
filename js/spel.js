@@ -30,7 +30,7 @@ export function starta(bana) {
   p.inn = stilla ? 0 : performance.now(); visa('spel'); mata(); efter(); tick();
   if (!stilla) $('spelRubrik').animate([{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
-const kolumner = () => (p.bitar.length > 8 ? 6 : p.bitar.length > 6 ? 4 : 3); // en pusselbild har sexton bitar
+const kolumner = () => (p.bitar.length > 18 ? 7 : p.bitar.length > 8 ? 6 : p.bitar.length > 6 ? 4 : 3); // en pusselbild har sexton eller tjugo bitar
 function lamna(vidare) { // bitarna faller bort innan nästa bana kommer fram
   if (stilla || !p) return vidare(); if (p.ut) return; const bana = p; p.ut = performance.now(); slackEffekter(); klang([523, 392], 0.03); rita(); setTimeout(() => { if (p === bana) vidare(); }, 430);
 }
@@ -307,7 +307,7 @@ function slapp(e, avbruten) {
   const b = p.bitar[d.i]; b.pos = avbruten && !t.vridit ? d.fran : d.plats;
   if (!avbruten) p.ordn = p.ordn.filter((i) => i !== d.i); // en flyttad bit räknas som den senast lagda, så att dimman lättar runt den
   if (b.pos) { klang([392 + 40 * d.i]); if (!avbruten) navigator.vibrate?.(8); }
-  if (p.motiv && b.pos && String(b.pos) === String(b.ur)) { b.fast = true; b.landad = performance.now(); klang([784, 1175], 0.05); } // rätt plats i bilden: biten klickar fast
+  if (p.motiv && b.pos && String(b.pos) === String(b.ur.slice(0, 2))) { b.fast = true; b.landad = performance.now(); klang([784, 1175], 0.05); } // rätt plats i bilden: biten klickar fast
   efter();
   if (fylld()) klart(tid());
 }

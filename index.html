@@ -59,7 +59,7 @@
 </main>
 
 <main id="resa" class="vy" hidden>
-  <canvas id="resaLuft" aria-hidden="true"></canvas>
+  <canvas id="resaLuft" class="luften" aria-hidden="true"></canvas>
   <header><button class="ikon" data-till="sjalv" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><div><h2 id="resaNamn"></h2><p id="resaInfo" class="info"></p></div><button id="tillAlbum" class="ikon" aria-label="Pusselbilder"><svg><use href="#i-bit"/></svg></button></header>
   <div class="yta"><canvas id="resaKarta" role="img"></canvas></div>
   <div id="varldar"></div>
@@ -117,6 +117,7 @@
 </main>
 
 <main id="spel" class="vy" hidden>
+  <canvas id="spelLuft" class="luften" aria-hidden="true" hidden></canvas>
   <div class="topp"><button class="ikon" id="spelBak" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><span id="spelRubrik"></span><span id="klocka"></span><button id="tillKarta" class="ikon" aria-label="Visa kartan" hidden><svg><use href="#i-karta"/></svg></button><button class="ikon" id="geUpp" aria-label="Visa lösningen"><svg><use href="#i-flagga"/></svg></button></div>
   <div id="regelbox" hidden><button id="regelrad" class="info"></button><button id="kop" aria-label="Köp loss regeln för 2 ledtrådar" hidden>Köp loss <svg aria-hidden="true"><use href="#i-lampa"/></svg>2</button></div>
   <div class="yta"><canvas id="plan" aria-label="Pusslet"></canvas></div>
@@ -141,7 +142,7 @@
     <li>Tryck på en lagd bit för att ta tillbaka den.</li>
     <li>På svår nivå blir alltid en bit över.</li>
     <li>I en match får båda samma banor. Snabbast vinner ronden, och flest ronder vinner matchen. Vid lika vinner den med kortast sammanlagd tid. Fastnar du kan du köpa en ledtråd, men då får du en minut extra på tiden.</li>
-    <li><b>Resan</b> tar aldrig slut och spelas utan klocka. Var femte har en egen regel, som du kan köpa loss för två ledtrådar om du fastnar, och var tionde är en jättenivå. Varje nivå ger pusselbitar. När en av de tio första världarna är klar pusslar du ihop en bild av nästa, och då öppnas den. Du får en ny ledtråd varje dag och kan spara tre.</li>
+    <li><b>Resan</b> tar aldrig slut och spelas utan klocka. Var femte har en egen regel, som du kan köpa loss för två ledtrådar om du fastnar, och var tionde är en jättenivå. Varje nivå ger pusselbitar. När en värld är klar pusslar du ihop en bild av nästa, och då öppnas den. Du får en ny ledtråd varje dag och kan spara tre.</li>
     <li>Alla får samma <b>dagens bana</b>. Klarar du den hamnar ditt namn på topplistan, som alla kan se.</li>
   </ol>
   <button id="tillHem" class="knapp bred" data-ark="hem"><svg aria-hidden="true"><use href="#i-hem"/></svg>Lägg till på hemskärmen (film)</button>

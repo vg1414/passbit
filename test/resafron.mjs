@@ -3,11 +3,12 @@
 // node test/resafron.mjs till 400 räknar bara ut nivåerna som saknas fram till 400, och rör inte de som finns.
 import fs from 'node:fs';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
-import { SISTA, byggNiva, mattFor, reglerFor } from '../js/resa.js';
+import { byggNiva, mattFor, reglerFor } from '../js/resa.js';
 import { FRON } from '../js/resafron.js';
 import { steg } from './svarighet.mjs';
 // Målet stiger jämnt från nivå till nivå. Röran och Stenen ingår i räkningen, så de siktar strax över grannarna. Dimman syns inte i siffran, så där är banan i sig mycket lättare.
-// Efter nivå 100 börjar varje värld lite lugnare och slutar lika svårt som nivå 100.
+// Efter nivå 100 börjar varje tiotal lite lugnare och slutar lika svårt som nivå 100.
+const SISTA = 100; // så långt ökar svårigheten
 const mal = (n) => 10 * 1.06 ** (n <= SISTA ? n : 85 + ((n - 1) % 10) * 1.6) * (reglerFor(n).includes('dimma') ? 0.4 : reglerFor(n).length ? 1.2 : 1) * (n % 10 === 0 ? 1.7 : 1);
 function leta(n) {
   let bast = null;

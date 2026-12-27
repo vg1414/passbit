@@ -1,7 +1,11 @@
-// Tio egna motiv till Resans pusselbilder, ett per värld: bilden visar världen som kommer härnäst.
+// Resans pusselbilder, en per värld: bilden visar världen som kommer härnäst. De tio första ritas här, resten i motiv-a.js och motiv-b.js.
 // De är ritade direkt med former och färgtoningar. Ytan är 600 x 600.
 import { slump } from './pussel.js';
-export const MOTIV = ['Djupet', 'Vulkanen', 'Fjället', 'Öknen', 'Skymningen', 'Mossen', 'Stormen', 'Natten', 'Stjärnorna', 'Hemma igen']; // den sista är resans slut
+import { RITA_A } from './motiv-a.js';
+import { RITA_B } from './motiv-b.js';
+export const MOTIV = ['Djupet', 'Vulkanen', 'Fjället', 'Öknen', 'Skymningen', 'Mossen', 'Stormen', 'Natten', 'Stjärnorna', 'Hemma igen', // slutet på de tio första
+  'Isgrottan', 'Djungeln', 'Staden', 'Lavendelfälten', 'Kristallgruvan', 'Hamnen', 'Templet', 'Norrskenet', 'Savannen', 'Tivolit',
+  'Molnriket', 'Svampskogen', 'Höstlunden', 'Piratviken', 'Biblioteket', 'Oasen', 'Urverket', 'Månen', 'Solriket', 'Världsträdet'];
 const L = 600;
 const toning = (x, y0, y1, ...f) => { const g = x.createLinearGradient(0, y0, 0, y1); f.forEach((c, i) => g.addColorStop(i / (f.length - 1), c)); return g; };
 const sken = (x, a, b, r, farg, styrka = 1) => { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${farg},${styrka})`); g.addColorStop(1, `rgba(${farg},0)`); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); };
@@ -94,7 +98,7 @@ const NYA = {
     x.fillStyle = toning(x, 498, L, '#20295c', '#0b1030'); x.fillRect(0, 500, L, 100); yta(x, '#3c477f', [236, 514], [306, 514], [392, 600], [150, 600]); for (const [a, b] of [[206, 540], [344, 544], [120, 574], [434, 580]]) { x.fillStyle = '#0b1030'; x.fillRect(a - 3, b - 76, 6, 80); sken(x, a, b - 80, 66, '255,214,120', 0.62); cirkel(x, a, b - 80, 9, '#ffeeb4'); } [[566, 560, 150], [30, 590, 120], [586, 600, 110]].forEach(([a, b, h]) => gran(x, a, b, h, '#0d1438')); x.fillStyle = '#0c1230'; x.beginPath(); x.ellipse(78, 402, 12, 9, 0, 0, 7); x.fill(); cirkel(x, 88, 393, 6.5, '#0c1230'); yta(x, '#0c1230', [83, 390], [84, 380], [89, 387]); yta(x, '#0c1230', [89, 387], [94, 380], [94, 391]); x.strokeStyle = '#0c1230'; x.lineWidth = 3.5; x.beginPath(); x.moveTo(67, 405); x.quadraticCurveTo(54, 402, 57, 388); x.stroke(); // en katt på taket
   },
 };
-const RITA = [NYA.djupet, NYA.gloden, NYA.fjallet, GAMLA[1], NYA.skymningen, NYA.mossen, GAMLA[2], NYA.natten, GAMLA[3], GAMLA[0]];
+const RITA = [NYA.djupet, NYA.gloden, NYA.fjallet, GAMLA[1], NYA.skymningen, NYA.mossen, GAMLA[2], NYA.natten, GAMLA[3], GAMLA[0], ...RITA_A, ...RITA_B];
 const fardiga = [];
 export function motiv(nr) { // ritas en gång och sparas
   if (!fardiga[nr]) { const c = document.createElement('canvas'); c.width = c.height = L; const x = c.getContext('2d'); RITA[nr](x, slump('motiv' + nr)); fardiga[nr] = c; }

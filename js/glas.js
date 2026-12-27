@@ -1,5 +1,4 @@
 // Ritar bitarna som slipat glas. Varje bit blir en enda form med rundade hörn.
-import { SIDA } from './bildbitar.js';
 export const FARG = [
   { namn: 'Lime', bas: [186, 214, 92], mork: [92, 122, 20] },
   { namn: 'Rosa', bas: [244, 146, 176], mork: [170, 52, 98] },
@@ -169,9 +168,9 @@ export function ritaNitar(ctx, celler, s, storlek = 1) {
   }
 }
 // En pusselbit med motiv. ur = bitens plats i bilden, som är 8 x 8 rutor.
-export function ritaMotivbit(ctx, celler, r, bild, ur, lyft) {
+export function ritaMotivbit(ctx, celler, r, bild, ur, lyft) { // ur: bitens plats i bilden och hur många rutor bilden är bred
   const v = bitKant(celler, r), q = ctx.getTransform().a;
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = r * 0.25 * q; ctx.shadowOffsetY = r * 0.08 * q; ctx.fillStyle = '#1a2422'; ctx.fill(v); ctx.restore();
-  ctx.save(); ctx.clip(v); ctx.drawImage(bild, -ur[0] * r, -ur[1] * r, SIDA * r, SIDA * r); ctx.restore();
+  ctx.save(); ctx.clip(v); ctx.drawImage(bild, -ur[0] * r, -ur[1] * r, ur[2] * r, ur[2] * r); ctx.restore();
   ctx.save(); ctx.strokeStyle = lyft ? '#fff' : 'rgba(255,255,255,.5)'; ctx.lineWidth = lyft ? Math.max(1.5, r * 0.07) : Math.max(0.8, r * 0.035); ctx.stroke(v); ctx.restore();
 }
