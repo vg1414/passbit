@@ -199,6 +199,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 addEventListener('online', () => Nat.skickaOsant().catch(() => {}));
 Nat.skickaOsant().catch(() => {}); Topp.skickaDag().catch(() => {});
 visa('start'); kollaLank();
+// Testsidan för specialregler, bara med ?regeltest i adressen.
+if (new URLSearchParams(location.search).has('regeltest')) import('../test/regeltest.js').then((m) => m.default((bana) => { bakat = () => visa('regeltest'); starta(bana); }));
 // Ett tryck på en notis när appen redan är öppen.
 navigator.serviceWorker?.addEventListener('message', ({ data }) => { if (/^[A-Z]{6}$/.test(data?.kod)) franLank(data.kod).catch((e) => notis(fel(e))); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

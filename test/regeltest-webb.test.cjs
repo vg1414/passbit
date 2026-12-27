@@ -1,0 +1,24 @@
+// Spelar varje regel på testsidan. Kör: node test/regeltest-webb.test.cjs <port> <bildmapp>
+const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core'), [, , port, ut] = process.argv;
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await b.newPage({ viewport: { width: 360, height: 700 } }), fel = []; s.on('pageerror', (e) => fel.push(e.stack)); s.on('console', (m) => m.type() === 'error' && fel.push(m.text()));
+  const lage = () => s.evaluate(async () => (await import('/js/spel.js')).testlage()), bild = (n) => s.screenshot({ path: `${ut}/t-${n}.png` });
+  async function los() {
+    for (const l of (await lage()).losning) {
+      const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), w = Math.max(...l.celler.map((q) => q[0])) - x + 1, h = Math.max(...l.celler.map((q) => q[1])) - y + 1, vill = l.celler.map(([a, d]) => [a - x, d - y] + '').sort() + ''; let t;
+      for (let i = 0; ; i++) { t = await lage(); if (t.bitar[l.bit].celler.map(String).sort() + '' === vill) break; assert.ok(i < 9); if (i === 4) await s.click('#vand'); else await s.mouse.click(t.ruta.x + t.mal[l.bit].x, t.ruta.y + t.mal[l.bit].y); }
+      const m = t.mal[l.bit]; await s.mouse.move(t.ruta.x + m.x, t.ruta.y + m.y); await s.mouse.down(); await s.mouse.move(t.ruta.x + t.g.x + (x + w / 2 + 0.1) * t.g.r, t.ruta.y + t.g.y + (y + h / 2) * t.g.r, { steps: 3 }); await s.mouse.up();
+    }
+    await s.locator('#klar').waitFor({ timeout: 3000 });
+  }
+  await s.goto(`http://localhost:${port}/?regeltest`); await s.locator('#regeltest').waitFor(); await bild('sida'); assert.equal(await s.locator('.kort').count(), 5);
+  for (let i = 0; i < 5; i++) for (const svar of [0, 2]) {
+    await s.locator('.kort').nth(i).locator('.knapp').nth(svar).click();
+    if (i && !svar) { await s.waitForTimeout(i === 1 ? 5200 : i === 4 ? 3600 : 400); await bild('film' + i); await s.click('text=Nu kör vi'); }
+    await s.locator('#spel').waitFor(); await s.waitForTimeout(300); if (svar) await bild('spel' + i);
+    if (i === 4) { assert.match(await s.locator('#regelrad').textContent(), /minnet: \d/); await s.waitForTimeout(5600); assert.doesNotMatch(await s.locator('#regelrad').textContent(), /minnet: /); await s.waitForTimeout(600); if (svar) await bild('dold'); }
+    await los(); await s.click('text=Till testsidan');
+  }
+  await s.locator('.kort').nth(1).locator('text=Behåll').click(); await s.reload(); await s.locator('#regeltest').waitFor(); assert.equal(await s.locator('.kort').nth(1).locator('[aria-pressed=true]').textContent(), 'Behåll'); assert.match(await s.locator('.kort').nth(1).textContent(), /Lätt: .*1 st.*Svår: /);
+  assert.ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await bild('efter'); assert.deepEqual(fel, []); await b.close(); console.log('Testsidan fungerar');
+})().catch((e) => { console.error(String(e.stack).slice(0, 800)); process.exit(1); });

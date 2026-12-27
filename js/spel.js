@@ -19,7 +19,7 @@ export function starta(bana) {
     dimma: pussel.dimma || null, tomma: pussel.lucka ? 1 : 0, // så många rutor ska bli över
     ordn: sparat?.ordn || [] };
   p.kol = p.bitar.length > 6 ? 4 : 3;
-  p.dis = new Map(); p.sedda = null; lattaDimman();
+  p.dis = new Map(); p.sedda = null; p.minne = pussel.minne || 0; visaForst(); lattaDimman();
   vald = -1; dra = tryck = vrid = los = null;
   $('spelRubrik').textContent = bana.rubrik; $('klar').hidden = true; $('verktyg').hidden = false;
   $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('tips').hidden = !bana.tips; $('tom').textContent = bana.lugn ? 'Töm' : 'Töm formen'; ritaTips();
@@ -33,13 +33,19 @@ function satt(l) { // lägger en bit där lösningen vill ha den, och låser den
   b.celler = l.celler.map(([a, d]) => [a - x, d - y]); b.pos = [x, y]; b.fast = true;
 }
 const tackta = (b) => (b.pos ? b.celler.map(([x, y]) => [x + b.pos[0], y + b.pos[1]]) : []);
+function visaForst() { p.titta = p.minne ? Date.now() + p.minne * 1000 : 0; } // Minnet: formen syns en stund och döljs sedan
 function lattaDimman() { // bara rutorna runt den senast lagda biten syns, resten döljs igen
   p.ordn = p.ordn.filter((i) => p.bitar[i].pos); p.bitar.forEach((b, i) => { if (b.pos && !p.ordn.includes(i)) p.ordn.push(i); });
+  if (p.minne) { const [b, h] = matt(p.form); p.sedda = new Set(p.titta ? Array.from({ length: b * h }, (_, i) => String([i % b, Math.floor(i / b)])) : []); }
   if (p.dimma) p.sedda = new Set(synligt(p.ordn.length ? tackta(p.bitar[p.ordn.at(-1)]) : [p.dimma]));
 }
 const fylld = () => p.form.length - upptagna().size === p.tomma;
 export const tid = () => Math.min(GAVUPP - 1000, Math.max(300, (p.slut || Date.now()) - p.start));
-function tick() { if (p && !$('spel').hidden) $('klocka').textContent = klocka(tid()); }
+function tick() {
+  if (p?.titta && !p.slut && !$('spel').hidden) {
+    const kvar = Math.ceil((p.titta - Date.now()) / 1000); $('regelrad').textContent = kvar > 0 ? `Lägg formen på minnet: ${kvar}` : p.regelrad;
+    if (kvar <= 0) { p.titta = 0; lattaDimman(); rita(); }
+  } if (p && !$('spel').hidden) $('klocka').textContent = klocka(tid()); }
 setInterval(tick, 100);
 
 export function mata() {
@@ -217,7 +223,7 @@ addEventListener('keydown', (e) => { // på dator: R roterar och F vänder, äve
   if (e.key.toLowerCase() === 'r') snurra(vald, rotera); if (e.key.toLowerCase() === 'f') snurra(vald, vand);
 });
 $('vand').onclick = () => { if (vald >= 0) snurra(vald, vand); };
-$('tom').onclick = () => { p.bitar.forEach((b) => { if (!b.fast) b.pos = null; }); efter(); };
+$('tom').onclick = () => { p.bitar.forEach((b) => { if (!b.fast) b.pos = null; }); visaForst(); efter(); };
 
 export function geUpp() { // visar en lösning
   if (!p || p.slut) return;

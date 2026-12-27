@@ -9,6 +9,8 @@ const SCEN = {
   roran: { bitar: LILLA, fack: [1, 3, 4], antal: 5, r: 36, tider: [[0.7, 1.4], [1.9, 2.6], [3.1, 3.8]], langd: 6.4, over: [[[[0, 0], [1, 0], [2, 0], [3, 0]], 0], [[[0, 0], [1, 0], [2, 0], [1, 1]], 2]] },
   dimma: { bitar: [[[2, 0], [3, 0], [4, 0], [2, 1], [3, 1]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[5, 0], [6, 0], [4, 1], [5, 1], [6, 1]]], fack: [1, 0, 2], antal: 3, r: 34, tider: [[1, 1.8], [3, 3.8], [5.4, 6.2]], langd: 8, start: [3, 0] },
   dubbel: { bitar: [[[0, 0], [0, 1], [0, 2], [1, 2]], [[4, 0], [5, 0], [4, 1], [5, 1]], [[1, 0], [1, 1], [2, 1], [2, 2]], [[6, 1], [6, 2], [5, 2]]], fack: [2, 0, 3, 1], antal: 4, r: 34, tider: [[0.7, 1.4], [1.9, 2.6], [3.1, 3.8], [4.3, 5]], langd: 7 },
+  sten: { bitar: [...LILLA, [[3, 0]]], fack: [1, 0, 2, 3], antal: 4, r: 36, tider: [[0.7, 1.4], [1.8, 2.5], [2.9, 3.6], [4.2, 4.9]], langd: 7, farger: [0, 1, 2, 7] },
+  minne: { bitar: LILLA, fack: [0, 1, 2], antal: 3, r: 36, tider: [[2.7, 3.4], [3.8, 4.5], [4.9, 5.6]], langd: 8, minne: true },
   lucka: { bitar: LILLA, fack: [1, 0, 2], antal: 3, r: 36, tider: [[0.7, 1.4], [1.9, 2.6], [3.1, 3.8]], langd: 6.4, lucka: [3, 0] },
 };
 const mjuk = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, del = (t, a, b) => mjuk((t - a) / (b - a));
@@ -23,7 +25,7 @@ export function spelaRegelfilm(c, regel) {
   })(t0);
 }
 
-function rita(x, W, { bitar, fack, antal, r, tider, over = [], start, lucka }, t) {
+function rita(x, W, { bitar, fack, antal, r, tider, over = [], start, lucka, farger = [0, 1, 2, 4, 3], minne }, t) {
   const form = [...bitar.flat(), ...(lucka ? [lucka] : [])], [bredd, hojd] = matt(form), bx = W / 2 - (bredd / 2) * r, by = 74 - (hojd / 2) * r, steg = antal === 5 ? Math.min(66, W / 5.2) : antal === 4 ? 78 : 92, plats = (i) => [W / 2 + (i - (antal - 1) / 2) * steg, 186], klar = tider.at(-1)[1] + 0.1;
   x.save(); x.translate(bx, by); ritaForm(x, form, r); if (lucka) ritaLucka(x, lucka, r, del(t, klar, klar + 0.4) * (0.75 + 0.25 * Math.sin(t * 5)));
   if (start) { // dimman: bara rutorna runt den senast lagda biten syns
@@ -34,6 +36,7 @@ function rita(x, W, { bitar, fack, antal, r, tider, over = [], start, lucka }, t
     }
     ritaDis(x, dis, r);
   }
+  if (minne) { const v = del(t, 1.6, 2.3) * (1 - del(t, klar, klar + 0.5)); ritaDis(x, new Map(Array.from({ length: bredd * hojd }, (_, i) => [String([i % bredd, Math.floor(i / bredd)]), v])), r); }
   x.restore();
   let finger = null; const rita_ = [];
   bitar.forEach((lagd, i) => {
@@ -45,7 +48,7 @@ function rita(x, W, { bitar, fack, antal, r, tider, over = [], start, lucka }, t
   over.forEach(([celler, f], j) => { const [w, h] = matt(celler), [fx, fy] = plats(f); rita_.push({ celler, w, h, px: fx + Math.sin(t * 30) * 2 * del(t, 4, 4.15) * (1 - del(t, 4.5, 4.7)), py: fy, s: w === 4 ? S * 0.8 : S, i: 3 + j, over: true, matt: 0.62 * del(t, 4.4, 4.8) }); });
   for (const q of rita_.sort((a, b) => !!a.lyft - !!b.lyft)) {
     x.save(); x.translate(q.px, q.py);
-    x.translate((-q.w / 2) * q.s, (-q.h / 2) * q.s); x.globalAlpha *= 1 - (q.matt || 0); ritaBit(x, q.celler, q.s, [0, 1, 2, 4, 3][q.i], { lage: q.lyft ? 'lyft' : 'lagd' });
+    x.translate((-q.w / 2) * q.s, (-q.h / 2) * q.s); x.globalAlpha *= 1 - (q.matt || 0); ritaBit(x, q.celler, q.s, farger[q.i], { lage: q.lyft ? 'lyft' : 'lagd' });
     if (!q.over && t > klar) ritaSkimmer(x, q.celler, q.s, t - klar); x.restore();
   }
   if (finger) { const [a, b, tryck, syns] = finger; x.save(); x.globalAlpha *= syns; x.fillStyle = 'rgba(255,255,255,.6)'; x.strokeStyle = 'rgba(12,19,18,.5)'; x.lineWidth = 1.5; x.beginPath(); x.arc(a, b, tryck ? 10 : 13, 0, 7); x.fill(); x.stroke(); x.restore(); }

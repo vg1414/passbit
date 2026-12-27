@@ -33,6 +33,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/firebase.test.cjs <port>`: en hel match mot riktiga Firebase, när `js/nat.js` eller reglerna ändrats. Testspelarna heter något på §.
 - `node test/topplista.test.cjs <port> <bildmapp> [bredd]`: topplistan mot låtsasservern. `node test/topplista-firebase.test.cjs <port>`: mot riktiga Firebase, testspelarna (§) syns i dagens lista tills de raderas.
 - `node test/resa.test.js`: alla hundra nivåer går att lösa enligt sina regler. `node test/resa-webb.test.cjs <port> <bildmapp> [bredd]`: spelar nivåer i Chromium.
+- `?regeltest` i adressen: testsida för specialreglerna. `node test/robot.mjs`: en robot spelar varianterna och räknar drag. `node test/regeltest-webb.test.cjs <port> <bildmapp>` provar sidan.
 - `node test/notis.test.js`: notisernas innehåll. `node test/notiskedja.test.cjs <port>`: hela kedjan mot riktiga servern, kontrollera tjänstens logg efteråt.
 - `node test/guide.test.cjs <port> <bildmapp>`: guiden för hemskärmen.
 - `node test/ikoner.cjs <port>`: ritar ikonerna.

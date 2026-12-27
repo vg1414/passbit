@@ -31,7 +31,7 @@ export function mattFor(n) {
 }
 
 // En extra ruta intill formen, inom samma mått, utan att skapa hål eller växa ihop två former.
-function laggTillLucka(bana, r) {
+export function laggTillLucka(bana, r) {
   const full = new Set(bana.form.map(String)), [b, h] = matt(bana.form), delar = (celler) => { const kvar = new Set(celler.map(String)); let n = 0; while (kvar.size) { n++; const ko = [[...kvar][0]]; kvar.delete(ko[0]); for (const k of ko) { const [x, y] = k.split(',').map(Number); for (const q of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].map(String)) if (kvar.delete(q)) ko.push(q); } } return n; };
   const val = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) if (!full.has(String([x, y]))) { const ny = [...bana.form, [x, y]]; if (delar(ny) === delar(bana.form) && !hal(ny, 0, 0, b, h)) val.push([x, y]); }
