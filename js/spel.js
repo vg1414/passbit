@@ -8,6 +8,7 @@ import { fira } from './fira.js';
 import { klang, visa } from './skal.js';
 
 const c = $('plan');
+const VANDKNAPP = new URLSearchParams(location.search).get('vand'); // prov: 'alla' = en liten vändknapp vid varje bit, 'vald' = bara vid den man senast rörde
 let ctx, W = 0, H = 0, g = null, p = null; // g = måtten, p = pågående bana
 let dra = null, tryck = null, vrid = null, los = null, vald = -1, igang = false, forra = 0;
 
@@ -112,8 +113,15 @@ function steg(nu) {
     if (p.slut && b.pos && nu - p.slutNu < 2900 && !stilla) { if (nu - p.slutNu > 650) ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu - 650) / 1000); ror = true; }
     ctx.restore();
   }
+  if (VANDKNAPP) for (let i = 0; i < p.bitar.length; i++) if (harVandknapp(i)) ritaVandknapp(...vandknappen(i));
   if (p.slut && !stilla && nu - p.slutNu < 2100) { ritaVarv(nu - p.slutNu); ror = true; }
   if (ror) rita();
+}
+const harVandknapp = (i) => !p.slut && !p.titta && !p.motiv && !p.bitar[i].pos && dra?.i !== i && (VANDKNAPP === 'alla' || (VANDKNAPP === 'vald' && vald === i));
+const vandknappen = (i) => { const m = mal(i); return [m.x + g.fackB / 2 - 16, m.y - g.fackH / 2 + 15]; }; // uppe till höger i bitens fack
+function ritaVandknapp(x, y) {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = 'rgba(38,54,50,.94)'; ctx.strokeStyle = 'rgba(226,240,232,.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 13, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#eef2ec'; ctx.lineWidth = 1.4; ctx.lineJoin = ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(0, 7); ctx.moveTo(-3, -4); ctx.lineTo(-7, 4); ctx.lineTo(-3, 4); ctx.closePath(); ctx.stroke(); ctx.fillStyle = '#eef2ec'; ctx.beginPath(); ctx.moveTo(3, -4); ctx.lineTo(7, 4); ctx.lineTo(3, 4); ctx.closePath(); ctx.fill(); ctx.restore();
 }
 function ritaVarv(t) { // ett ljus löper runt hela formen och bleknar sedan
   const k = Math.min(1, Math.max(0, (t - 180) / 850)), syns = Math.min(1, (2100 - t) / 700); if (!k) return;
@@ -221,7 +229,7 @@ c.addEventListener('pointermove', (e) => {
   dra.plats = narmaste(dra.i); rita();
 });
 // Ett tryck roterar direkt. Kommer ett till väldigt snabbt på samma bit ångras rotationen och biten vänds i stället.
-const DUBBELT = minne.las('dubbeltryck') ?? 260; let forraTryck = { i: -1, tid: 0 }; // ms mellan trycken, 0 = av
+const DUBBELT = VANDKNAPP ? 0 : minne.las('dubbeltryck') ?? 260; let forraTryck = { i: -1, tid: 0 }; // ms mellan trycken, 0 = av
 function tryckPa(i, tid) {
   if (p.motiv || forraTryck.i !== i || tid - forraTryck.tid > DUBBELT) { forraTryck = { i, tid }; return snurra(i, rotera); }
   forraTryck = { i: -1, tid: 0 }; const b = p.bitar[i]; for (let n = 0; n < 3; n++) b.celler = rotera(b.celler);
@@ -232,7 +240,7 @@ function slapp(e, avbruten) {
   if (vrid && p && !p.slut && (vrid.id === e.pointerId || tryck?.id === e.pointerId)) slutaVrida();
   if (tryck?.id !== e.pointerId) return;
   const t = tryck, d = dra; tryck = dra = null; if (!p || p.slut) return;
-  if (!d) { if (!avbruten && !t.vridit) { if (p.bitar[t.i].pos) { p.bitar[t.i].pos = null; vald = t.i; efter(); } else tryckPa(t.i, e.timeStamp); } return; }
+  if (!d) { if (!avbruten && !t.vridit) { if (p.bitar[t.i].pos) { p.bitar[t.i].pos = null; vald = t.i; efter(); } else if (VANDKNAPP && harVandknapp(t.i) && Math.hypot(t.x - vandknappen(t.i)[0], t.y - vandknappen(t.i)[1]) < 22) snurra(t.i, vand); else tryckPa(t.i, e.timeStamp); } return; }
   const b = p.bitar[d.i]; b.pos = avbruten && !t.vridit ? d.fran : d.plats;
   if (!avbruten) p.ordn = p.ordn.filter((i) => i !== d.i); // en flyttad bit räknas som den senast lagda, så att dimman lättar runt den
   if (b.pos) { klang([392 + 40 * d.i]); if (!avbruten) navigator.vibrate?.(8); }
