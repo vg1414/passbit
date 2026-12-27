@@ -1,6 +1,6 @@
 // Själva pusslandet: en duk med formen överst och bitarna under. Bitarna glider mjukt mot sina mål.
 import { $, GAVUPP, klocka, knapp, minne } from './bas.js';
-import { bitKant, duk, ritaBit, ritaDis, ritaForm, ritaMotivbit, ritaNitar, ritaSkimmer } from './glas.js';
+import { bitKant, duk, laggBit, laggForm, ritaBit, ritaDis, ritaMotivbit, ritaNitar, ritaSkimmer, slappBilder } from './glas.js';
 import { matt, rotera, skapaPussel, vand } from './pussel.js';
 import { synligt, utanRegler } from './resa.js';
 import { scen, slackEffekter, splitter, stilla } from './effekter.js';
@@ -64,10 +64,10 @@ setInterval(tick, 100);
 
 export function mata() {
   const r = c.parentElement.getBoundingClientRect(); if (!p || !r.width) return;
-  W = r.width; H = r.height; c.style.width = W + 'px'; c.style.height = H + 'px'; ctx = duk(c, W, H);
+  W = r.width; H = r.height; c.style.width = W + 'px'; c.style.height = H + 'px'; ctx = duk(c, W, H); slappBilder();
   const [b, h] = matt(p.form), rader = Math.ceil(p.bitar.length / p.kol), fackB = W / p.kol, fackH = Math.min(fackB, 104, H * 0.42 / rader), brH = H - rader * fackH - 10;
   const s = Math.min((W - 12) / b, (brH - 12) / (p.fest ? h + 0.55 : h), 58); // plats för hoppet när nivån är klar
-  g = { r: s, x: (W - b * s) / 2, y: p.fest ? Math.max((brH - h * s) / 2, 0.45 * s) : (brH - h * s) / 2, b, h, fackB, fackH, hyllY: H - rader * fackH, liten: Math.min(fackB, fackH) / 4.5 };
+  g = { r: s, x: (W - b * s) / 2, y: p.fest ? Math.max((brH - h * s) / 2, 0.45 * s) : (brH - h * s) / 2, b, h, fackB, fackH, hyllY: H - rader * fackH, liten: Math.min(fackB, fackH) / 4.5, skala: ctx.getTransform().a };
   p.bitar.forEach((_, i) => { const m = mal(i); const b = p.bitar[i]; if (stilla || (b.x === undefined && (b.pos || !p.inn))) Object.assign(b, m); else if (b.x === undefined) Object.assign(b, { x: m.x, y: H + 50 + i * 38, s: m.s * 0.7, vink: i % 2 ? 0.7 : -0.7 }); }); // bitarna kommer upp en efter en
   rita();
 }
@@ -101,7 +101,7 @@ function steg(nu) {
   const k = stilla ? 1 : 1 - Math.exp(-Math.min(0.05, Math.max(0, (nu - forra) / 1000)) * 20); let ror = !!dra || !!m; forra = nu;
   ctx.clearRect(0, 0, W, H); ctx.save(); if (m) ctx.translate(...skak(m.t));
   const in_ = p.inn ? Math.min(1, (nu - p.inn) / 420) : 1, bort = p.ut && !p.motiv ? Math.max(0, 1 - (nu - p.ut) / 300) : 1, syns = Math.max(0, Math.min(1 - (1 - in_) ** 3, bort)); if (syns < 1 || p.ut) ror = true;
-  ctx.save(); ctx.translate(g.x, g.y); if (syns < 1) { const q = 0.84 + 0.16 * syns, a = (g.b * g.r) / 2, d = (g.h * g.r) / 2; ctx.globalAlpha = syns; ctx.translate(a, d); ctx.scale(q, q); ctx.translate(-a, -d); } ritaForm(ctx, p.form, g.r);
+  ctx.save(); ctx.translate(g.x, g.y); if (syns < 1) { const q = 0.84 + 0.16 * syns, a = (g.b * g.r) / 2, d = (g.h * g.r) / 2; ctx.globalAlpha = syns; ctx.translate(a, d); ctx.scale(q, q); ctx.translate(-a, -d); } laggForm(ctx, p.form, g.r, g.skala);
   if (p.sedda && ritaDimma(k)) ror = true;
   if (dra?.plats && !(p.sedda && p.bitar[dra.i].celler.some(([a, d]) => !p.sedda.has(String([a + dra.plats[0], d + dra.plats[1]]))))) { // i dimman avslöjas inget i förväg
     // visar var biten hamnar om man släpper
@@ -129,12 +129,12 @@ function steg(nu) {
     if (hopp > 0) { ctx.translate((w / 2) * b.s, (h / 2 - 0.3 * hopp) * b.s); ctx.scale(1 + 0.09 * hopp, 1 + 0.09 * hopp); ctx.translate((-w / 2) * b.s, (-h / 2) * b.s); }
     ritaEn(b, b.s, (dra?.i === i && dra.flyttat) || !!flyger || nu - (b.landad || 0) < 260, Math.max(0.5 * hopp, ljus, m?.led && m.i === i && m.steg === 2 ? 0.85 * (1 - (m.t - LANDAR) / 340) : 0)); if (nu - (b.landad || 0) < 260) ror = true;
     if (b.fast && !p.slut && !p.motiv && !flyger && b.s > g.r * 0.9) ritaNitar(ctx, b.celler, b.s, m?.i === i ? nitstorlek(m.t) : 1);
-    if (m?.i === i && m.steg === 2 && !p.slut && m.t - LANDAR > 180) ritaSkimmer(ctx, b.celler, b.s, (m.t - LANDAR - 180) / 420);
-    if (p.slut && b.pos && nu - p.slutNu < 4800 && !stilla) { if (nu - p.slutNu > 1000 && !p.motiv) ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu - 1000) / 1000); ror = true; }
+    if (m?.i === i && m.steg === 2 && !p.slut && m.t - LANDAR > 180) ritaSkimmer(ctx, b.celler, b.s, (m.t - LANDAR - 180) / 420, g.skala);
+    if (p.slut && b.pos && nu - p.slutNu < 4800 && !stilla) { if (nu - p.slutNu > 1000 && !p.motiv) ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu - 1000) / 1000, g.skala); ror = true; }
     ctx.restore();
   }
   if (m?.led) m.led.over(ctx, m.t - m.fore, mal(m.i));
-  if (m?.steg) { const b = p.bitar[m.i], dit = mal(m.i), [w, h] = matt(b.celler); ritaSlag(ctx, m.led ? null : m.fran, dit, g.r, bitKant(b.celler, g.r), [dit.x - (w / 2) * g.r, dit.y - (h / 2) * g.r], m.t); }
+  if (m?.steg) { const b = p.bitar[m.i], dit = mal(m.i), [w, h] = matt(b.celler); ritaSlag(ctx, m.led ? null : m.fran, dit, g.r, b.celler, [dit.x - (w / 2) * g.r, dit.y - (h / 2) * g.r], m.t, g.skala); }
   ctx.restore();
   if (p.slut && p.motiv && (stilla || nu - p.slutNu > 700)) { ritaLevande(stilla ? 1e5 : nu - p.slutNu - 700); if (!stilla) ror = true; }
   if (p.slut && !p.ut && !p.motiv && !stilla && nu - p.slutNu < 3600) { ritaVarv(nu - p.slutNu); ror = true; }
@@ -195,7 +195,7 @@ function ledtrad(betalt) {
 function lys(i, fore) { // biten ligger redan rätt, men ritas från där den låg. Landningen sker vid LANDAR, samma steg som en köpt ledtråd i en match
   const b = p.bitar[i], bana = p, [w, h] = matt(b.celler), har = new Set(b.celler.map(String)), k = $('tips').querySelector('svg').getBoundingClientRect();
   const led = ledljus(slumpaSlag(), { fran: { x: b.x, y: b.y, s: b.s }, celler: b.celler, farg: p.motiv ? undefined : b.farg, r: g.r, w, h, W, kant: bitKant(b.celler, g.r), varv: b.celler.reduce((n, [x, y]) => n + [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter((q) => !har.has(String(q))).length, 0),
-    vrid: vridning(fore, b.celler), mitt: [g.x + (g.b * g.r) / 2, g.y + (g.h * g.r) / 2], bradet: { x: g.x, y: g.y, b: g.b * g.r, h: g.h * g.r }, knapp: [k.x + k.width / 2, k.y + k.height / 2], rita: (x, r) => ritaEn(b, r, false, 0, x) });
+    vrid: vridning(fore, b.celler), mitt: [g.x + (g.b * g.r) / 2, g.y + (g.h * g.r) / 2], bradet: { x: g.x, y: g.y, b: g.b * g.r, h: g.h * g.r }, knapp: [k.x + k.width / 2, k.y + k.height / 2], skala: g.skala, rita: (x, r) => ritaNoga(x, b, r) });
   p.minut = { i, led, steg: 1, t0: performance.now() - (LANDAR - led.landar), fore: LANDAR - led.landar };
   scen(led.ms, (x, t) => { if (p === bana) led.ovanpa(x, t, mal(i), c.getBoundingClientRect()); }); klang(led.toner, 0.03); efter(); ritaTips();
 }
@@ -220,10 +220,11 @@ export function kopLoss() {
   $('regelbox').hidden = true; klang([392, 523, 659, 784]); efter(); ritaTips(); mata(); if (fylld()) klart(tid());
 }
 
-function ritaEn(b, s, lyft, ljus = 0, x = ctx) { // pusselbilder har motiv i stället för glas
-  if (!p.motiv) return ritaBit(x, b.celler, s, b.farg, { lage: lyft ? 'lyft' : 'lagd', ljus });
-  ritaMotivbit(x, b.celler, s, p.motiv, b.ur, lyft); if (ljus > 0) { x.fillStyle = `rgba(255,255,255,${ljus})`; x.fill(bitKant(b.celler, s)); }
+// Under pusslandet läggs färdiga bilder ut i tre storlekar: hyllans, brädets och en större för biten som flyger. Däremellan förminskas de.
+function ritaEn(b, s, lyft, ljus = 0) { // pusselbilder har motiv i stället för glas
+  laggBit(ctx, b.celler, s, b.farg, { r: s === g.liten ? s : s > g.r * 1.001 ? g.r * 1.3 : g.r, skala: g.skala, lyft: !!lyft, ljus, bild: p.motiv, ur: b.ur });
 }
+const ritaNoga = (x, b, r) => (p.motiv ? ritaMotivbit(x, b.celler, r, p.motiv, b.ur) : ritaBit(x, b.celler, r, b.farg)); // på en annan duk, till skärvorna
 
 function snurra(i, satt) {
   if (p.motiv) return; // bilden visar redan vad som är upp

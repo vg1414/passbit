@@ -50,5 +50,8 @@
 - Varje värld har en egen levande bakgrund, på kartan och bakom pusslet: lava och glöd i Vulkanen, solstrålar i Skogen, istappar i Isgrottan.
 - Flyttkoden tar med alla trettio bilder. Gamla koder fungerar fortfarande.
 - Världarna efter nivå 500 har egna namn, till exempel Trollskogen och Korallrevet, i stället för Skogen 2 och Djupet 2.
+
+## 2026-12-28
 - Ledtråden i Resan och pusslet har tre animationer som slumpen väljer mellan: en gnista ur lampan lyfter biten, biten går i glasskärvor som smälter ihop på rätt plats, eller en strålkastare letar upp platsen. Aldrig samma två gånger i rad.
 - Rättat: lämnar man banan medan sista ledtråden är på väg räknas den som klar när man kommer tillbaka.
+- Animationerna är lättare för mobilen: bitar, bräde och sken ritas en gång och återanvänds, i stället för att räknas om i varje bildruta. Utseendet är detsamma.

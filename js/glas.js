@@ -135,7 +135,7 @@ export function ritaMarke(ctx, s) {
 }
 
 // Den senast lagda biten: kanten andas och ett ljusstråk glider genom glaset. sek = null ger bara en stilla kant.
-export function ritaSkimmer(ctx, celler, r, sek) {
+export function ritaSkimmer(ctx, celler, r, sek, skala) { // med skala används ett färdigt sken, det är mycket lättare
   const punkter = kontur(celler), kant = vag(punkter, r, r * 0.08, r * 0.2), v = sek === null ? 0.6 : 0.5 - 0.5 * Math.cos(sek * Math.PI * 2 / 2.4);
   ctx.save();
   if (sek !== null) {
@@ -145,6 +145,7 @@ export function ritaSkimmer(ctx, celler, r, sek) {
     ctx.fillStyle = g; ctx.fill(kant);
   }
   ctx.strokeStyle = `rgba(255,255,255,${0.3 + 0.55 * v})`; ctx.lineWidth = r * 0.1;
+  if (skala) { ctx.stroke(kant); laggSken(ctx, celler, r, skala, '255,255,255', 0.1, 0.45, 0.8 * (0.3 + 0.55 * v) * Math.min(1, v * 1.3)); ctx.restore(); return; }
   ctx.shadowColor = 'rgba(255,255,255,.8)'; ctx.shadowBlur = r * 0.45 * v * ctx.getTransform().a; ctx.stroke(kant);
   ctx.restore();
 }
@@ -152,19 +153,29 @@ export function ritaSkimmer(ctx, celler, r, sek) {
 // Bitens ytterkant som Path2D, för den som vill rita något inuti den.
 export const bitKant = (celler, r) => vag(kontur(celler), r, r * 0.045, r * 0.24);
 
+// En rund toning som färdig bild, en per namn. Att förstora och bleka den kostar nästan inget.
+const prickar = new Map();
+export function prick(namn, stopp) {
+  let c = prickar.get(namn); if (c) return c; c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), m = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  stopp.forEach(([p, f]) => m.addColorStop(p, f)); x.fillStyle = m; x.fillRect(0, 0, 256, 256); prickar.set(namn, c); return c;
+}
 // Dimma över rutor. dis: 'x,y' -> täthet 0–1
 export function ritaDis(ctx, dis, r) {
-  const moln = (mx, my, l, stopp) => { const m = ctx.createRadialGradient(mx, my, 0, mx, my, l); stopp.forEach(([p, f]) => m.addColorStop(p, f)); ctx.fillStyle = m; ctx.fillRect(mx - l, my - l, l * 2, l * 2); };
+  const moln = (mx, my, l, bild, styrka) => { ctx.globalAlpha = fore * styrka; ctx.drawImage(bild, mx - l, my - l, l * 2, l * 2); }, fore = ctx.globalAlpha;
   const rutor = [...dis].filter(([, a]) => a > 0).map(([k, a]) => [...k.split(',').map(Number), a]);
-  for (const [x, y, a] of rutor) moln((x + 0.5) * r, (y + 0.5) * r, r * 1.12, [[0, `rgba(92,112,117,${a})`], [0.66, `rgba(88,108,113,${a})`], [1, 'rgba(88,108,113,0)']]); // tät över hela rutan, mjuk utanför
-  for (const [x, y, a] of rutor) { const v = (x * 7 + y * 13) % 5; moln((x + 0.2 + v * 0.15) * r, (y + 0.3 + ((v * 3) % 5) * 0.1) * r, r * (0.8 + v * 0.12), [[0, `rgba(190,208,211,${0.26 * a})`], [1, 'rgba(190,208,211,0)']]); } // ljusare slöjor, olika stora
+  for (const [x, y, a] of rutor) moln((x + 0.5) * r, (y + 0.5) * r, r * 1.12, prick('dis', [[0, 'rgb(92,112,117)'], [0.66, 'rgb(88,108,113)'], [1, 'rgba(88,108,113,0)']]), a); // tät över hela rutan, mjuk utanför
+  for (const [x, y, a] of rutor) { const v = (x * 7 + y * 13) % 5; moln((x + 0.2 + v * 0.15) * r, (y + 0.3 + ((v * 3) % 5) * 0.1) * r, r * (0.8 + v * 0.12), prick('sloja', [[0, 'rgb(190,208,211)'], [1, 'rgba(190,208,211,0)']]), 0.26 * a); } ctx.globalAlpha = fore; // ljusare slöjor, olika stora
+}
+let nitbild;
+function nit() { // 128 punkter = 0,4 av en ruta
+  if (nitbild) return nitbild; nitbild = document.createElement('canvas'); nitbild.width = nitbild.height = 128; const x = nitbild.getContext('2d'), q = 320, a = 64, m = x.createRadialGradient(a - q * 0.04, a - q * 0.05, 0, a, a, q * 0.13); m.addColorStop(0, '#fbfdfc'); m.addColorStop(0.55, '#a9b5b3'); m.addColorStop(1, '#4a5755');
+  x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.arc(a, a + q * 0.03, q * 0.14, 0, 7); x.fill(); x.fillStyle = m; x.beginPath(); x.arc(a, a, q * 0.12, 0, 7); x.fill(); return nitbild;
 }
 // Små metallnitar: biten sitter fast.
 export function ritaNitar(ctx, celler, s, storlek = 1) {
   if (storlek <= 0) return; const q = s * storlek;
   for (const [x, y] of celler) {
-    const a = (x + 0.5) * s, d = (y + 0.5) * s, m = ctx.createRadialGradient(a - q * 0.04, d - q * 0.05, 0, a, d, q * 0.13); m.addColorStop(0, '#fbfdfc'); m.addColorStop(0.55, '#a9b5b3'); m.addColorStop(1, '#4a5755');
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(a, d + q * 0.03, q * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = m; ctx.beginPath(); ctx.arc(a, d, q * 0.12, 0, 7); ctx.fill();
+    const l = q * 0.2; ctx.drawImage(nit(), (x + 0.5) * s - l, (y + 0.5) * s - l, l * 2, l * 2);
   }
 }
 // En pusselbit med motiv. ur = bitens plats i bilden, som är 8 x 8 rutor.
@@ -173,4 +184,32 @@ export function ritaMotivbit(ctx, celler, r, bild, ur, lyft) { // ur: bitens pla
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = r * 0.25 * q; ctx.shadowOffsetY = r * 0.08 * q; ctx.fillStyle = '#1a2422'; ctx.fill(v); ctx.restore();
   ctx.save(); ctx.clip(v); ctx.drawImage(bild, -ur[0] * r, -ur[1] * r, ur[2] * r, ur[2] * r); ctx.restore();
   ctx.save(); ctx.strokeStyle = lyft ? '#fff' : 'rgba(255,255,255,.5)'; ctx.lineWidth = lyft ? Math.max(1.5, r * 0.07) : Math.max(0.8, r * 0.035); ctx.stroke(v); ctx.restore();
+}
+
+// ---------- Färdiga bilder ----------
+// Skuggor och toningar är dyra att räkna ut. Under pusslandet ritas därför varje bit en gång på en egen liten duk, och sedan läggs bara den färdiga bilden ut, 60 gånger i sekunden.
+const lager = new Map(), namn = new WeakMap(), TAK = 110; // de som inte har använts på länge kastas
+const form = (celler) => { let n = namn.get(celler); if (!n) namn.set(celler, (n = celler.join(' '))); return n; };
+export function slappBilder() { for (const b of lager.values()) b.c.width = 0; lager.clear(); }
+function fardig(nyckel, celler, r, skala, luft, rita) { // luft: hur långt skuggan når utanför rutorna
+  const k = `${nyckel}|${form(celler)}|${r}|${skala}`; let b = lager.get(k); if (b) { lager.delete(k); lager.set(k, b); return b; }
+  const kant = Math.ceil(luft * r * skala), w = Math.ceil((Math.max(...celler.map((c) => c[0])) + 1) * r * skala) + kant * 2, h = Math.ceil((Math.max(...celler.map((c) => c[1])) + 1) * r * skala) + kant * 2, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.setTransform(skala, 0, 0, skala, kant, kant); rita(x); b = { c, kant, w: w / skala, h: h / skala, x: kant / skala, yta: bitKant(celler, r) }; lager.set(k, b);
+  if (lager.size > TAK) { const [gammal, g] = lager.entries().next().value; g.c.width = 0; lager.delete(gammal); }
+  return b;
+}
+function laggUt(ctx, b, skala) {
+  const m = ctx.getTransform(); if (m.b || m.c || Math.abs(m.a - skala) > 1e-4 || Math.abs(m.d - skala) > 1e-4) return ctx.drawImage(b.c, -b.x, -b.x, b.w, b.h);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(b.c, Math.round(m.e) - b.kant, Math.round(m.f) - b.kant); ctx.setTransform(m); // ligger den rakt: pixel mot pixel, så att den blir helt skarp
+}
+// En bit i storleken s. r är storleken på den färdiga bilden, som sedan förminskas eller förstoras till s.
+export function laggBit(ctx, celler, s, farg, { r = s, skala = 1, lyft = false, ljus = 0, bild = null, ur = null } = {}) {
+  const b = bild ? fardig(`m${ur}${lyft}`, celler, r, skala, 0.55, (x) => ritaMotivbit(x, celler, r, bild, ur, lyft)) : fardig(`b${farg}${lyft}`, celler, r, skala, 0.75, (x) => ritaBit(x, celler, r, farg, { lage: lyft ? 'lyft' : 'lagd' }));
+  ctx.save(); if (ctx.globalAlpha < 1) ctx.globalAlpha = 1 - (1 - ctx.globalAlpha) ** 1.35; /* en halvt genomskinlig bit får samma mättnad som när lagren ritades vart för sig */ if (r !== s) ctx.scale(s / r, s / r); laggUt(ctx, b, skala); if (ljus > 0) { ctx.fillStyle = `rgba(255,255,255,${ljus})`; ctx.fill(b.yta); } ctx.restore();
+}
+export const laggForm = (ctx, celler, r, skala) => laggUt(ctx, fardig('form', celler, r, skala, 0.3, (x) => ritaForm(x, celler, r)), skala);
+// Bara det suddiga skenet runt bitens kant, inte själva linjen. Bilden har full styrka, sedan bleks den med styrka.
+export function laggSken(ctx, celler, r, skala, farg, bredd, sudd, styrka) {
+  if (styrka <= 0) return; const b = fardig(`s${farg}${bredd}${sudd}`, celler, r, skala, sudd * 1.6 + 0.1, (x) => { const bort = 5000; x.shadowColor = `rgb(${farg})`; x.shadowBlur = r * sudd * skala; x.shadowOffsetX = bort * skala; x.translate(-bort, 0); x.strokeStyle = '#000'; x.lineWidth = r * bredd; x.stroke(bitKant(celler, r)); }); // linjen ritas utanför duken, bara skuggan hamnar på den
+  ctx.save(); ctx.globalAlpha *= Math.min(1, styrka); laggUt(ctx, b, skala); ctx.restore();
 }

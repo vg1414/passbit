@@ -1,6 +1,6 @@
 // En ledtråd i Resan och i pusslet: ljuset tar biten till sin plats. Det finns tre animationer och slumpen väljer: en gnista ur lampan, glas som går i skärvor eller en strålkastare. Ritas på pusslets duk, och det som når utanför den på effektduken.
 // Allt räknas ut ur tiden, inget sparas mellan bildrutorna. Landningen (vågen, nitarna och skimret) är samma som för en köpt ledtråd i en match, se minuten.js.
-import { FARG, duk } from './glas.js';
+import { FARG, duk, prick } from './glas.js';
 import { normera, rotera, vand } from './pussel.js';
 import { GULD, inom, mellan, mjuk, sken } from './minuten.js';
 const TAU = Math.PI * 2, slump = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
@@ -90,16 +90,18 @@ function kaglan(o, till, t) { // ljuskäglans mitt och storlek på brädet
   const cr = (k) => { const [p0, p1, p2, p3] = [q(i - 1)[k], q(i)[k], q(i + 1)[k], q(i + 2)[k]]; return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3); }, las = inom((t - 1060) / 260), stor = (Math.max(o.w, o.h) / 2 + 0.75) * o.r;
   return [cr(0), cr(1), mellan(o.r * 1.75, stor, mjuk(las)) + Math.sin(Math.PI * las) * o.r * 0.35];
 }
+let kagla = null; // ljuskäglan ritas en gång, med spetsen uppåt, och vrids och sträcks sedan till rätt plats
+function kagelbild() { // mjuk åt sidorna (konisk toning) och svagare ju längre ner den når
+  if (kagla) return kagla; kagla = document.createElement('canvas'); kagla.width = 256; kagla.height = 512; const y = kagla.getContext('2d'), w = Math.atan(0.25), c = y.createConicGradient(-Math.PI / 2, 128, 0); for (let i = -10; i <= 10; i++) c.addColorStop(0.5 + (i / 10) * (w / TAU), `rgba(255,232,186,${(1 - (i / 10) ** 2) ** 1.5})`); y.fillStyle = c; y.fillRect(0, 0, 256, 512);
+  y.globalCompositeOperation = 'destination-in'; const g = y.createLinearGradient(0, 0, 0, 512); for (const [p, f] of [[0, 0.62], [0.35, 0.36], [0.7, 0.2], [0.88, 0.1], [1, 0]]) g.addColorStop(p, `rgba(0,0,0,${f})`); y.fillStyle = g; y.fillRect(0, 0, 256, 512); return kagla;
+}
 function ritaStralkastare(x, o, till, t, { left, top }) {
-  const pa = mjuk(t / 260) * (1 - mjuk((t - o.T.landar) / 420)); if (pa <= 0) return; const [a, b, R] = kaglan(o, till, t), k = [a + left, b + top], bit = t < o.T.landar ? flyg(o, till, t) : till, hal = (p, q, r1, styrka) => { const g = x.createRadialGradient(p, q, 0, p, q, r1); g.addColorStop(0, `rgba(0,0,0,${styrka})`); g.addColorStop(0.62, `rgba(0,0,0,${styrka})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(p - r1, q - r1, r1 * 2, r1 * 2); };
-  x.fillStyle = `rgba(4,8,8,${0.76 * pa})`; x.fillRect(0, 0, innerWidth, innerHeight); x.globalCompositeOperation = 'destination-out'; hal(...k, R * 1.25, 1); { const s = mjuk((t - 700) / 420); if (s) hal(bit.x + left, bit.y + top, bit.s * (Math.max(o.w, o.h) / 2 + 1), s); }
+  const pa = mjuk(t / 260) * (1 - mjuk((t - o.T.landar) / 420)); if (pa <= 0) return; const [a, b, R] = kaglan(o, till, t), k = [a + left, b + top], bit = t < o.T.landar ? flyg(o, till, t) : till, rund = (bild, p, q, r1, styrka) => { x.globalAlpha = styrka; x.drawImage(bild, p - r1, q - r1, r1 * 2, r1 * 2); x.globalAlpha = 1; }, hal = prick('hal', [[0, '#000'], [0.62, '#000'], [1, 'rgba(0,0,0,0)']]);
+  x.fillStyle = `rgba(4,8,8,${0.76 * pa})`; x.fillRect(0, 0, innerWidth, innerHeight); x.globalCompositeOperation = 'destination-out'; rund(hal, ...k, R * 1.25, 1); { const s = mjuk((t - 700) / 420); if (s) rund(hal, bit.x + left, bit.y + top, bit.s * (Math.max(o.w, o.h) / 2 + 1), s); }
   x.globalCompositeOperation = 'lighter'; const kalla = [innerWidth / 2 + (k[0] - innerWidth / 2) * 0.25, -70], l = Math.hypot(k[0] - kalla[0], k[1] - kalla[1]), v = Math.atan2(k[1] - kalla[1], k[0] - kalla[0]);
-  { // käglan: mjuk åt sidorna (konisk toning) och svagare ju längre ner den når. Ritas liten och förstoras, då blir den ännu mjukare
-    const q = 0.4, d = (o.kagla ??= document.createElement('canvas')); d.width = innerWidth * q; d.height = innerHeight * q; const y = d.getContext('2d'); y.scale(q, q);
-    const w = Math.asin(Math.min(0.9, (R * 1.12) / l)), c = y.createConicGradient(v - Math.PI, ...kalla); for (let i = -10; i <= 10; i++) c.addColorStop(0.5 + (i / 10) * (w / TAU), `rgba(255,232,186,${(1 - (i / 10) ** 2) ** 1.5})`); y.fillStyle = c; y.fillRect(0, 0, innerWidth, innerHeight);
-    y.globalCompositeOperation = 'destination-in'; const g = y.createRadialGradient(...kalla, 0, ...kalla, l + R); for (const [p, f] of [[0, 0.62], [0.35, 0.36], [0.7, 0.2], [0.88, 0.1], [1, 0]]) g.addColorStop(p, `rgba(0,0,0,${f})`); y.fillStyle = g; y.fillRect(0, 0, innerWidth, innerHeight);
-    x.globalAlpha = pa; x.drawImage(d, 0, 0, innerWidth, innerHeight); x.globalAlpha = 1; const p = x.createRadialGradient(...k, 0, ...k, R * 1.2); for (const [e, f] of [[0, 0.2], [0.55, 0.15], [0.8, 0.07], [1, 0]]) p.addColorStop(e, `rgba(255,226,170,${f * pa})`); x.fillStyle = p; x.beginPath(); x.arc(...k, R * 1.2, 0, TAU); x.fill();
-  }
+  { const w = Math.asin(Math.min(0.9, (R * 1.12) / l)), q = (l + R) / 512; x.save(); x.translate(...kalla); x.rotate(v - Math.PI / 2); x.scale((Math.tan(w) / 0.25) * q, q); x.globalAlpha = pa; x.drawImage(kagelbild(), -128, 0); x.restore(); }
+  rund(prick('pol', [[0, 'rgba(255,226,170,.8)'], [0.55, 'rgba(255,226,170,.6)'], [0.8, 'rgba(255,226,170,.28)'], [1, 'rgba(255,226,170,0)']]), ...k, R * 1.2, pa / 4);
+
   for (let i = 0; i < 34; i++) { const f = (slump(i) + t / (5200 + 3000 * slump(i + 9))) % 1, w = (slump(i + 20) - 0.5) * 1.7 * Math.asin(Math.min(0.9, R / l)), q = l * (0.25 + 0.75 * f); x.fillStyle = `rgba(255,240,208,${pa * 0.75 * Math.sin(Math.PI * f) * (0.5 + 0.5 * Math.sin(t / 170 + i * 2))})`; x.beginPath(); x.arc(kalla[0] + Math.cos(v + w) * q, kalla[1] + Math.sin(v + w) * q, 0.8 + 1.3 * slump(i + 33), 0, TAU); x.fill(); } // damm i ljuset
 }
 
