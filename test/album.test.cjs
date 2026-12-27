@@ -1,5 +1,5 @@
 // Pusselbilderna: man vinner bitar, överhoppade nivåer saknas, och bilden går att lägga. Kör: node test/album.test.cjs <port> <bildmapp> [bredd]
-const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core'), [, , port, ut, bredd = '360'] = process.argv;
+const assert = require('assert/strict'), { chromium } = require('./pw.cjs'), [, , port, ut, bredd = '360'] = process.argv;
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await b.newPage({ viewport: { width: +bredd, height: +bredd > 600 ? 850 : 667 } }), fel = [], url = `http://localhost:${port}/?testnat`; s.on('pageerror', (e) => fel.push(e.stack)); s.on('console', (m) => m.type() === 'error' && fel.push(m.text()));
   const lage = () => s.evaluate(async () => (await import('/js/spel.js')).testlage()), resa = (v) => s.evaluate((v) => { localStorage.setItem('pb-resa', JSON.stringify(v)); localStorage.setItem('pb-regler', '["roran","sten","minne","dimma"]'); }, v), bild = (n) => s.screenshot({ path: `${ut}/album-${n}-${bredd}.png` });

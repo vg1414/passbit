@@ -1,5 +1,5 @@
 // Öppnar spelet en gång med nät, stänger av nätet och startar en bana. Kör: node test/offline.test.cjs <port>
-const { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
+const { chromium } = require('./pw.cjs');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), c = await b.newContext(), u = `http://localhost:${process.argv[2]}/`, s = await c.newPage();
   await s.goto(u); await s.evaluate(() => navigator.serviceWorker.ready); await s.waitForTimeout(1500); await s.close(); await c.setOffline(true);

@@ -1,5 +1,5 @@
 // Mot riktiga Firebase: en hel match mellan två spelare, revansch, och att reglerna stoppar fusk. Testspelarna heter något på §. Kör: node test/firebase.test.cjs <port>
-const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
+const assert = require('assert/strict'), { chromium } = require('./pw.cjs');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), url = `http://localhost:${process.argv[2]}/`, sidor = [];
   for (let i = 0; i < 3; i++) { const s = await (await b.newContext({ viewport: { width: 375, height: 667 }, reducedMotion: 'reduce' })).newPage(); s.on('dialog', (d) => d.dismiss()); s.on('pageerror', (e) => { console.error(String(e)); process.exitCode = 1; }); await s.goto(url); sidor.push(s); }

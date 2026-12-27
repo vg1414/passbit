@@ -1,5 +1,5 @@
 // Dimman ska lätta runt den bit som senast lades ELLER flyttades. Kör: node test/dimma.test.cjs <port>
-const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
+const assert = require('assert/strict'), { chromium } = require('./pw.cjs');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await b.newPage({ viewport: { width: 375, height: 700 } }), fel = []; s.on('pageerror', (e) => fel.push(e.stack));
   await s.goto(`http://localhost:${process.argv[2]}/?testnat`);

@@ -1,5 +1,5 @@
 // Topplistan mot låtsasservern: namnfrågan, ordningen, äldre dagar och egen plats långt ner. Kör: node test/topplista.test.cjs <port> <bildmapp> [bredd]
-const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
+const assert = require('assert/strict'), { chromium } = require('./pw.cjs');
 const [, , port, ut, bredd = '375'] = process.argv;
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), c = await b.newContext({ viewport: { width: +bredd, height: +bredd > 600 ? 850 : 740 }, deviceScaleFactor: 2 }), s = await c.newPage(), fel = [];

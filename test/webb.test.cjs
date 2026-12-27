@@ -1,5 +1,5 @@
 // Spelar igenom appen i en riktig webbläsare: träning, dagens bana och en hel match mellan två spelare. Kör: node test/webb.test.cjs <port> <bildmapp> [bredd]
-const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
+const assert = require('assert/strict'), { chromium } = require('./pw.cjs');
 const [, , port, ut, bredd = '375'] = process.argv, url = `http://localhost:${port}/?testnat`;
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), fel = [];

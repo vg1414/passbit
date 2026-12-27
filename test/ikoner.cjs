@@ -1,5 +1,5 @@
 // Ritar appens ikoner och delningsbild. Kör: node test/ikoner.cjs <port>
-const { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
+const { chromium } = require('./pw.cjs');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await b.newPage(); await s.goto(`http://localhost:${process.argv[2]}/`);
   for (const [namn, w, h] of [['p-180', 180, 180], ['p-192', 192, 192], ['p-512', 512, 512], ['dela', 1200, 630]]) {

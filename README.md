@@ -12,7 +12,7 @@ Ett pusselspel för 1–2 spelare i mobilen. Fyll formen helt med bitarna, så s
 - **Guide för hemskärmen** under Så spelar man: fördelar, steg och en film för iPhone och Android, ritad live (`js/guide.js`).
 - **Match:** 3, 5 eller 7 ronder på Lätt, Medel, Svår eller Stigande. Båda får samma banor och spelar när de vill. Snabbast vinner ronden, flest ronder vinner matchen, vid lika avgör sammanlagd tid. Den andras tid visas först när man själv har spelat ronden.
 - Bjud in med länk eller kod. Matcherna ligger i en lista på startsidan. Revansch utan ny länk.
-- Rotera med ett tryck eller genom att vrida med två fingrar.
+- Rotera med ett tryck eller genom att vrida med två fingrar. Dubbeltryck vänder biten.
 - **Notis när motståndaren har spelat klart:** slås på i matchen eller under Utmana någon. På iPhone måste spelet ligga på hemskärmen.
 - Svår har alltid en bit för mycket.
 
@@ -37,6 +37,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/topplista.test.cjs <port> <bildmapp> [bredd]`: topplistan mot låtsasservern. `node test/topplista-firebase.test.cjs <port>`: mot riktiga Firebase, testspelarna (§) syns i dagens lista tills de raderas.
 - `node test/resa.test.js`: alla hundra nivåer går att lösa enligt sina regler. `node test/resa-webb.test.cjs <port> <bildmapp> [bredd]`: spelar nivåer i Chromium.
 - `?regeltest` i adressen: testsida för specialreglerna. `node test/robot.mjs`: en robot spelar varianterna och räknar drag. `node test/regeltest-webb.test.cjs <port> <bildmapp>` provar sidan.
+- `node test/dubbel.test.cjs <port>`: dubbeltryck vänder, långsamma tryck roterar. `test/pw.cjs` stänger av dubbeltryck i övriga tester.
 - `node test/dimma.test.cjs <port>`: dimman följer biten som senast lades eller flyttades.
 - `node test/album.test.cjs <port> <bildmapp> [bredd]`: bitarna man vinner och hur bilden läggs. `node test/bildbitar.mjs` räknar ut hur bilderna delas.
 - `node test/adminlogik.test.js`: siffrorna till adminsidan.

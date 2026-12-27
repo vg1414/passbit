@@ -1,5 +1,5 @@
 // Spelar varje regel på testsidan. Kör: node test/regeltest-webb.test.cjs <port> <bildmapp>
-const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core'), [, , port, ut] = process.argv;
+const assert = require('assert/strict'), { chromium } = require('./pw.cjs'), [, , port, ut] = process.argv;
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await b.newPage({ viewport: { width: 360, height: 700 } }), fel = []; s.on('pageerror', (e) => fel.push(e.stack)); s.on('console', (m) => m.type() === 'error' && fel.push(m.text()));
   const lage = () => s.evaluate(async () => (await import('/js/spel.js')).testlage()), bild = (n) => s.screenshot({ path: `${ut}/t-${n}.png` });

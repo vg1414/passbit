@@ -1,6 +1,6 @@
 // Hela kedjan mot riktiga servern: mobil → Firebase → tjänsten → notistjänst. Notisadressen är påhittad: Google svarar att den inte
 // finns, och då ska tjänsten ta bort den. Kör: node test/notiskedja.test.cjs <port>
-const os = require('os'), assert = require('assert/strict'), crypto = require('crypto'), { chromium } = require(os.homedir() + '/.local/lib/pw/node_modules/playwright-core');
+const os = require('os'), assert = require('assert/strict'), crypto = require('crypto'), { chromium } = require('./pw.cjs');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), ny = async () => { const s = await (await b.newContext()).newPage(); await s.goto(`http://localhost:${process.argv[2]}/`); return s; };
   const [a, e, x] = [await ny(), await ny(), await ny()], kor = (s, f, arg) => s.evaluate(`(async (arg) => { const N = await import('/js/nat.js'), n = await N.anslut(); return (${f})(N, n, arg); })(${JSON.stringify(arg)})`);

@@ -1,5 +1,5 @@
 // Guiden för hemskärmen: rätt enhet väljs, filmen går, och stegen går att trycka på. Kör: node test/guide.test.cjs <port> <bildmapp>
-const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core'), [, , port, ut] = process.argv;
+const assert = require('assert/strict'), { chromium } = require('./pw.cjs'), [, , port, ut] = process.argv;
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), fel = [];
   for (const [namn, userAgent, bredd] of [['iphone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 360], ['android', 'Mozilla/5.0 (Linux; Android 15)', 375], ['dator', undefined, 1280]]) {

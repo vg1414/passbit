@@ -1,5 +1,5 @@
 // Spelar nivåer i Resan med musen: varje regel, ledtrådar, omladdning, låsta nivåer och när en värld blir klar. Kör: node test/resa-webb.test.cjs <port> <bildmapp> [bredd]
-const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
+const assert = require('assert/strict'), { chromium } = require('./pw.cjs');
 const [, , port, ut, bredd = '375'] = process.argv;
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await b.newPage({ viewport: { width: +bredd, height: +bredd > 600 ? 850 : 667 } }), fel = [], url = `http://localhost:${port}/?testnat`;

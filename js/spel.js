@@ -21,7 +21,7 @@ export function starta(bana) {
     dimma: pussel.dimma || null, ordn: sparat?.ordn || [] };
   p.kol = p.bitar.length > 6 ? 4 : 3;
   p.dis = new Map(); p.sedda = null; p.minne = pussel.minne || 0; visaForst(); lattaDimman();
-  vald = -1; dra = tryck = vrid = los = null;
+  vald = -1; dra = tryck = vrid = los = null; forraTryck = { i: -1, tid: 0 };
   $('spelRubrik').textContent = bana.rubrik; $('klar').hidden = true; $('verktyg').hidden = false;
   $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('vand').hidden = !!bana.motiv; $('tips').hidden = !bana.tips; $('hoppa').hidden = !bana.hoppa; $('hoppa').onclick = bana.hoppa || null; $('tom').textContent = bana.lugn ? 'Töm' : 'Töm formen'; ritaTips();
   $('regelrad').hidden = !bana.regelrad; $('regelrad').textContent = bana.regelrad || '';
@@ -220,12 +220,19 @@ c.addEventListener('pointermove', (e) => {
   dra.x = x; dra.y = y - (tryck.finger ? (h / 2 + 0.8) * g.r : 0); // biten hålls ovanför fingret så att den syns
   dra.plats = narmaste(dra.i); rita();
 });
+// Ett tryck roterar direkt. Kommer ett till väldigt snabbt på samma bit ångras rotationen och biten vänds i stället.
+const DUBBELT = minne.las('dubbeltryck') ?? 260; let forraTryck = { i: -1, tid: 0 }; // ms mellan trycken, 0 = av
+function tryckPa(i, tid) {
+  if (p.motiv || forraTryck.i !== i || tid - forraTryck.tid > DUBBELT) { forraTryck = { i, tid }; return snurra(i, rotera); }
+  forraTryck = { i: -1, tid: 0 }; const b = p.bitar[i]; for (let n = 0; n < 3; n++) b.celler = rotera(b.celler);
+  b.vink = 0; snurra(i, vand);
+}
 function slapp(e, avbruten) {
   if (los?.id === e.pointerId) los = null;
   if (vrid && p && !p.slut && (vrid.id === e.pointerId || tryck?.id === e.pointerId)) slutaVrida();
   if (tryck?.id !== e.pointerId) return;
   const t = tryck, d = dra; tryck = dra = null; if (!p || p.slut) return;
-  if (!d) { if (!avbruten && !t.vridit) { if (p.bitar[t.i].pos) { p.bitar[t.i].pos = null; vald = t.i; efter(); } else snurra(t.i, rotera); } return; }
+  if (!d) { if (!avbruten && !t.vridit) { if (p.bitar[t.i].pos) { p.bitar[t.i].pos = null; vald = t.i; efter(); } else tryckPa(t.i, e.timeStamp); } return; }
   const b = p.bitar[d.i]; b.pos = avbruten && !t.vridit ? d.fran : d.plats;
   if (!avbruten) p.ordn = p.ordn.filter((i) => i !== d.i); // en flyttad bit räknas som den senast lagda, så att dimman lättar runt den
   if (b.pos) { klang([392 + 40 * d.i]); if (!avbruten) navigator.vibrate?.(8); }

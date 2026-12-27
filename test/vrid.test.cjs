@@ -1,5 +1,5 @@
 // Vrider bitar med två fingrar. Kör: node test/vrid.test.cjs <port>
-const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
+const assert = require('assert/strict'), { chromium } = require('./pw.cjs');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), c = await b.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true }), s = await c.newPage(), fel = [];
   s.on('pageerror', (e) => fel.push(String(e)));
