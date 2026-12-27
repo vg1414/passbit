@@ -10,7 +10,7 @@ const SCEN = {
   dimma: { bitar: [[[2, 0], [3, 0], [4, 0], [2, 1], [3, 1]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[5, 0], [6, 0], [4, 1], [5, 1], [6, 1]]], fack: [1, 0, 2], antal: 3, r: 34, tider: [[1, 1.8], [3, 3.8], [5.4, 6.2]], langd: 8, start: [3, 0] },
   dubbel: { bitar: [[[0, 0], [0, 1], [0, 2], [1, 2]], [[4, 0], [5, 0], [4, 1], [5, 1]], [[1, 0], [1, 1], [2, 1], [2, 2]], [[6, 1], [6, 2], [5, 2]]], fack: [2, 0, 3, 1], antal: 4, r: 34, tider: [[0.7, 1.4], [1.9, 2.6], [3.1, 3.8], [4.3, 5]], langd: 7 },
   sten: { bitar: [...LILLA, [[3, 0]]], fack: [1, 0, 2, 3], antal: 4, r: 36, tider: [[0.7, 1.4], [1.8, 2.5], [2.9, 3.6], [4.2, 4.9]], langd: 7, farger: [0, 1, 2, 7] },
-  minne: { bitar: LILLA, fack: [0, 1, 2], antal: 3, r: 36, tider: [[2.7, 3.4], [3.8, 4.5], [4.9, 5.6]], langd: 8, minne: true },
+  minne: { bitar: [[[0, 0], [0, 1], [0, 2], [1, 2]], [[1, 0], [1, 1], [2, 1], [2, 2]]], fack: [0, 1], antal: 2, r: 38, tider: [[2.7, 3.5], [4.1, 4.9]], langd: 7.2, minne: true },
   lucka: { bitar: LILLA, fack: [1, 0, 2], antal: 3, r: 36, tider: [[0.7, 1.4], [1.9, 2.6], [3.1, 3.8]], langd: 6.4, lucka: [3, 0] },
 };
 const mjuk = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, del = (t, a, b) => mjuk((t - a) / (b - a));
@@ -36,10 +36,7 @@ function rita(x, W, { bitar, fack, antal, r, tider, over = [], start, lucka, far
     }
     ritaDis(x, dis, r);
   }
-  if (minne) { // formen döljs, men syns igen runt varje bit som läggs
-    const dis = new Map(); for (let b = 0; b < hojd; b++) for (let a = 0; a < bredd; a++) { let v = del(t, 1.6, 2.3); bitar.forEach((l, i) => { if (l.some(([p, q]) => Math.abs(p - a) < 2 && Math.abs(q - b) < 2)) v *= 1 - del(t, tider[i][1], tider[i][1] + 0.5); }); dis.set(String([a, b]), v); }
-    ritaDis(x, dis, r);
-  }
+  if (minne) { const v = del(t, 1.6, 2.3) * (1 - del(t, klar, klar + 0.5)); ritaDis(x, new Map(Array.from({ length: bredd * hojd }, (_, i) => [String([i % bredd, Math.floor(i / bredd)]), v])), r); } // helt dold tills allt ligger rätt
   x.restore();
   let finger = null; const rita_ = [];
   bitar.forEach((lagd, i) => {
