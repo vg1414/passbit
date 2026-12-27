@@ -17,5 +17,6 @@ export function stallning(m, jag, osant = {}) {
   const summa = (f) => ronder.reduce((s, r) => s + (r[f] || 0), 0);
   // Lika många ronder: snabbast sammanlagt vinner.
   const vann = !slut ? 0 : Math.sign(poang[0] - poang[1]) || Math.sign(summa('andra') - summa('min'));
-  return { ronder, nasta, jagKlar, slut, poang, vann, pasaTid: slut && poang[0] === poang[1] && vann !== 0, andra: m.spelare[1 - jag]?.namn };
+  const drag = Object.values(m.senast || {}), senast = drag.length ? Math.max(...drag) : m.tider ? undefined : m.info.skapad; // när något hände sist. Matcher från före 2026-12-28 har ingen tid sparad
+  return { senast, ronder, nasta, jagKlar, slut, poang, vann, pasaTid: slut && poang[0] === poang[1] && vann !== 0, andra: m.spelare[1 - jag]?.namn };
 }

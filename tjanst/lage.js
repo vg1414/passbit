@@ -20,3 +20,12 @@ export function signaler(vag, v) {
   })(vag.split('/').filter(Boolean), v);
   return ut;
 }
+
+// Matcher där ingen har gjort något på tre dygn, både avslutade och övergivna. -> [{ kod, bort }], där bort är allt som ska raderas i ett svep
+export const TRE_DYGN = 3 * 864e5, BORJAN = Date.UTC(2026, 11, 28); // matcher från före tidsfältet räknas från den natten städningen slogs på
+export function gamla(matcher, nu) {
+  return Object.entries(matcher || {}).filter(([kod, m]) => {
+    if (!/^[A-HJ-NP-Z]{6}$/.test(kod) || typeof m?.info?.skapad !== 'number') return false; // något okänt rörs aldrig
+    const drag = Object.values(m.senast || {}); return Math.max(m.info.skapad, ...(drag.length ? drag : [BORJAN])) < nu - TRE_DYGN;
+  }).map(([kod, m]) => ({ kod, bort: Object.fromEntries([[`matcher/${kod}`, null], ...Object.values(m.spelare || {}).filter((s) => s?.uid).map((s) => [`mina/${s.uid}/${kod}`, null])]) }));
+}

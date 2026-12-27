@@ -26,15 +26,18 @@ function farga(v) {
   const s = document.body.style; if (v === null) { s.removeProperty('--ljus'); s.removeProperty('--sida'); return; }
   s.setProperty('--ljus', infoFor(v).ljus); s.setProperty('--sida', infoFor(v).mork);
 }
-let iResan = false, spelvarld = 0;
+let iResan = false, spelvarld = 0, resFran = null;
 export function byt(vy) {
   cancelAnimationFrame(bild); cancelAnimationFrame(luft); luftOm = null; $('spelLuft').hidden = true;
-  if (vy === 'resa') { varld = nyss ? varldFor(nyss) : oppenVarld(); ritaResa(); } else if (vy === 'spel' && iResan) { $('spelLuft').hidden = false; startaLuft($('spelLuft'), spelvarld); } else if (vy !== 'album') farga(null);
+  if (vy === 'resa') { varld = resFran ?? (nyss ? varldFor(nyss) : oppenVarld()); resFran = null; ritaResa(); } else if (vy === 'spel' && iResan) { $('spelLuft').hidden = false; startaLuft($('spelLuft'), spelvarld); } else if (vy !== 'album') farga(null);
   iResan = false;
 }
 
-function ritaResa() {
-  const v = infoFor(varld), k = klara(), antal = nivaer(varld).filter(arKlar).length; farga(varld); startaLuft($('resaLuft'), varld);
+function ritaResa() { for (const f of resaSteg()) f(); }
+// Kartan i fem delar. När man reser till en ny värld görs en del per bildruta, så att flygningen inte stannar upp.
+function resaSteg() { let kor; return [ritaRubrik, () => { kor = startaLuft($('resaLuft'), varld, true); }, ritaVarldar, ritaKarta, () => kor?.()]; }
+function ritaRubrik() {
+  const v = infoFor(varld), antal = nivaer(varld).filter(arKlar).length; farga(varld);
   $('resaNamn').textContent = v.namn; $('resaInfo').textContent = `Värld ${varld + 1} · ${antal} av ${nivaerI(varld)} klara`;
   $('tillAlbum').classList.toggle('nytt', nagotNytt()); $('tillAlbum').onclick = Album.oppna;
   const n = nasta(), knappen = $('resaSpela'), stopp = sparr(), vantar = stopp && !stopp.niva ? stopp.varld : attLagga(), pusslet = $('resaPussel'); // ett pussel som väntar eller är påbörjat går före nästa nivå
@@ -42,7 +45,9 @@ function ritaResa() {
   const mot = stopp?.niva || n; // en överhoppad nivå måste tas innan nästa värld öppnas
   knappen.textContent = varldFor(mot) === varld ? `Spela nivå ${mot}` : `Till ${infoFor(varldFor(mot)).namn}`;
   knappen.onclick = () => { if (varldFor(mot) === varld) startaNiva(mot); else bytVarld(varldFor(mot), !stopp && n === forstaI(varldFor(n))); }; // första gången man kommer till världen får resan ta lite tid
-  const antalVarldar = k < SISTA ? VARLDAR.length : varldFor(n) + 2; // efter den sista egna världen syns alltid en till
+}
+function ritaVarldar() {
+  const k = klara(), n = nasta(), stopp = sparr(), antalVarldar = k < SISTA ? VARLDAR.length : varldFor(n) + 2; // efter den sista egna världen syns alltid en till
   $('varldar').replaceChildren(...Array.from({ length: antalVarldar }, (_, i) => {
     const q = infoFor(i), oppen = i <= oppenVarld(), b = knapp('', 'varld' + (oppen ? '' : ' stangd'), () => { if (!oppen) return notis(stopp && i === varldFor(n) ? (stopp.niva ? `Klara nivå ${stopp.niva} först` : 'Öppnas när du har lagt pusslet') : `Öppnas när du har klarat nivå ${sistaI(i - 1)}`); if (i !== varld) bytVarld(i, false); }), c = el('canvas');
     b.setAttribute('aria-pressed', i === varld); b.setAttribute('aria-label', `Värld ${i + 1}, ${q.namn}${oppen ? '' : ', låst'}`); b.append(c, el('span', '', q.namn));
@@ -51,15 +56,15 @@ function ritaResa() {
     return b;
   }));
   const vald = $('varldar').children[varld]; $('varldar').scrollLeft = vald.offsetLeft - ($('varldar').clientWidth - vald.clientWidth) / 2;
-  ritaKarta();
 }
 
-export function resTill(till) { visa('resa'); varld = till - 1; nyss = 0; ritaResa(); bytVarld(till, true); } // när bilden av nästa värld är lagd
+export function resTill(till) { nyss = 0; resFran = till - 1; visa('resa'); bytVarld(till, true); } // när bilden av nästa värld är lagd
 function bytVarld(till, lang) {
   const q = $('resaKarta').getBoundingClientRect(), brickor = []; // de klarade nivåerna lossnar från kartan
   if (g) for (const n of nivaer(varld)) if (arKlar(n)) { const [[a, d], st] = mal(n); brickor.push({ x: q.left + g.x + (a + st / 2) * g.r, y: q.top + g.y + (d + st / 2) * g.r, r: g.r, celler: st === 2 ? BLOCK : [[0, 0]], farg: farg(n) }); }
   if (lang && !stilla) $('resaKarta').style.opacity = 0; // bitarna flyger iväg, de ska inte ligga kvar också
-  varldsbyte(till, brickor, lang, () => { nyss = 0; varld = till; ritaResa(); });
+  const l = $('resaLuft'); if (!stilla) { cancelAnimationFrame(luft); stillaBild(till, l.clientWidth, l.clientHeight); } // den gamla världens bakgrund står still medan man flyger, all kraft går till resan
+  varldsbyte(till, brickor, lang, [() => { nyss = 0; varld = till; }, ...resaSteg()]);
 }
 const mal = (n) => { const v = varldFor(n), [a, d, s] = varldsform(v).platser[n - forstaI(v)]; return [[a, d], s]; };
 function ritaKarta() {
@@ -99,12 +104,13 @@ $('resaKarta').parentElement.addEventListener('click', (e) => { // duken sticker
 addEventListener('resize', () => { if (!$('resa').hidden) { nyss = 0; ritaKarta(); } luftOm?.(); });
 
 // Världens levande bakgrund, bakom kartan och bakom pusslet. Det stilla ritas en gång, sedan bara det som rör sig, 30 bilder i sekunden.
-function startaLuft(c, v) {
+let botten = {}; // den stilla delen av världens bakgrund, den dyraste. Ritas innan resan börjar
+function stillaBild(v, W, H) { const k = `${v}|${W}|${H}`; if (botten.k !== k) { const c = el('canvas'); bakgrund(v).botten(duk(c, W, H, 2), W, H); botten = { k, c }; } return botten.c; }
+function startaLuft(c, v, vanta) { // vanta: förbered och rita en bild, men ge tillbaka en funktion som sätter igång rörelsen
   cancelAnimationFrame(luft); $('spelLuft').hidden = c.id !== 'spelLuft'; const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
-  const x = duk(c, W, H, 2), b = bakgrund(v), stilla_ = el('canvas'); b.botten(duk(stilla_, W, H, 2), W, H); let forra = 0;
+  const x = duk(c, W, H, 2), b = bakgrund(v), stilla_ = stillaBild(v, W, H); let forra = 0;
   const rita = (nu) => { x.clearRect(0, 0, W, H); x.drawImage(stilla_, 0, 0, W, H); b.rita(x, W, H, nu / 1000); };
-  luftOm = () => startaLuft(c, v); if (stilla) return rita(2000);
-  (function ett(nu) { luft = requestAnimationFrame(ett); if (nu - forra < 30 || (c.id === 'spelLuft' && !$('klar').hidden)) return; forra = nu; rita(nu); })(performance.now()); // står still under segern, då behövs kraften till den
+  luftOm = () => startaLuft(c, v); if (stilla) return rita(2000); const kor = () => (function ett(nu) { luft = requestAnimationFrame(ett); if (nu - forra < 30 || (c.id === 'spelLuft' && !$('klar').hidden)) return; forra = nu; rita(nu); })(performance.now()); if (!vanta) return kor(); rita(performance.now()); return kor; // står still under segern, då behövs kraften till den
 }
 
 // ---------- En nivå ----------

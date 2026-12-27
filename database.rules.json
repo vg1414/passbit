@@ -1,9 +1,16 @@
 {
   "rules": {
     "matcher": {
-      ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+      ".read": "auth != null && (root.child('admin').child(auth.uid).val() === true || auth.uid === 'vqnumKnuTFOZQ3Q3cvQ7buFcTFd2')",
       "$kod": {
         ".read": "auth != null",
+        ".write": "auth != null && auth.uid === 'vqnumKnuTFOZQ3Q3cvQ7buFcTFd2' && data.exists() && !newData.exists() && data.child('info/skapad').val() < now - 259200000 && (!data.child('senast/0').exists() || data.child('senast/0').val() < now - 259200000) && (!data.child('senast/1').exists() || data.child('senast/1').val() < now - 259200000)",
+        "senast": {
+          "$plats": {
+            ".write": "auth != null && newData.exists() && newData.parent().parent().child('spelare').child($plats).child('uid').val() === auth.uid",
+            ".validate": "newData.val() === now && $plats.matches(/^[01]$/)"
+          }
+        },
         "info": {
           ".write": "auth != null && !data.exists() && $kod.matches(/^[A-HJ-NP-Z]{6}$/) && newData.parent().child('spelare/0/uid').val() === auth.uid",
           ".validate": "newData.hasChildren(['fro', 'niva', 'antal', 'skapad'])",
@@ -59,7 +66,7 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         "$kod": {
-          ".write": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (auth.uid === $uid || (auth.uid === 'vqnumKnuTFOZQ3Q3cvQ7buFcTFd2' && !newData.exists() && !newData.parent().parent().parent().child('matcher').child($kod).exists()))",
           ".validate": "$kod.matches(/^[A-HJ-NP-Z]{6}$/) && newData.isNumber()"
         }
       }

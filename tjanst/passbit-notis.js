@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import config from '../js/firebase-config.js';
 import { skicka, nyaNycklar } from './webbpush.js';
-import { klarnotis, signaler } from './lage.js';
+import { gamla, klarnotis, signaler } from './lage.js';
 
 const FIL = (process.env.STATE_DIRECTORY || os.homedir() + '/.config/passbit') + '/passbit.json', SIDA = 'https://vg1414.github.io/passbit/';
 const logg = (...a) => console.log('passbit:', ...a);
@@ -24,8 +24,8 @@ async function logga() { // tjänsten har ett eget anonymt konto som reglerna k�
   giltigTill = Date.now() + 50 * 60000;
   return token;
 }
-async function db(metod, vag) {
-  const s = await fetch(`${config.databaseURL}/${vag}.json?auth=${await logga()}`, { method: metod, signal: AbortSignal.timeout(15000) });
+async function db(metod, vag, data) {
+  const s = await fetch(`${config.databaseURL}/${vag}.json?auth=${await logga()}`, { method: metod, signal: AbortSignal.timeout(15000), ...(data && { body: JSON.stringify(data) }) });
   if (!s.ok) throw new Error(`${metod} ${vag.split('/')[0]}: ${s.status}`);
   return s.json();
 }
@@ -54,6 +54,15 @@ async function testa(uid, m) {
   await vanta(5000); // så att man hinner låsa mobilen
   if (kanda.get(uid) !== marke) return; // hann stänga av igen
   await notis(uid, m, { titel: 'Notiserna är på', text: 'Så här ser det ut när motståndaren har spelat klart.' }, 'testnotis').catch((e) => logg('testnotis', e.message));
+}
+
+// Städar bort matcher som har legat orörda i tre dygn. Databasens regler nekar allt som är yngre, även om det blir fel här eller om någon hinner spela precis innan.
+async function stada() {
+  try {
+    const bort = gamla(await db('GET', 'matcher'), Date.now()); let antal = 0;
+    for (const m of bort) try { await db('PATCH', '', m.bort); antal++; } catch (e) { logg('städning', m.kod, e.message); }
+    if (bort.length) logg('städade bort', antal, 'av', bort.length, 'gamla matcher');
+  } catch (e) { logg('städning', e.message); }
 }
 
 async function lyssna(gren, nytt) {
@@ -87,6 +96,7 @@ async function halligang(gren, nytt) {
 
 while (!token) try { await logga(); } catch (e) { logg(e.message); await vanta(60000); }
 if (!fs.existsSync(FIL)) spara(); logg('konto', h.uid, 'publik nyckel', h.vapid.publik); // inget av detta är hemligt
+setTimeout(stada, 60000); setInterval(stada, 3 * 3600000);
 halligang('signal', (vag, v) => { for (const [kod, plats] of signaler(vag, v)) skot(kod, plats); });
 // Hela listan kommer vid anslutning och ger inga notiser, bara det som läggs till sedan.
 halligang('push', (vag, v) => {
