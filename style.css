@@ -142,12 +142,14 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 .duell.ny .stapel i { animation: vaxer .65s calc(.25s + var(--i) * 70ms) var(--ut) backwards; } @keyframes vaxer { from { width: 0; } } .duell.ny .nr { animation: pop .5s calc(.1s + var(--i) * 70ms) var(--ut) backwards; }
 #match .notisval { padding: 3px 6px 3px 2px; border-radius: 18px; background: var(--yta); box-shadow: inset 0 0 0 1px var(--linje); }
 
-#spel { height: 100dvh; min-height: 0; gap: 8px; padding-left: 12px; padding-right: 12px; padding-top: calc(env(safe-area-inset-top) + 8px); }
+#spel { overflow: clip; height: 100dvh; min-height: 0; gap: 8px; padding-left: 12px; padding-right: 12px; padding-top: calc(env(safe-area-inset-top) + 8px); }
 .topp { display: flex; align-items: center; gap: 6px; }
 #spelRubrik { flex: 1; font-weight: 600; } #klocka { font-size: 20px; font-weight: 600; }
 #hoppa { padding: 0 12px; font-size: 15px; }
 #geUpp { color: var(--svag); }
 .yta { flex: 1; min-height: 0; position: relative; } #plan { position: absolute; inset: 0; touch-action: none; }
+#klarKnappar { grid-auto-columns: minmax(min-content, 1fr); } #klarKnappar .knapp { white-space: nowrap; padding-inline: 10px; }
+@media (max-width: 345px) { #klarKnappar .knapp { font-size: 14px; padding-inline: 6px; } }
 #klarExtra:empty { display: none; } .bitrad { display: block; width: 100%; height: 84px; }
 #klar.fest #klarText { font-size: 20px; animation: pop .7s .35s cubic-bezier(.2,1.5,.4,1) backwards; }
 @keyframes pop { from { opacity: 0; transform: scale(.55) translateY(12px); } }

@@ -2,6 +2,8 @@
 import { $, el, knapp } from './bas.js';
 import { bitKant, duk, ritaMotivbit } from './glas.js';
 import { MOTIV, motiv } from './motiv.js';
+import { levande } from './levande.js';
+import { VARLDAR } from './resa.js';
 import { DELNING, SIDA } from './bildbitar.js';
 import { slump } from './pussel.js';
 import { BITAR, attLagga, kanLaggas, lagda, markeraSedda, osedda, saknas, sparaLagd, vunna } from './framsteg.js';
@@ -50,7 +52,7 @@ function ritaBild(har, klar) {
     const x = duk(c, W, H), t = ny && !stilla ? Math.min(1, (nu - t0) / 1400) : 1; x.translate(x0, y0);
     if (klar) { // hela bilden med tunn ram. Fogarna mellan bitarna tonar bort när den just har lagts.
       x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 50; x.shadowOffsetY = 16; x.fillStyle = '#000'; x.beginPath(); x.roundRect(0, 0, s, s, 16); x.fill(); x.restore();
-      x.save(); x.beginPath(); x.roundRect(0, 0, s, s, 16); x.clip(); x.drawImage(motiv(vald), 0, 0, s, s);
+      x.save(); x.beginPath(); x.roundRect(0, 0, s, s, 16); x.clip(); x.drawImage(motiv(vald), 0, 0, s, s); levande(vald)(x, s, stilla ? 2 : (nu - t0) / 1000);
       if (t < 1) { x.globalAlpha = 1 - t; for (const b of bitarna(vald)) { x.save(); x.translate(b.ur[0] * s / SIDA, b.ur[1] * s / SIDA); ritaMotivbit(x, b.celler, s / SIDA, motiv(vald), b.ur); x.restore(); } x.globalAlpha = 1; const m = -0.4 + t * 1.8, g = x.createLinearGradient((m - 0.25) * s, 0, (m + 0.25) * s, s * 0.5); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, s, s); }
       x.restore(); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1.5; x.beginPath(); x.roundRect(0.75, 0.75, s - 1.5, s - 1.5, 16); x.stroke();
     } else { // fyra rader med platser: vunna bitar med motiv, övriga som frågetecken
@@ -66,7 +68,7 @@ function ritaBild(har, klar) {
       });
     }
     if (nya.length && nu - t0 < 250 + nya.length * 330 + 1150 + 700) { bildruta = requestAnimationFrame(ett); return; }
-    if (t < 1) bildruta = requestAnimationFrame(ett);
+    if (klar && !stilla) bildruta = requestAnimationFrame(ett); // en lagd bild lever så länge man tittar på den
   })(t0);
 }
 export function slutaAlbum() { cancelAnimationFrame(bildruta); }
@@ -75,10 +77,10 @@ addEventListener('resize', () => { if (!$('album').hidden) ritaAlbum(); });
 function lagg() { // bitarna behöver inte vridas, bilden visar vad som är upp
   const bild = vald, bitar = bitarna(bild), form = Array.from({ length: SIDA * SIDA }, (_, i) => [i % SIDA, Math.floor(i / SIDA)]);
   spela({ pussel: { form, bitar: bitar.map((b, i) => ({ celler: b.celler, ur: b.ur, farg: i % 6 })), losning: bitar.map((b, i) => ({ bit: i, celler: b.celler.map(([a, d]) => [a + b.ur[0], d + b.ur[1]]) })) },
-    motiv: motiv(bild), rubrik: 'Lägg bilden', spara: 'bild16-' + bild, lugn: true,
+    motiv: motiv(bild), levande: levande(bild), fest: { varld: Math.min(9, bild + 1), stor: true, ljus: VARLDAR[Math.min(9, bild + 1)].glans }, rubrik: 'Lägg bilden', spara: 'bild16-' + bild, lugn: true,
     klar() {
       const forsta = !lagda().includes(bild), sista = bild === MOTIV.length - 1, se = ['Se bilden', () => { vald = bild; nylagd = bild; visa('album'); }]; sparaLagd(bild);
-      return { text: sista ? 'Du är hemma igen. Vilken resa!' : `Så här ser ${MOTIV[bild]} ut!`, knappar: forsta && !sista ? [[`Res till ${MOTIV[bild]}`, () => resVidare(bild + 1)], se] : [se] };
+      return { text: sista ? 'Du är hemma igen. Vilken resa!' : `Så här ser ${MOTIV[bild]} ut!`, knappar: forsta && !sista ? [[`Res till ${MOTIV[bild]}`, () => resVidare(bild + 1), 'zooma'], se] : [se] };
     } });
 }
 

@@ -69,7 +69,7 @@ addEventListener('resize', () => { if (!$('spel').hidden) mata(); });
 
 function mal(i) { // dit biten är på väg
   const b = p.bitar[i], [w, h] = matt(b.celler);
-  if (p.ut && b.x !== undefined && performance.now() - p.ut > i * 28) return { x: b.x + (b.x - W / 2) * 0.12, y: H + 190, s: b.s * 0.94 };
+  if (p.ut && !p.motiv && b.x !== undefined && performance.now() - p.ut > i * 28) return { x: b.x + (b.x - W / 2) * 0.12, y: H + 190, s: b.s * 0.94 };
   if (dra?.i === i && dra.flyttat) return { x: dra.x, y: dra.y, s: g.r };
   if (b.pos) return { x: g.x + (b.pos[0] + w / 2) * g.r, y: g.y + (b.pos[1] + h / 2) * g.r, s: g.r };
   const rad = Math.floor(i / p.kol), iRad = Math.min(p.kol, p.bitar.length - rad * p.kol);
@@ -91,7 +91,7 @@ function steg(nu) {
   igang = false; if (!p || !g || $('spel').hidden) return;
   const k = stilla ? 1 : 1 - Math.exp(-Math.min(0.05, Math.max(0, (nu - forra) / 1000)) * 20); let ror = !!dra; forra = nu;
   ctx.clearRect(0, 0, W, H);
-  const in_ = p.inn ? Math.min(1, (nu - p.inn) / 420) : 1, bort = p.ut ? Math.max(0, 1 - (nu - p.ut) / 300) : 1, syns = Math.max(0, Math.min(1 - (1 - in_) ** 3, bort)); if (syns < 1 || p.ut) ror = true;
+  const in_ = p.inn ? Math.min(1, (nu - p.inn) / 420) : 1, bort = p.ut && !p.motiv ? Math.max(0, 1 - (nu - p.ut) / 300) : 1, syns = Math.max(0, Math.min(1 - (1 - in_) ** 3, bort)); if (syns < 1 || p.ut) ror = true;
   ctx.save(); ctx.translate(g.x, g.y); if (syns < 1) { const q = 0.84 + 0.16 * syns, a = (g.b * g.r) / 2, d = (g.h * g.r) / 2; ctx.globalAlpha = syns; ctx.translate(a, d); ctx.scale(q, q); ctx.translate(-a, -d); } ritaForm(ctx, p.form, g.r);
   if (p.sedda && ritaDimma(k)) ror = true;
   if (dra?.plats && !(p.sedda && p.bitar[dra.i].celler.some(([a, d]) => !p.sedda.has(String([a + dra.plats[0], d + dra.plats[1]]))))) { // i dimman avslöjas inget i förväg
@@ -104,9 +104,10 @@ function steg(nu) {
     ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.beginPath(); ctx.roundRect(m.x - q / 2, m.y - q / 2, q, q, 16); ctx.fill();
   }
   const ordning = p.bitar.map((_, i) => i).sort((a, b) => (dra?.i === a) - (dra?.i === b));
-  for (const i of ordning) {
+  const heltTackt = p.slut && p.motiv && (stilla || nu - p.slutNu > 2000); // den levande bilden ligger över allt: rita inte bitarna under
+  if (!heltTackt) for (const i of ordning) {
     const b = p.bitar[i], m = mal(i), [w, h] = matt(b.celler);
-    for (const [f, till] of [['x', m.x], ['y', m.y], ['s', m.s], ['vink', vrid?.i === i ? vrid.rest : p.ut ? (i % 2 ? 0.9 : -0.9) : 0], ['speg', 1]]) {
+    for (const [f, till] of [['x', m.x], ['y', m.y], ['s', m.s], ['vink', vrid?.i === i ? vrid.rest : p.ut && !p.motiv ? (i % 2 ? 0.9 : -0.9) : 0], ['speg', 1]]) {
       const d = till - b[f]; if (Math.abs(d) < (f === 'x' || f === 'y' ? 0.2 : 0.004)) b[f] = till; else { b[f] += d * ((f === 'vink' ? vrid?.i === i : dra?.i === i) ? Math.min(1, k * 1.8) : k); ror = true; }
     }
     ctx.save(); ctx.translate(b.x, b.y); ctx.scale(Math.abs(b.speg) < 0.03 ? 0.03 : b.speg, 1); ctx.rotate(b.vink); ctx.translate(-w / 2 * b.s, -h / 2 * b.s);
@@ -115,11 +116,23 @@ function steg(nu) {
     if (hopp > 0) { ctx.translate((w / 2) * b.s, (h / 2 - 0.3 * hopp) * b.s); ctx.scale(1 + 0.09 * hopp, 1 + 0.09 * hopp); ctx.translate((-w / 2) * b.s, (-h / 2) * b.s); }
     ritaEn(b, b.s, (dra?.i === i && dra.flyttat) || nu - (b.landad || 0) < 260, 0.5 * hopp); if (nu - (b.landad || 0) < 260) ror = true;
     if (b.fast && !p.slut && !p.motiv && b.s > g.r * 0.9) ritaNitar(ctx, b.celler, b.s);
-    if (p.slut && b.pos && nu - p.slutNu < 4400 && !stilla) { if (nu - p.slutNu > 1000) ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu - 1000) / 1000); ror = true; }
+    if (p.slut && b.pos && nu - p.slutNu < 4400 && !stilla) { if (nu - p.slutNu > 1000 && !p.motiv) ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu - 1000) / 1000); ror = true; }
     ctx.restore();
   }
-  if (p.slut && !p.ut && !stilla && nu - p.slutNu < 3600) { ritaVarv(nu - p.slutNu); ror = true; }
+  if (p.slut && p.motiv && (stilla || nu - p.slutNu > 700)) { ritaLevande(stilla ? 1e5 : nu - p.slutNu - 700); if (!stilla) ror = true; }
+  if (p.slut && !p.ut && !p.motiv && !stilla && nu - p.slutNu < 3600) { ritaVarv(nu - p.slutNu); ror = true; }
   if (ror) rita();
+}
+function ritaLevande(t) { // pusselbilden: fogarna smälter ihop i en ljusring från den sista biten, och sedan rör sig bilden
+  const s = g.b * g.r, k = Math.min(1, t / 1300), e = k * k * (3 - 2 * k), b = p.bitar[p.ordn.at(-1)], l = b ? tackta(b) : [[g.b / 2, g.b / 2]], a = (l.reduce((q, c) => q + c[0] + 0.5, 0) / l.length) * g.r, d = (l.reduce((q, c) => q + c[1] + 0.5, 0) / l.length) * g.r, R = e * s * 1.5, puls = 1 + 0.035 * Math.sin(Math.min(1, Math.max(0, (t - 900) / 700)) * Math.PI), q = ctx.getTransform().a, ljus = p.fest?.ljus || '#fff';
+  ctx.save(); ctx.translate(g.x + s / 2, g.y + s / 2); ctx.scale(puls, puls); ctx.translate(-s / 2, -s / 2); if (k >= 1) { ctx.save(); ctx.shadowColor = ljus; ctx.shadowBlur = (26 + 12 * Math.sin(t / 420)) * q; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.roundRect(1, 1, s - 2, s - 2, 14); ctx.fill(); ctx.restore(); }
+  ctx.save(); ctx.beginPath(); ctx.roundRect(0, 0, s, s, 14); ctx.clip(); ctx.save(); ctx.beginPath(); ctx.arc(a, d, R, 0, 7); ctx.clip(); ctx.drawImage(p.motiv, 0, 0, s, s); p.levande(ctx, s, t / 1000); ctx.restore();
+  if (k < 1) { ctx.globalCompositeOperation = 'lighter'; for (const [w, f] of [[26, 0.25], [12, 0.5], [4, 1]]) { ctx.strokeStyle = ljus; ctx.globalAlpha = f * (1 - k * k); ctx.lineWidth = w; ctx.beginPath(); ctx.arc(a, d, R, 0, 7); ctx.stroke(); } }
+  ctx.restore(); if (k >= 1) { const v = t / 700, r = ctx.createConicGradient(v, s / 2, s / 2); r.addColorStop(0, ljus); r.addColorStop(0.16, 'rgba(255,255,255,.35)'); r.addColorStop(0.5, '#fff'); r.addColorStop(0.66, 'rgba(255,255,255,.35)'); r.addColorStop(1, ljus); ctx.strokeStyle = r; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(1, 1, s - 2, s - 2, 14); ctx.stroke(); } ctx.restore();
+}
+function zooma(vidare) { // rakt in i bilden, på väg till världen
+  if (stilla) return vidare(); if (p.ut) return; p.ut = 1e12; klang([392, 523, 659, 784], 0.04); $('klar').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
+  c.style.transformOrigin = `${W / 2}px ${g.y + (g.b * g.r) / 2}px`; const a = c.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(2.2)', opacity: 1, offset: 0.7 }, { transform: 'scale(3.6)', opacity: 0 }], { duration: 850, easing: 'cubic-bezier(.6,0,.85,.4)' }); a.onfinish = () => { $('klar').getAnimations().forEach((q) => q.cancel()); vidare(); };
 }
 function ritaVarv(t) { // ett ljus löper runt hela formen och bleknar sedan
   const k = Math.min(1, Math.max(0, (t - 250) / 1350)), syns = Math.min(1, (3600 - t) / 1100); if (!k) return;
@@ -281,7 +294,7 @@ function klart(ms) {
     if (!p.fest) p.bitar.forEach((b) => { if (b.pos) splitter(r.left + g.x + (b.pos[0] + 1) * g.r, r.top + g.y + (b.pos[1] + 1) * g.r, b.farg, 9); });
   }
   const { text, knappar, extra } = p.klar(ms);
-  $('klarText').textContent = text; $('klarExtra').replaceChildren(...(extra ? [extra] : [])); $('klarKnappar').replaceChildren(...knappar.map(([t, f, byt], i) => knapp(t, 'knapp' + (i ? '' : ' ljus'), byt ? () => lamna(f) : f)));
+  $('klarText').textContent = text; $('klarExtra').replaceChildren(...(extra ? [extra] : [])); $('klarKnappar').replaceChildren(...knappar.map(([t, f, byt], i) => knapp(t, 'knapp' + (i ? '' : ' ljus'), byt === 'zooma' ? () => zooma(f) : byt ? () => lamna(f) : f)));
   $('verktyg').hidden = $('hoppa').hidden = true; $('klar').hidden = false; $('klar').classList.toggle('fest', !!p.fest); mata();
 }
 // Bara för testerna: var bitarna och formen ligger på skärmen.
