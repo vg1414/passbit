@@ -26,7 +26,7 @@ const [, , port, ut, bredd = '375'] = process.argv;
     }
   }
   await karta(); await s.locator('text=Spela nivå 1').click(); assert.ok(await s.locator('#klocka').isHidden()); assert.ok(await s.locator('#geUpp').isHidden());
-  await los(); await s.locator('#klar').waitFor(); assert.equal(await s.locator('#klarText').textContent(), 'Nivå 1 klar!'); await s.click('text=Nästa nivå'); await los(); await s.click('text=Till kartan'); await s.locator('text=Spela nivå 3').waitFor(); await s.waitForTimeout(900);
+  await los(); await s.locator('#klar').waitFor(); assert.equal(await s.locator('#klarText').textContent(), 'Nivå 1 klar! +1\u00a0pusselbit'); await s.click('text=Nästa nivå'); await los(); await s.click('text=Till kartan'); await s.locator('text=Spela nivå 3').waitFor(); await s.waitForTimeout(900);
   for (let n = 5; n <= 95; n += 10) { // alla specialnivåer
     await klara(n - 1); await karta(); await s.click('#resaSpela'); const ark = await s.locator('#ark').isVisible(); assert.equal(ark, n <= 35, 'regeln förklaras första gången: ' + n); if (ark) { assert.ok(await s.locator('.regelfilm').first().isVisible()); await s.click('text=Nu kör vi'); }
     if (n === 5) { assert.equal((await lage()).bitar.length - (await lage()).losning.length, 2, 'två bitar för mycket'); await s.click('#regelrad'); await s.waitForTimeout(400); await bild('regel'); await s.click('text=Fortsätt'); }
@@ -40,7 +40,7 @@ const [, , port, ut, bredd = '375'] = process.argv;
   // Hoppa över en specialnivå och ta den senare.
   await klara(44); await karta(); await s.click('#resaSpela'); await s.click('#hoppa'); assert.equal(await s.locator('#spelRubrik').textContent(), 'Nivå 46'); assert.ok(await s.locator('#hoppa').isHidden(), 'vanliga nivåer går inte att hoppa över');
   await karta(); assert.equal(await s.locator('#resaInfo').textContent(), 'Värld 5 · 4 av 10 klara'); await bild('hoppad'); assert.deepEqual(await s.evaluate(() => JSON.parse(localStorage['pb-resa'])), { klara: 45, hoppade: [45] });
-  await tryckNiva(45); assert.equal(await s.locator('#spelRubrik').textContent(), 'Nivå 45'); await los(); assert.match(await s.locator('#klarText').textContent(), /fyra pusselbitar/); await karta(); assert.equal(await s.locator('#resaInfo').textContent(), 'Värld 5 · 5 av 10 klara'); assert.equal((await s.evaluate(() => JSON.parse(localStorage['pb-resa']))).klara, 45);
+  await tryckNiva(45); assert.equal(await s.locator('#spelRubrik').textContent(), 'Nivå 45'); await los(); assert.match(await s.locator('#klarText').textContent(), /\+4\u00a0pusselbitar/); await karta(); assert.equal(await s.locator('#resaInfo').textContent(), 'Värld 5 · 5 av 10 klara'); assert.equal((await s.evaluate(() => JSON.parse(localStorage['pb-resa']))).klara, 45);
   { // kartknappen: mitt i en nivå, och bitarna ligger kvar när man kommer tillbaka
     await klara(7); await karta(); await s.click('#resaSpela'); await los(1); await bild('kartknapp'); await s.click('#tillKarta'); await s.locator('text=Spela nivå 8').waitFor(); await s.click('#resaSpela'); assert.equal((await lage()).bitar.filter((q) => q.pos).length, 1); await s.click('#spelBak'); await s.click('#resa .ikon'); await s.click('#nivaer button >> nth=0'); assert.ok(await s.locator('#tillKarta').isHidden(), 'ingen karta i träningen');
   }

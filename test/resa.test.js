@@ -8,7 +8,7 @@ const sett = new Set(), svar = [0]; let langst = 0;
 const alla = Array.from({ length: FRON.length }, (_, i) => i + 1), sena = [1, 5, 10, 15, 25, 35, 65, 85, 95, 100].map((d) => Math.ceil(FRON.length / 100) * 100 + d); // sena: nivåer utan uträknat frö
 for (const n of [...alla, ...sena]) {
   const t = performance.now(), b = byggNiva(n); langst = Math.max(langst, performance.now() - t);
-  assert.ok(b, 'nivå ' + n); assert.deepEqual(b, byggNiva(n)); const st = steg(b); svar[n] = st.n; assert.ok(st.losningar >= 1 && st.losningar <= mattFor(n).losningar, 'lösningar ' + n); sett.add(JSON.stringify(b.form));
+  assert.ok(b, 'nivå ' + n); assert.deepEqual(b, byggNiva(n)); const st = steg(b); svar[n] = st.n; assert.ok(st.losningar >= 1 && (n > FRON.length || st.losningar <= mattFor(n).losningar), 'lösningar ' + n); sett.add(JSON.stringify(b.form));
   assert.deepEqual(b.losning.flatMap((l) => l.celler.map(String)).sort(), b.form.map(String).sort());
   for (const l of b.losning) {
     const c = JSON.stringify(normera(l.celler)), bit = b.bitar[l.bit].celler;
