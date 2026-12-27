@@ -8,7 +8,8 @@ const [, , port, ut, bredd = '375'] = process.argv;
   await s.goto(url); const nu = Date.parse(await s.evaluate(async () => (await import('/js/topplista.js')).idag()) + 'T00:00Z') / 864e5;
   const fyll = (nr, l) => s.evaluate(([nr, l]) => { const a = JSON.parse(localStorage.latsas || '{}'); (a.topplista ??= {})[nr] = Object.fromEntries(l.map(([namn, tid], i) => ['x' + i, { namn, tid, dag: nr, nar: i }])); localStorage.latsas = JSON.stringify(a); }, [nr, l]);
   await fyll(nu, [['Kim', 45100], ['Alva', 38400], ['Noor', 61900], ['Elliot', 74300], ['Maximiliane <b>', 88200]]); await fyll(nu - 1, [['Alexandrabella', 40000], ['Bo', 50000]]);
-  await s.click('[data-till=sjalv]'); await bild('sjalv'); await s.click('#tillTopp'); await s.locator('#toppFot:has-text("5 har klarat")').waitFor(); assert.equal(await s.locator('.gata').count(), 1); await s.waitForTimeout(500); await bild('bygger'); await s.waitForTimeout(1500); await bild('ospelad');
+  await s.waitForTimeout(1700); await bild('start'); await s.click('#startTopp'); await s.locator('#toppFot:has-text("5 har klarat")').waitFor(); await s.click('#toppBak'); assert.ok(await s.locator('#start').isVisible(), 'tillbaka till startsidan');
+  await s.click('[data-till=sjalv]'); await s.click('#tillTopp'); await s.click('#toppBak'); assert.ok(await s.locator('#sjalv').isVisible(), 'tillbaka till Spela själv'); await bild('sjalv'); await s.click('#tillTopp'); await s.locator('#toppFot:has-text("5 har klarat")').waitFor(); assert.equal(await s.locator('.gata').count(), 1); await s.waitForTimeout(500); await bild('bygger'); await s.waitForTimeout(1500); await bild('ospelad');
   assert.match(await s.locator('#pall').getAttribute('aria-label'), /^1: Alva, 0:38,4\. 2: Kim, 0:45,1\. 3: Noor/);
   // Klarat banan utan namn: frågan kommer, sedan plats 3.
   await s.evaluate((d) => localStorage.setItem('pb-dag', JSON.stringify({ datum: d, tid: 52700, svit: 1 })), new Date(nu * 864e5).toISOString().slice(0, 10));

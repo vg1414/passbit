@@ -9,3 +9,4 @@
 
 ## 2026-12-27
 - Topplista för dagens bana med prispall av glasbitar och 30 dagar bakåt.
+- Topplistan har en egen knapp på startsidan.

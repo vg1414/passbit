@@ -27,7 +27,7 @@
   <div class="knappar">
     <button class="knapp ljus" data-till="ny">Utmana någon</button>
     <button class="knapp ljus sand" data-till="sjalv">Spela själv</button>
-    <button class="knapp" data-ark="regler">Så spelar man</button>
+    <div class="par"><button id="startTopp" class="knapp" data-till="topp"><svg aria-hidden="true"><use href="#i-pall"/></svg>Topplista</button><button class="knapp" data-ark="regler">Så spelar man</button></div>
   </div>
   <footer>Made by: David Hefner</footer>
 </main>
@@ -42,7 +42,7 @@
 </main>
 
 <main id="topp" class="vy" hidden>
-  <header><button class="ikon" data-till="sjalv" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Dagens topplista</h2></header>
+  <header><button id="toppBak" class="ikon" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Dagens topplista</h2></header>
   <div id="dagar"></div>
   <canvas id="pall" role="img" hidden></canvas>
   <div id="toppLista"></div>

@@ -171,7 +171,9 @@ function ritaLista(n) {
 }
 
 // ---------- Gemensamt ----------
+let toppFran = 'start'; // tillbakapilen i topplistan går dit man kom ifrån
 addEventListener('vy', ({ detail: vy }) => {
+  if (vy === 'start' || vy === 'sjalv') toppFran = vy;
   if (vy !== 'spel') slappBana();
   if (vy !== 'match' && vy !== 'spel') { slutaMatch?.(); slutaMatch = null; oppen = null; }
   if (vy === 'start') { ritaHjalte(); foljMatcher(); } else slutaFolja();
@@ -181,6 +183,8 @@ addEventListener('vy', ({ detail: vy }) => {
   if (vy === 'ny') $('namn').value = minne.las('namn') || '';
 });
 document.addEventListener('click', (e) => { const k = e.target.closest('[data-till],[data-ark]'); if (k?.dataset.till) visa(k.dataset.till); if (k?.dataset.ark) oppnaArk(k.dataset.ark); });
+$('startTopp').hidden = !Topp.PA;
+$('toppBak').onclick = () => visa(toppFran);
 $('spelBak').onclick = () => bakat();
 $('geUpp').onclick = () => {
   if (!$('klar').hidden) return;
