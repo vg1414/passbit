@@ -84,11 +84,26 @@ function toppkort(c) { // en liten prispall i guld, silverblått och koppar, med
   const stjarnor = (smal ? [[-0.5, 0.3, 0.36], [2.7, 0.24, 0.42]] : [[-0.8, 0.32, 0.45], [2.75, 0.26, 0.5], [-3.2, 0.7, 0.32], [-5.4, 0.26, 0.38], [3.5, 0.72, 0.3]]);
   return (t) => { lagg(x, botten, 0, 0); stjarnor.forEach(([a, b, s], i) => { const k = 0.5 + 0.5 * Math.sin(t * 2.1 + i * 2.3); x.save(); x.translate(px + a * r, b * H); x.scale(s * (0.6 + 0.4 * k), s * (0.6 + 0.4 * k)); x.globalAlpha = 0.35 + 0.65 * k; partikel(8).rita(x, 0, 0); x.restore(); }); };
 }
+function hjalpkort(c) { // ett frågetecken i glas där pricken faller på plats, och svaga frågetecken som svävar i bakgrunden
+  const W = c.clientWidth, H = c.clientHeight; if (!W) return () => {}; const x = duk(c, W, H), mx = W - 20, my = H / 2 - 7, r = 8.4;
+  const botten = bild(W, H, (q) => { const g = q.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0d5870'); g.addColorStop(0.55, '#1c8b99'); g.addColorStop(1, '#5cc9a4'); q.fillStyle = g; q.fillRect(0, 0, W, H); const s = q.createRadialGradient(mx, H / 2, 0, mx, H / 2, H * 1.2); s.addColorStop(0, 'rgba(225,255,240,.42)'); s.addColorStop(1, 'rgba(225,255,240,0)'); q.fillStyle = s; q.fillRect(0, 0, W, H); });
+  const tecken = bild(60, 60, (q) => { q.font = '760 50px system-ui, -apple-system, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#e9fff8'; q.fillText('?', 30, 32); });
+  const bage = bild(48, 48, (q) => { // bågen dras tre gånger: mörk kant, färgat glas och en blank strimma
+    q.translate(24, 24); q.lineCap = q.lineJoin = 'round'; const v = (d) => { q.beginPath(); q.arc(0, -3, 8.2 + d, Math.PI * 0.98, Math.PI * 0.2); q.quadraticCurveTo(0.6 + d, 5.5, 0.2 + d, 10.5); }, g = q.createLinearGradient(-12, -14, 10, 12); g.addColorStop(0, '#fff0c9'); g.addColorStop(0.5, '#f3cd86'); g.addColorStop(1, '#d99a4a');
+    q.save(); q.shadowColor = 'rgba(0,45,50,.55)'; q.shadowBlur = 12; q.shadowOffsetY = 4; q.strokeStyle = '#a56f2c'; q.lineWidth = 8.8; v(0); q.stroke(); q.restore(); q.strokeStyle = g; q.lineWidth = 7.2; v(0); q.stroke(); q.strokeStyle = 'rgba(255,255,255,.75)'; q.lineWidth = 1.5; q.beginPath(); q.arc(0, -3, 9.9, Math.PI * 1.02, Math.PI * 1.75); q.stroke();
+  }), prickbit = bild(3 * r, 3 * r, (q) => { q.translate(r, r); ritaBit(q, [[0, 0]], r, 1); });
+  const svaga = [[0.07, 0.3, 0.62, 0.13], [0.27, 0.86, 0.9, 0.1], [0.47, 0.16, 0.7, 0.13], [0.68, 0.8, 0.8, 0.12]];
+  return (t) => {
+    lagg(x, botten, 0, 0); svaga.forEach(([a, b, s, ljus], i) => { x.save(); x.globalAlpha = ljus; x.translate(a * W, b * H + Math.sin(t * 0.8 + i * 1.9) * 4); x.rotate(Math.sin(t * 0.5 + i * 2.4) * 0.3); x.scale(s, s); lagg(x, tecken, -30, -30); x.restore(); });
+    const q = t % 5.2, k = Math.min(1, Math.max(0, (q - 0.5) / 0.55)), fall = k * k, studs = q > 1.05 && q < 1.4 ? Math.sin(((q - 1.05) / 0.35) * Math.PI) * 3 : 0, ut = Math.min(1, Math.max(0, (q - 4.8) / 0.4)); // pricken faller, studsar till och tonar bort till nästa varv
+    x.save(); x.translate(mx, my); x.rotate(0.1 + Math.sin(t * 1.1) * 0.05); lagg(x, bage, -24, -24 - studs * 0.5); x.globalAlpha = Math.min(1, k * 4) * (1 - ut); lagg(x, prickbit, -1.5 * r, 21.5 - 1.5 * r - (1 - fall) * 48 - studs); x.restore();
+  };
+}
 function rulla(...ritare) { // 30 bilder i sekunden räcker
   slutaSjalv(); if (stilla) { ritare.forEach((f) => f(4)); return; } const t0 = performance.now(); let forra = 0; ritare.forEach((f) => f(0));
   (function ett(nu) { ruta = requestAnimationFrame(ett); if (nu - forra < 30) return; forra = nu; const t = Math.max(0, nu - t0) / 1000; ritare.forEach((f) => f(t)); })(t0);
 }
-export const ritaStart = () => rulla(sjalvkort($('kortSjalv')), utmankort($('kortUtmana')), toppkort($('kortStartTopp')));
+export const ritaStart = () => rulla(sjalvkort($('kortSjalv')), utmankort($('kortUtmana')), toppkort($('kortStartTopp')), hjalpkort($('kortHjalp')));
 export function ritaKort(gjord, tid) {
   const n = framme(), v = varldFor(n);
   $('resaSteg').replaceChildren(...Array.from({ length: nivaerI(v) }, (_, i) => { const k = forstaI(v) + i, s = el('i', arKlar(k) ? 'klar' : k === n ? 'nu' : ''); return s; })); $('kortResa').parentElement.style.setProperty('--glans', infoFor(v).glans);
