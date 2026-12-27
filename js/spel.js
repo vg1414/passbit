@@ -112,11 +112,12 @@ function steg(nu) {
     }
     ctx.save(); ctx.translate(b.x, b.y); ctx.scale(Math.abs(b.speg) < 0.03 ? 0.03 : b.speg, 1); ctx.rotate(b.vink); ctx.translate(-w / 2 * b.s, -h / 2 * b.s);
     if ((p.slut || p.titta) && !b.pos) ctx.globalAlpha = 0.35;
+    if (b.tagen && nu > b.tagen) ctx.globalAlpha = 1 - 0.8 * Math.min(1, (nu - b.tagen) / 220) * Math.min(1, Math.max(0, 1 - (nu - b.tagen - 1700) / 500)); // biten är på väg till pusslet, och tonas tillbaka när den har landat
     const hopp = p.slut && b.pos && !stilla ? Math.sin(Math.PI * Math.min(1, Math.max(0, (nu - p.slutNu - (b.vag || 0)) / 560))) : 0; // en våg av hopp när banan är klar
     if (hopp > 0) { ctx.translate((w / 2) * b.s, (h / 2 - 0.3 * hopp) * b.s); ctx.scale(1 + 0.09 * hopp, 1 + 0.09 * hopp); ctx.translate((-w / 2) * b.s, (-h / 2) * b.s); }
     ritaEn(b, b.s, (dra?.i === i && dra.flyttat) || nu - (b.landad || 0) < 260, 0.5 * hopp); if (nu - (b.landad || 0) < 260) ror = true;
     if (b.fast && !p.slut && !p.motiv && b.s > g.r * 0.9) ritaNitar(ctx, b.celler, b.s);
-    if (p.slut && b.pos && nu - p.slutNu < 4400 && !stilla) { if (nu - p.slutNu > 1000 && !p.motiv) ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu - 1000) / 1000); ror = true; }
+    if (p.slut && b.pos && nu - p.slutNu < 4800 && !stilla) { if (nu - p.slutNu > 1000 && !p.motiv) ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu - 1000) / 1000); ror = true; }
     ctx.restore();
   }
   if (p.slut && p.motiv && (stilla || nu - p.slutNu > 700)) { ritaLevande(stilla ? 1e5 : nu - p.slutNu - 700); if (!stilla) ror = true; }
@@ -295,6 +296,10 @@ function klart(ms) {
   }
   const { text, knappar, extra } = p.klar(ms);
   $('klarText').textContent = text; $('klarExtra').replaceChildren(...(extra ? [extra] : [])); $('klarKnappar').replaceChildren(...knappar.map(([t, f, byt], i) => knapp(t, 'knapp' + (i ? '' : ' ljus'), byt === 'zooma' ? () => zooma(f) : byt ? () => lamna(f) : f)));
+  if (extra?.flyg && ms < GAVUPP) { // en vunnen pusselbit lyfter från en av bitarna man lade, den sista först
+    const bana = p, lagda = [...new Set([...p.ordn].reverse().map((i) => p.bitar[i]).concat(p.bitar))].filter((b) => b?.pos && b.celler.length > 1);
+    extra.flyg(lagda.map((b) => { const [w, h] = matt(b.celler), lage = () => { const r = c.getBoundingClientRect(); return { x: r.left + g.x + (b.pos[0] + w / 2) * g.r, y: r.top + g.y + (b.pos[1] + h / 2) * g.r, r: g.r }; }; return { lage: () => (p === bana ? lage() : null), celler: b.celler, farg: b.farg, tas: (tid) => { b.tagen ??= tid; } }; })); // läget läses hela tiden, för brädet krymper när segerrutan kommer fram
+  }
   $('verktyg').hidden = $('hoppa').hidden = true; $('klar').hidden = false; $('klar').classList.toggle('fest', !!p.fest); mata();
 }
 // Bara för testerna: var bitarna och formen ligger på skärmen.

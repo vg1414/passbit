@@ -27,7 +27,7 @@ const VARLD = [
   { form: 'stjarna', farger: ['#fff3c4', '#cdd6ff', '#ffffff'], fart: 230, tyngd: 14, vaj: 12, snurr: 1.2, s: [6, 12] },
   { form: 'komet', farger: ['#ffd98a', '#c9b8ff', '#9fe0ff'], fart: 430, tyngd: 90, vaj: 0, snurr: 0, langs: true, s: [5, 9] },
 ];
-export const partikel = (varld) => { const v = VARLD[varld]; return { upp: v.tyngd < 0, rita: (x, i, t) => FORM[v.form](x, v.s[1], v.farger[i % v.farger.length], t) }; }; // en stilla partikel till kortet på Spela själv
+export const partikel = (varld) => { const v = VARLD[varld % VARLD.length]; return { upp: v.tyngd < 0, rita: (x, i, t) => FORM[v.form](x, v.s[1], v.farger[i % v.farger.length], t) }; }; // en stilla partikel till kortet på Spela själv
 // punkter: rutornas mitt på skärmen, mitt: där sista biten lades, stor: jättenivå
 export function fira(varld, punkter, mitt, r, stor) {
   const v = VARLD[varld % VARLD.length], ms = stor ? 5200 : 3900, antal = stor ? 120 : 60;

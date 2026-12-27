@@ -33,6 +33,8 @@
 - Nya pusselbitar faller ner i en rad i segerrutan och flyger in på sina platser i albumet.
 - Pusselbilderna: varje nivå ger bitar, och efter varje värld pusslar man ihop sexton bitar till en bild av nästa värld. Tio motiv.
 - Världen Glöden heter nu Vulkanen.
+- Pusselbiten man vinner lyfter från brädet, vänder sig i luften och landar på sin plats i pusslet.
+- Resan tar inte slut vid nivå 100: nya världar med samma teman kommer hela tiden. Flyttkoden blir lite längre efter nivå 100, upp till dess är den som förut.
 - När pusslet är lagt smälter fogarna ihop och bilden börjar leva. Den lever också i albumet, och Res till zoomar in i den.
 - Övergång mellan banor: bitarna faller bort och nästa bana kommer fram.
 - Flyttkoden för Resan har sju tecken.

@@ -1,7 +1,7 @@
 // Resan mellan två världar: man flyger genom en port som har den nya världens egen form. Lång första gången, kort när man bläddrar.
 import { $ } from './bas.js';
 import { bitKant, duk, ritaBit } from './glas.js';
-import { VARLDAR, varldsform } from './resa.js';
+import { infoFor, varldsform } from './resa.js';
 import { partikel } from './fira.js';
 import { stilla } from './effekter.js';
 import { klang } from './skal.js';
@@ -14,7 +14,7 @@ export function avbryt() { cancelAnimationFrame(ruta); $('varldsbyte').hidden = 
 // brickor: den gamla kartans klarade nivåer på skärmen, [{ x, y, r, celler, farg }]. byt() ritar om kartan bakom animationen.
 export function varldsbyte(till, brickor, lang, byt) {
   if (avsluta) avsluta(); if (stilla) return byt();
-  const c = $('varldsbyte'); c.hidden = false; const W = innerWidth, H = innerHeight, x = duk(c, W, H), ny = VARLDAR[till], P = partikel(till), ms = lang ? 3000 : 760, mx = W / 2, my = H * 0.44, t0 = performance.now(); let bytt = false;
+  const c = $('varldsbyte'); c.hidden = false; const W = innerWidth, H = innerHeight, x = duk(c, W, H), ny = infoFor(till), P = partikel(till), ms = lang ? 3000 : 760, mx = W / 2, my = H * 0.44, t0 = performance.now(); let bytt = false;
   const f = varldsform(till), form = [...f.rutor, ...[[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => [f.jatte[0] + a, f.jatte[1] + b])], cx = f.b / 2, cy = f.h / 2;
   const mitt = form.reduce((m, q) => (Math.hypot(q[0] + 0.5 - cx, q[1] + 0.5 - cy) < Math.hypot(m[0] + 0.5 - cx, m[1] + 0.5 - cy) ? q : m)), fyllt = Math.hypot(W, H) * 1.5; // så stor blir en ruta när porten täcker hela skärmen
   const korn = Array.from({ length: lang ? 46 : 16 }, (_, i) => ({ v: Math.random() * TAU, d: Math.random(), fart: 0.6 + Math.random() * 0.8, s: 0.5 + Math.random() * 0.9, i }));

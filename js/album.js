@@ -1,13 +1,13 @@
 // Pusselbilderna: bitarna man har vunnit i Resan, och bilderna man har lagt.
 import { $, el, knapp } from './bas.js';
-import { bitKant, duk, ritaMotivbit } from './glas.js';
+import { bitKant, duk, ritaBit, ritaMotivbit } from './glas.js';
 import { MOTIV, motiv } from './motiv.js';
 import { levande } from './levande.js';
 import { VARLDAR } from './resa.js';
 import { DELNING, SIDA } from './bildbitar.js';
 import { slump } from './pussel.js';
 import { BITAR, attLagga, kanLaggas, lagda, markeraSedda, osedda, saknas, sparaLagd, vunna } from './framsteg.js';
-import { segerregn, splitter, stilla } from './effekter.js';
+import { scen, segerregn, splitter, stilla } from './effekter.js';
 import { klang, visa } from './skal.js';
 
 // En bilds sexton bitar i blandad ordning, så att bitarna man vinner först inte ligger bredvid varandra.
@@ -80,25 +80,48 @@ function lagg() { // bitarna behöver inte vridas, bilden visar vad som är upp
     motiv: motiv(bild), levande: levande(bild), fest: { varld: Math.min(9, bild + 1), stor: true, ljus: VARLDAR[Math.min(9, bild + 1)].glans }, rubrik: 'Lägg bilden', spara: 'bild16-' + bild, lugn: true,
     klar() {
       const forsta = !lagda().includes(bild), sista = bild === MOTIV.length - 1, se = ['Se bilden', () => { vald = bild; nylagd = bild; visa('album'); }]; sparaLagd(bild);
-      return { text: sista ? 'Du är hemma igen. Vilken resa!' : `Så här ser ${MOTIV[bild]} ut!`, knappar: forsta && !sista ? [[`Res till ${MOTIV[bild]}`, () => resVidare(bild + 1), 'zooma'], se] : [se] };
+      return { text: sista ? 'Du är hemma igen. Vilken resa!' : `Så här ser ${MOTIV[bild]} ut!`, knappar: forsta ? [[sista ? 'Res vidare' : `Res till ${MOTIV[bild]}`, () => resVidare(bild + 1), 'zooma'], se] : [se] };
     } });
 }
 
-// Raderna i segerrutan: bildens sexton platser, där de nya bitarna faller ner bland dem man redan har.
+// Raderna i segerrutan: bildens sexton platser. De nya bitarna lyfter från brädet, vänder sig i luften så att motivet syns och landar bland dem man redan har.
+const LYFT = (n) => 1000 + n * 260, FLYG = 1700, mjuk = (k) => k * k * (3 - 2 * k);
 export function bitrad(bild, nya) {
-  const c = el('canvas', 'bitrad'), bitar = bitarna(bild), har = vunna(bild); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${har.length} av ${BITAR} pusselbitar`);
+  const c = el('canvas', 'bitrad'), bitar = bitarna(bild), har = vunna(bild), t0 = performance.now(), landat = new Set(); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${har.length} av ${BITAR} pusselbitar`);
+  const matten = () => { const W = c.clientWidth, H = c.clientHeight, q = Math.min(W / 8, H / 2); return { W, H, q, x0: (W - q * 8) / 2 }; }, plats = (i, { q, x0 }) => [x0 + ((i % 8) + 0.5) * q, (Math.floor(i / 8) + 0.5) * q], sida = (b, q) => (q * 0.8) / Math.max(4, ...storlek(b));
   requestAnimationFrame(() => {
-    const W = c.clientWidth, H = c.clientHeight, q = Math.min(W / 8, H / 2), x0 = (W - q * 8) / 2, t0 = performance.now(), ljud = new Set(); if (!W) return;
+    const m = matten(), { W, H, q } = m; if (!W) return;
     (function ett(nu) {
       const x = duk(c, W, H), ms = stilla ? 1e6 : nu - t0;
       bitar.forEach((b, i) => {
-        const n = nya.indexOf(i), k = n < 0 ? 1 : Math.min(1, Math.max(0, (ms - 1000 - n * 230) / 480)), [w, h] = storlek(b), r = (q * 0.8) / Math.max(4, w, h); x.save(); x.translate(x0 + ((i % 8) + 0.5) * q, (Math.floor(i / 8) + 0.5) * q);
-        if (!har.includes(i) || k < 1) tomPlats(x, q * 1.12);
-        if (har.includes(i) && k > 0) { x.save(); const hopp = n < 0 ? 0 : Math.max(0, 1 - (ms - 1480 - n * 230) / 420), e = k * k; x.globalAlpha = Math.min(1, k * 3); x.translate(0, -(1 - e) * H * 0.7); const sk = 1 + (k === 1 && n >= 0 ? 0.28 * Math.sin(Math.min(1, 1 - hopp) * Math.PI) : 0); x.scale(sk, sk); if (n >= 0 && k === 1 && hopp > 0) { const g = x.createRadialGradient(0, 0, 0, 0, 0, q * 0.8); g.addColorStop(0, `rgba(255,226,140,${0.8 * hopp})`); g.addColorStop(1, 'rgba(255,226,140,0)'); x.fillStyle = g; x.fillRect(-q, -q, q * 2, q * 2); } x.translate((-w * r) / 2, (-h * r) / 2); ritaMotivbit(x, b.celler, r, motiv(bild), b.ur); x.restore(); }
-        x.restore(); if (n >= 0 && k === 1 && !stilla && !ljud.has(i)) { ljud.add(i); klang([[659, 784, 988, 1175][n % 4]], 0.04); }
+        const n = nya.indexOf(i), efter = n < 0 ? 1e6 : ms - LYFT(n) - FLYG, [w, h] = storlek(b), r = sida(b, q); x.save(); x.translate(...plats(i, m));
+        if (!har.includes(i) || efter < 0) { tomPlats(x, q * 1.12); if (n >= 0 && ms > LYFT(n)) { x.strokeStyle = `rgba(255,226,140,${0.5 + 0.4 * Math.sin(ms / 90)})`; x.lineWidth = 2; x.beginPath(); x.roundRect(-q * 0.42, -q * 0.42, q * 0.84, q * 0.84, q * 0.2); x.stroke(); } } // platsen lyser medan biten är på väg
+        else {
+          const k = Math.min(1, efter / 420), sk = 1 + 0.32 * Math.sin(k * Math.PI); x.scale(sk, sk);
+          if (k < 1) { const g = x.createRadialGradient(0, 0, 0, 0, 0, q * 0.8); g.addColorStop(0, `rgba(255,226,140,${0.8 * (1 - k)})`); g.addColorStop(1, 'rgba(255,226,140,0)'); x.fillStyle = g; x.fillRect(-q, -q, q * 2, q * 2); }
+          x.translate((-w * r) / 2, (-h * r) / 2); ritaMotivbit(x, b.celler, r, motiv(bild), b.ur);
+        }
+        x.restore();
       });
-      if (!stilla && c.isConnected && ms < 2900) requestAnimationFrame(ett);
+      if (!stilla && c.isConnected && ms < LYFT(nya.length - 1) + FLYG + 600) requestAnimationFrame(ett);
     })(t0);
   });
+  // fran: bitarna på brädet, [{ lage() -> { x, y, r } i skärmens mått, celler, farg, tas(tid) }]
+  c.flyg = (fran) => {
+    if (stilla || !fran.length) return;
+    nya.forEach((i, n) => { const f = fran[n % fran.length]; f.tas(t0 + LYFT(n)); });
+    scen(LYFT(nya.length - 1) + FLYG + 60, (x) => {
+      const ms = performance.now() - t0; if (!c.isConnected || !c.clientWidth) return; const m = matten(), o = c.getBoundingClientRect();
+      nya.forEach((i, n) => {
+        const k = (ms - LYFT(n)) / FLYG; if (k <= 0) return; const b = bitar[i], kalla = fran[n % fran.length], l = kalla.lage(); if (!l) return; const f = { ...kalla, ...l }, [px, py] = plats(i, m), mx = o.left + px, my = o.top + py;
+        if (k >= 1) { if (!landat.has(i)) { landat.add(i); klang([[659, 784, 988, 1175][n % 4]], 0.05); splitter(mx, my, 3, 14); } return; }
+        const upp = mjuk(Math.min(1, k / 0.2)), vand = mjuk(Math.min(1, Math.max(0, (k - 0.18) / 0.32))), e = k < 0.42 ? 0 : mjuk((k - 0.42) / 0.58), bage = (f.x < innerWidth / 2 ? 1 : -1) * 46, vid = (e2) => [f.x + (mx - f.x) * e2 + Math.sin(e2 * Math.PI) * bage, f.y - 16 * upp * (1 - e2) + (my - f.y) * e2];
+        const [a, d] = vid(e), v = Math.cos(vand * Math.PI), glas = v > 0, rut = glas ? f.r : f.r * 0.9, slutR = sida(b, m.q), s = rut * (1 + 0.16 * upp) * (1 - e) + slutR * e, form = glas ? f.celler : b.celler, [w, h] = storlek({ celler: form });
+        if (e) for (let j = 1; j < 9; j++) { const [sx, sy] = vid(Math.max(0, e - j * 0.03)); x.fillStyle = `rgba(255,226,140,${0.45 * (1 - j / 9)})`; x.beginPath(); x.arc(sx + Math.sin(j * 5 + n) * 7, sy + Math.cos(j * 4) * 7, 4.2 * (1 - j / 10), 0, 7); x.fill(); } // en svans av guld
+        const R = 20 + s * 2.4, g = x.createRadialGradient(a, d, 0, a, d, R); g.addColorStop(0, `rgba(255,220,120,${0.65 * upp})`); g.addColorStop(1, 'rgba(255,220,120,0)'); x.fillStyle = g; x.fillRect(a - R, d - R, R * 2, R * 2);
+        x.save(); x.translate(a, d); x.scale(Math.max(0.04, Math.abs(v)), 1); x.translate((-w * s) / 2, (-h * s) / 2); if (glas) ritaBit(x, form, s, f.farg, { lage: 'lyft', ljus: 0.35 * upp }); else ritaMotivbit(x, form, s, motiv(bild), b.ur, true); x.restore();
+      });
+    });
+  };
   c.onclick = () => { vald = bild; visa('album'); }; return c;
 }

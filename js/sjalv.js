@@ -2,7 +2,7 @@
 import { $, GAVUPP, el, klocka, knapp, minne } from './bas.js';
 import { duk, ritaBit, ritaForm } from './glas.js';
 import { NIVAER, matt, skapaPussel } from './pussel.js';
-import { SISTA, VARLDAR, arJatte, varldFor, varldsform } from './resa.js';
+import { arJatte, infoFor, varldFor, varldsform } from './resa.js';
 import { arKlar, klara } from './framsteg.js';
 import { partikel } from './fira.js';
 import { stilla } from './effekter.js';
@@ -15,8 +15,8 @@ let ruta = 0;
 export const slutaSjalv = () => cancelAnimationFrame(ruta);
 
 function resan(c) {
-  const W = c.clientWidth, H = c.clientHeight, x = duk(c, W, H), n = Math.min(SISTA, klara() + 1), v = varldFor(n), varld = VARLDAR[v], f = varldsform(v), r = Math.min((H - 26) / f.h, 30), fx = W - f.b * r - 26, fy = (H - f.h * r) / 2, form = [...f.rutor, ...BLOCK.map(([a, d]) => [f.jatte[0] + a, f.jatte[1] + d])];
-  const plats = arJatte(n) ? [f.jatte[0] + 1, f.jatte[1] + 1] : [f.rutor[(n - 1) % 10][0] + 0.5, f.rutor[(n - 1) % 10][1] + 0.5], klart = klara() >= SISTA;
+  const W = c.clientWidth, H = c.clientHeight, x = duk(c, W, H), n = klara() + 1, v = varldFor(n), varld = infoFor(v), f = varldsform(v), r = Math.min((H - 26) / f.h, 30), fx = W - f.b * r - 26, fy = (H - f.h * r) / 2, form = [...f.rutor, ...BLOCK.map(([a, d]) => [f.jatte[0] + a, f.jatte[1] + d])];
+  const plats = arJatte(n) ? [f.jatte[0] + 1, f.jatte[1] + 1] : [f.rutor[(n - 1) % 10][0] + 0.5, f.rutor[(n - 1) % 10][1] + 0.5];
   const botten = bild(W, H, (q) => {
     const g = q.createLinearGradient(0, 0, W, H); g.addColorStop(0, varld.mork); g.addColorStop(1, varld.ljus); q.fillStyle = g; q.fillRect(0, 0, W, H); const sk = q.createRadialGradient(W * 0.82, 0, 0, W * 0.82, 0, W * 0.7); sk.addColorStop(0, varld.glans + '66'); sk.addColorStop(1, varld.glans + '00'); q.fillStyle = sk; q.fillRect(0, 0, W, H);
     [[0.74, 13, 62, 0.09], [0.87, 10, 44, 0.13]].forEach(([y, hojd, l, a], i) => { q.fillStyle = varld.glans; q.globalAlpha = a; q.beginPath(); q.moveTo(0, H); for (let k = 0; k <= W; k += 6) q.lineTo(k, H * y - hojd * Math.sin(k / l + v + i * 2)); q.lineTo(W, H); q.fill(); }); q.globalAlpha = 1;
@@ -27,7 +27,7 @@ function resan(c) {
   return (t) => {
     lagg(x, botten, 0, 0);
     for (const k of korn) { const p = (k.b + t * 0.03 * k.s) % 1; x.save(); x.globalAlpha = 0.75 * Math.sin(p * Math.PI); x.translate(k.a * W + Math.sin(t * 0.8 + k.f) * 9, partikel(v).upp ? H * (1.1 - p * 1.2) : H * (p * 1.2 - 0.1)); x.rotate(Math.sin(t * 0.5 + k.f) * 0.6); x.scale(k.s, k.s); partikel(v).rita(x, k.i, t); x.restore(); }
-    if (klart) return; const puls = 0.5 + 0.5 * Math.sin(t * 3), a = fx + plats[0] * r, b = fy + plats[1] * r; // nästa nivå blinkar
+    const puls = 0.5 + 0.5 * Math.sin(t * 3), a = fx + plats[0] * r, b = fy + plats[1] * r; // nästa nivå blinkar
     const g = x.createRadialGradient(a, b, 0, a, b, r * 1.7); g.addColorStop(0, varld.glans + 'aa'); g.addColorStop(1, varld.glans + '00'); x.globalAlpha = 0.45 + 0.55 * puls; x.fillStyle = g; x.fillRect(a - r * 1.7, b - r * 1.7, r * 3.4, r * 3.4); x.globalAlpha = 1; x.fillStyle = '#fff'; x.beginPath(); x.arc(a, b, r * (0.15 + 0.05 * puls), 0, 7); x.fill();
   };
 }
@@ -89,8 +89,8 @@ function rulla(...ritare) { // 30 bilder i sekunden räcker
 }
 export const ritaStart = () => rulla(sjalvkort($('kortSjalv')), utmankort($('kortUtmana')), toppkort($('kortStartTopp')));
 export function ritaKort(gjord, tid) {
-  const n = Math.min(SISTA, klara() + 1), v = varldFor(n);
-  $('resaSteg').replaceChildren(...Array.from({ length: 10 }, (_, i) => { const k = v * 10 + 1 + i, s = el('i', arKlar(k) ? 'klar' : k === n ? 'nu' : ''); return s; })); $('kortResa').parentElement.style.setProperty('--glans', VARLDAR[v].glans);
+  const n = klara() + 1, v = varldFor(n);
+  $('resaSteg').replaceChildren(...Array.from({ length: 10 }, (_, i) => { const k = v * 10 + 1 + i, s = el('i', arKlar(k) ? 'klar' : k === n ? 'nu' : ''); return s; })); $('kortResa').parentElement.style.setProperty('--glans', infoFor(v).glans);
   rulla(resan($('kortResa')), dagen($('kortDag'), gjord, tid), toppkort($('kortTopp')));
 }
 // Träningen: ett litet kort per nivå, med lika många glasbitar som banan har.

@@ -1,13 +1,14 @@
-// Resan: hundra nivåer i tio världar. Ren logik utan skärm.
+// Resan: hundra nivåer i tio världar, och sedan fortsätter den utan slut med samma teman i nya former. Ren logik utan skärm.
 import { matt, normera, provaPussel, slump } from './pussel.js';
 import { FRON } from './resafron.js';
 
-export const SISTA = 100;
+export const SISTA = 100; // sista nivån på den första resan
 export const VARLDAR = [
   ['Skogen', '#24503a', '#111a18', '#c6f07a'], ['Djupet', '#1d5068', '#0f1b26', '#8fe3ff'], ['Vulkanen', '#6b3326', '#1d1312', '#ffa04a'], ['Fjället', '#4a6072', '#151b21', '#d8ecff'], ['Öknen', '#6d5530', '#1d1812', '#ffd77a'],
   ['Skymningen', '#5b3560', '#1a131f', '#f0a0ea'], ['Mossen', '#4d5a24', '#161a10', '#d8f07a'], ['Stormen', '#3c4a63', '#11151d', '#fff2a0'], ['Natten', '#28306a', '#0d0f1d', '#aab8ff'], ['Stjärnorna', '#5a4a86', '#0c0b18', '#ffd98a'],
 ].map(([namn, ljus, mork, glans]) => ({ namn, ljus, mork, glans })); // glans = ljuset när man klarar en nivå
 export const varldFor = (n) => Math.floor((n - 1) / 10);
+export const infoFor = (v) => { const q = VARLDAR[v % 10]; return v < 10 ? q : { ...q, namn: `${q.namn} ${Math.floor(v / 10) + 1}` }; }; // värld 11 är Skogen 2
 
 // En regel ska ge mer att pröva eller mindre att se. Den får aldrig ge en ledtråd, då blir nivån lättare.
 export const REGLER = {
@@ -20,12 +21,13 @@ export const REGLER = {
 const SPECIAL = [['roran'], ['sten'], ['minne'], ['dimma'], ['roran', 'sten'], ['roran', 'dimma'], ['minne'], ['sten', 'dimma'], ['minne'], ['roran', 'sten', 'dimma']];
 // Minnets former: största mått, högst så många hörn (få hörn = lätt att minnas) och sekunder att titta.
 const MINNEN = { 25: { bredd: 4, hojd: 3, minst: 10, horn: 6, tid: 5 }, 65: { bredd: 4, hojd: 4, minst: 12, horn: 8, tid: 6 }, 85: { bredd: 4, hojd: 4, minst: 12, horn: 10, tid: 5 } };
-export const reglerFor = (n) => (n % 10 === 5 ? SPECIAL[varldFor(n)] : []);
+const minnet = (n) => MINNEN[n > SISTA && n % 100 === 25 ? 65 : n % 100]; // efter nivå 100 är även det första minnet lite större
+export const reglerFor = (n) => (n % 10 === 5 ? SPECIAL[varldFor(n) % 10] : []);
 export const arJatte = (n) => n % 10 === 0;
 
 export function mattFor(n) {
-  const v = varldFor(n), jatte = arJatte(n), regler = reglerFor(n), roran = regler.includes('roran'), sten = +regler.includes('sten');
-  if (MINNEN[n]) return { antal: 3, extra: 0, losningar: 8, ...MINNEN[n] };
+  const v = Math.min(9, varldFor(n)), jatte = arJatte(n), regler = reglerFor(n), roran = regler.includes('roran'), sten = +regler.includes('sten');
+  if (minnet(n)) return { antal: 3, extra: 0, losningar: 8, ...minnet(n) };
   let antal = jatte ? Math.min(8, 5 + Math.floor(v / 2)) : n < 5 ? 3 : n < 16 ? 4 : n < 36 ? 5 : n < 66 ? 6 : 7;
   const extra = jatte ? 0 : roran ? 2 : regler.length ? 0 : n > 50 ? n % 2 : n > 20 && n < 36 ? +(n % 3 === 0) : 0;
   if (regler.includes('dimma') || (roran && sten)) antal = n < 60 ? 4 : 5; // i dimma, och när två regler läggs ihop, räcker en mindre form
@@ -47,6 +49,7 @@ export function horn(form) {
   return n;
 }
 export function byggNiva(n, k = FRON[n - 1]) {
+  if (k === undefined) for (k = 0; ; k++) { const b = byggNiva(n, k); if (b) return b; } // efter de uträknade nivåerna: första fröet som fungerar, samma för alla
   const m = mattFor(n), p = provaPussel(`resa:${n}:${k}`, m); if (!p) return null;
   const { r, ...bana } = p; bana.regler = reglerFor(n);
   if (bana.regler.includes('sten') && !laggTillSten(bana, r)) return null;

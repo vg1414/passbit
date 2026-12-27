@@ -6,7 +6,7 @@ Ett pusselspel för 1–2 spelare i mobilen. Fyll formen helt med bitarna, så s
 
 ## Funktioner
 - **Spela själv:** dagens bana (samma för alla) och träning på Lätt, Medel och Svår med rekord. Fungerar utan internet.
-- **Resan:** hundra nivåer i tio världar, utan klocka. Var femte nivå har en egen regel (röran, stenen, minnet, dimma) och går att hoppa över, var tionde är en jättenivå. En ny ledtråd per dag, högst tre sparade. Sparas bara i mobilen.
+- **Resan:** hundra nivåer i tio världar, utan klocka. Efter nivå 100 fortsätter den utan slut med samma teman i nya former (Skogen 2, Djupet 2 och så vidare), men utan fler pusselbilder. Var femte nivå har en egen regel (röran, stenen, minnet, dimma) och går att hoppa över, var tionde är en jättenivå. En ny ledtråd per dag, högst tre sparade. Sparas bara i mobilen.
 - **Pusselbilder:** varje nivå i Resan ger en pusselbit, special- och jättenivån fyra. När en värld är klar pusslar man ihop de sexton bitarna till en bild av nästa värld, och reser dit (`js/album.js`, motiven ritas i `js/motiv.js`, rörelserna i `js/levande.js`).
 - **Topplista:** alla som klarar dagens bana, de 50 snabbaste per dag och 30 dagar bakåt. Dagens form är dold tills man själv har spelat.
 - **Guide för hemskärmen** under Så spelar man: fördelar, steg och en film för iPhone och Android, ritad live (`js/guide.js`).
@@ -36,7 +36,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/finger.test.cjs <port>`: pusslar med pekhändelser. `vrid.test.cjs` på samma sätt: två fingrar. `node test/offline.test.cjs <port>`: spelar utan nät.
 - `node test/firebase.test.cjs <port>`: en hel match mot riktiga Firebase, när `js/nat.js` eller reglerna ändrats. Testspelarna heter något på §.
 - `node test/topplista.test.cjs <port> <bildmapp> [bredd]`: topplistan mot låtsasservern. `node test/topplista-firebase.test.cjs <port>`: mot riktiga Firebase, testspelarna (§) syns i dagens lista tills de raderas.
-- `node test/resa.test.js`: alla hundra nivåer går att lösa enligt sina regler. `node test/resa-webb.test.cjs <port> <bildmapp> [bredd]`: spelar nivåer i Chromium.
+- `node test/resa.test.js`: alla uträknade nivåer, och några långt efter dem, går att lösa enligt sina regler. `node test/resa-webb.test.cjs <port> <bildmapp> [bredd]`: spelar nivåer i Chromium.
 - `?regeltest` i adressen: testsida för specialreglerna. `node test/robot.mjs`: en robot spelar varianterna och räknar drag. `node test/regeltest-webb.test.cjs <port> <bildmapp>` provar sidan.
 - `node test/hall.test.cjs <port>`: håll inne vänder, tryck roterar och drag påverkas inte.
 - `node test/dimma.test.cjs <port>`: dimman följer biten som senast lades eller flyttades.
