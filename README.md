@@ -6,7 +6,7 @@ Ett pusselspel för 1–2 spelare i mobilen. Fyll formen helt med bitarna, så s
 
 ## Funktioner
 - **Spela själv:** dagens bana (samma för alla) och träning på Lätt, Medel och Svår med rekord. Fungerar utan internet.
-- **Resan:** hundra nivåer i tio världar, utan klocka. Efter nivå 100 fortsätter den utan slut med samma teman i nya former (Skogen 2, Djupet 2 och så vidare), men utan fler pusselbilder. Var femte nivå har en egen regel (röran, stenen, minnet, dimma) och går att hoppa över, var tionde är en jättenivå. En ny ledtråd per dag, högst tre sparade. Sparas bara i mobilen.
+- **Resan:** hundra nivåer i tio världar, utan klocka. Efter nivå 100 fortsätter den utan slut med samma teman i nya former (Skogen 2, Djupet 2 och så vidare), men utan fler pusselbilder. Var femte nivå har en egen regel (röran, stenen, minnet, dimma) och går att hoppa över, var tionde är en jättenivå. En ny ledtråd per dag, högst tre sparade. När alla tio nivåer i en värld är klara läggs pusslet, och först då öppnas nästa värld (har man hoppat över en nivå saknas bitar, och då är vägen fri ändå). Sparas bara i mobilen.
 - **Pusselbilder:** varje nivå i Resan ger en pusselbit, special- och jättenivån fyra. När en värld är klar pusslar man ihop de sexton bitarna till en bild av nästa värld, och reser dit (`js/album.js`, motiven ritas i `js/motiv.js`, rörelserna i `js/levande.js`).
 - **Topplista:** alla som klarar dagens bana, de 50 snabbaste per dag och 30 dagar bakåt. Dagens form är dold tills man själv har spelat.
 - **Guide för hemskärmen** under Så spelar man: fördelar, steg och en film för iPhone och Android, ritad live (`js/guide.js`).

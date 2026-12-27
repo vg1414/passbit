@@ -57,7 +57,7 @@ $('dagens').onclick = () => {
     return { text: ms < GAVUPP ? `Dagens bana klar på ${klocka(ms)}` : 'Så här kunde den läggas. Ny bana i morgon.', knappar: [...(Topp.PA ? [['Topplista', () => visa('topp')]] : []), ['Klar', () => visa('sjalv')]] };
   } });
 };
-Album.koppla((bana) => { bakat = () => visa('album'); starta(bana); }, (v) => Karta.resTill(v));
+Album.koppla((bana) => { bakat = () => visa('album'); starta({ ...bana, tips: Karta.ledtrad }); }, (v) => Karta.resTill(v));
 Karta.koppla((bana) => { bakat = () => visa('resa'); starta(bana); });
 function traning(niva) {
   bakat = () => visa('sjalv');

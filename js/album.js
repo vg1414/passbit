@@ -1,5 +1,5 @@
 // Pusselbilderna: bitarna man har vunnit i Resan, och bilderna man har lagt.
-import { $, el, knapp } from './bas.js';
+import { $, el, knapp, minne } from './bas.js';
 import { bitKant, duk, ritaBit, ritaMotivbit } from './glas.js';
 import { MOTIV, motiv } from './motiv.js';
 import { levande } from './levande.js';
@@ -23,13 +23,15 @@ let spela, vald = 0, nylagd = -1, bildruta = 0;
 let resVidare;
 export const koppla = (f, res) => { spela = f; resVidare = res; };
 export const valj = (bild) => { vald = bild; };
+export const pusseltext = (bild) => (minne.las('pagar-bild16-' + bild)?.lagen?.some((b) => b.pos) ? 'Fortsätt pusslet' : 'Lägg pusslet');
+export function laggBild(bild) { vald = bild; lagg(); }
 export function oppna() { const n = attLagga(), pa = MOTIV.findIndex((_, i) => !lagda().includes(i)); vald = n >= 0 ? n : Math.max(0, pa); visa('album'); }
 
 export function ritaAlbum() {
   const har = vunna(vald), klar = lagda().includes(vald), nasta = saknas(vald);
   $('albumNamn').textContent = klar ? MOTIV[vald] : `Bild ${vald + 1} av ${MOTIV.length}`;
   $('albumInfo').textContent = klar ? 'Lagd och klar' : har.length === BITAR ? 'Du har alla bitar. Lägg pusslet!' : `${har.length} av ${BITAR} bitar. Nästa på nivå ${nasta}.`;
-  const k = $('albumLagg'); k.hidden = !kanLaggas(vald) && !klar; k.className = 'knapp' + (klar ? '' : ' ljus'); k.textContent = klar ? 'Lägg igen' : 'Lägg pusslet'; k.onclick = lagg;
+  const k = $('albumLagg'); k.hidden = !kanLaggas(vald) && !klar; k.className = 'knapp' + (klar ? '' : ' ljus'); k.textContent = klar ? 'Lägg igen' : pusseltext(vald); k.onclick = lagg;
   $('albumRad').replaceChildren(...MOTIV.map((namn, i) => {
     const b = knapp('', 'bildruta', () => { vald = i; nylagd = -1; ritaAlbum(); }), c = el('canvas'), x = duk(c, 54, 54), lagd = lagda().includes(i), n = vunna(i).length;
     b.setAttribute('aria-pressed', i === vald); b.setAttribute('aria-label', lagd ? namn : `Bild ${i + 1}, ${n} av ${BITAR} bitar`);

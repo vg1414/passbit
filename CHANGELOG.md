@@ -33,6 +33,8 @@
 - Nya pusselbitar faller ner i en rad i segerrutan och flyger in på sina platser i albumet.
 - Pusselbilderna: varje nivå ger bitar, och efter varje värld pusslar man ihop sexton bitar till en bild av nästa värld. Tio motiv.
 - Världen Glöden heter nu Vulkanen.
+- Nästa värld öppnas först när pusslet är lagt. Ett påbörjat pussel fortsätter man direkt från kartan.
+- Ledtrådarna går att använda även i pusslet.
 - Pusselbiten man vinner lyfter från brädet, vänder sig i luften och landar på sin plats i pusslet.
 - Statistiken till Spelkollen räknar även nivåer och världar efter nivå 100.
 - Resan tar inte slut vid nivå 100: nya världar med samma teman kommer hela tiden. Flyttkoden blir lite längre efter nivå 100, upp till dess är den som förut.

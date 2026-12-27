@@ -149,8 +149,8 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 #hoppa { padding: 0 12px; font-size: 15px; }
 #geUpp { color: var(--svag); }
 .yta { flex: 1; min-height: 0; position: relative; } #plan { position: absolute; inset: 0; touch-action: none; }
-#klarKnappar { grid-auto-columns: minmax(min-content, 1fr); } #klarKnappar .knapp { white-space: nowrap; padding-inline: 10px; }
-@media (max-width: 345px) { #klarKnappar .knapp { font-size: 14px; padding-inline: 6px; } }
+#klarKnappar, #resa .par { grid-auto-columns: minmax(min-content, 1fr); } #resa .par { flex: none; } #klarKnappar .knapp, #resa .par .knapp { white-space: nowrap; padding-inline: 10px; }
+@media (max-width: 345px) { #klarKnappar .knapp, #resa .par .knapp { font-size: 14px; padding-inline: 6px; } }
 #klarExtra:empty { display: none; } .bitrad { display: block; width: 100%; height: 84px; }
 #klar.fest #klarText { font-size: 20px; animation: pop .7s .35s cubic-bezier(.2,1.5,.4,1) backwards; }
 @keyframes pop { from { opacity: 0; transform: scale(.55) translateY(12px); } }
