@@ -212,6 +212,7 @@ function slapp(e, avbruten) {
   const t = tryck, d = dra; tryck = dra = null; if (!p || p.slut) return;
   if (!d) { if (!avbruten && !t.vridit) { if (p.bitar[t.i].pos) { p.bitar[t.i].pos = null; vald = t.i; efter(); } else snurra(t.i, rotera); } return; }
   const b = p.bitar[d.i]; b.pos = avbruten && !t.vridit ? d.fran : d.plats;
+  if (!avbruten) p.ordn = p.ordn.filter((i) => i !== d.i); // en flyttad bit räknas som den senast lagda, så att dimman lättar runt den
   if (b.pos) { klang([392 + 40 * d.i]); if (!avbruten) navigator.vibrate?.(8); }
   efter();
   if (fylld()) klart(tid());
@@ -247,4 +248,4 @@ function klart(ms) {
   $('verktyg').hidden = true; $('klar').hidden = false; mata();
 }
 // Bara för testerna: var bitarna och formen ligger på skärmen.
-export const testlage = () => ({ g, bitar: p.bitar, losning: p.losning, mal: p.bitar.map((_, i) => mal(i)), ruta: c.getBoundingClientRect().toJSON() });
+export const testlage = () => ({ g, sedda: p.sedda ? [...p.sedda] : null, bitar: p.bitar, losning: p.losning, mal: p.bitar.map((_, i) => mal(i)), ruta: c.getBoundingClientRect().toJSON() });
