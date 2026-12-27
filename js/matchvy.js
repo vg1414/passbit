@@ -1,6 +1,6 @@
 // Matchens arena och ronder. Du är alltid lime till vänster, motståndaren rosa till höger.
 import { GAVUPP, el, klocka } from './bas.js';
-import { duk, ritaBit } from './glas.js';
+import { FARG, duk, ritaBit } from './glas.js';
 import { matt } from './pussel.js';
 import { stilla } from './effekter.js';
 
@@ -63,7 +63,7 @@ export function rondlista(s, ny) { // staplarna växer ut från mitten: ju snabb
 // Koden, stor nog att läsa upp för någon. Ett tryck kopierar den.
 export function kodkort(kod, dela, kopierad) {
   const k = el('div', 'kodkort'), rutor = el('button', 'kodrutor'), lank = el('button', 'knapp', 'Dela som länk');
-  [...kod].forEach((t, i) => { const r = el('b', i === 2 ? 'glapp' : '', t); r.style.setProperty('--i', i); rutor.append(r); }); rutor.setAttribute('aria-label', `Matchkod ${[...kod].join(' ')}. Tryck för att kopiera`);
+  [...kod].forEach((t, i) => { const r = el('b', '', t), [bas, mork] = [FARG[i % 6].bas, FARG[i % 6].mork]; r.style.setProperty('--i', i); r.style.setProperty('--k', `rgb(${bas})`); r.style.setProperty('--m', `rgb(${mork})`); rutor.append(r); }); rutor.setAttribute('aria-label', `Matchkod ${[...kod].join(' ')}. Tryck för att kopiera`);
   rutor.onclick = async () => { try { await navigator.clipboard.writeText(kod); kopierad(); } catch { /* koden går att läsa ändå */ } }; lank.onclick = dela;
   const p = el('p', 'info'); p.append('Säg koden till den du vill möta. Hen öppnar Passbit, trycker på ', el('b', '', 'Utmana någon'), ' och skriver in den.'); k.append(el('h3', '', 'Matchkod'), rutor, p, lank); return k;
 }
