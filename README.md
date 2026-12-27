@@ -28,6 +28,6 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/webb.test.cjs <port> <bildmapp> [bredd]`: spelar igenom allt i Chromium.
 - `node test/finger.test.cjs <port>`: pusslar med pekhändelser. `vrid.test.cjs` på samma sätt: två fingrar. `node test/offline.test.cjs <port>`: spelar utan nät.
 - `node test/firebase.test.cjs <port>`: en hel match mot riktiga Firebase, när `js/nat.js` eller reglerna ändrats. Testspelarna heter något på §.
-- `node test/topplista.test.cjs <port> <bildmapp> [bredd]`: topplistan mot låtsasservern.
+- `node test/topplista.test.cjs <port> <bildmapp> [bredd]`: topplistan mot låtsasservern. `node test/topplista-firebase.test.cjs <port>`: mot riktiga Firebase, testspelarna (§) syns i dagens lista tills de raderas.
 - `node test/notis.test.js`: notisernas innehåll. `node test/notiskedja.test.cjs <port>`: hela kedjan mot riktiga servern, kontrollera tjänstens logg efteråt.
 - `node test/ikoner.cjs <port>`: ritar ikonerna.

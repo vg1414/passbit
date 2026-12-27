@@ -6,7 +6,7 @@ import { stilla } from './effekter.js';
 import { anslut } from './nat.js';
 
 const TEST = new URLSearchParams(location.search).has('testnat');
-export const PA = TEST; // slås på när reglerna för topplista ligger i Firebase
+export const PA = true; // false gömmer topplistan i hela appen
 const FORSTA = '2026-12-27', DAGAR = 30, ANTAL = 50; // första dagen med lista, hur långt bak man kan titta, hur många som visas
 export const idag = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date());
 const dagnr = (datum) => Date.parse(datum + 'T00:00:00Z') / 864e5, datumFor = (nr) => new Date(nr * 864e5).toISOString().slice(0, 10);

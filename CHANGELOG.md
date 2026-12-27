@@ -8,4 +8,4 @@
 - Notis när motståndaren har spelat alla sina ronder, med strömbrytare i matchen och under Utmana någon. Skickas från Oracle-servern i samma program som Hörnstens notiser.
 
 ## 2026-12-27
-- Topplista för dagens bana med prispall av glasbitar och 30 dagar bakåt. Avstängd tills reglerna för `topplista` ligger i Firebase (`PA` i `js/topplista.js`).
+- Topplista för dagens bana med prispall av glasbitar och 30 dagar bakåt.
