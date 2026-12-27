@@ -38,13 +38,20 @@ function dagen(c, gjord, tid) {
   const blad = bild(112, 122, (q) => { // kalenderbladet
     q.translate(10, 8); q.save(); q.shadowColor = 'rgba(110,40,50,.45)'; q.shadowBlur = 26; q.shadowOffsetY = 9; q.fillStyle = '#fffaf0'; q.beginPath(); q.roundRect(0, 0, 92, 100, 15); q.fill(); q.restore(); q.save(); q.beginPath(); q.roundRect(0, 0, 92, 100, 15); q.clip(); q.fillStyle = '#d9536f'; q.fillRect(0, 0, 92, 27); q.restore();
     q.textAlign = 'center'; q.textBaseline = 'middle'; const skriv = (t, y, px, f, w = 700) => { q.font = `${w} ${px}px system-ui, -apple-system, sans-serif`; q.fillStyle = f; q.fillText(t, 46, y); }; skriv(F({ month: 'long' }), 14.5, 13, '#fff'); 
-    if (klarad) { const p = skapaPussel('dag' + idag(), 1), [b, h] = matt(p.form), r = Math.min(76 / b, 56 / h); q.save(); q.translate(46 - (b * r) / 2, 62 - (h * r) / 2); p.losning.forEach((l) => ritaBit(q, l.celler, r, p.bitar[l.bit].farg)); q.restore(); } else { skriv(F({ day: 'numeric' }), 59, 44, '#3a2030'); skriv(F({ weekday: 'long' }), 86, 12, '#a3707c', 560); }
+    skriv(F({ day: 'numeric' }), 59, 44, '#3a2030'); skriv(F({ weekday: 'long' }), 86, 12, '#a3707c', 560);
+  });
+  const marke = klarad && bild(84, 76, (q) => { // den färdiga formen, som ett litet märke intill datumet
+    const p = skapaPussel('dag' + idag(), 1), [b, h] = matt(p.form), r = Math.min(46 / b, 38 / h); q.save(); q.shadowColor = 'rgba(90,30,40,.5)'; q.shadowBlur = 18; q.shadowOffsetY = 6; q.fillStyle = '#24403a'; q.beginPath(); q.roundRect(10, 8, 62, 56, 14); q.fill(); q.restore();
+    q.save(); q.translate(41 - (b * r) / 2, 36 - (h * r) / 2); p.losning.forEach((l) => ritaBit(q, l.celler, r, p.bitar[l.bit].farg)); q.restore();
+    q.fillStyle = '#bad65c'; q.beginPath(); q.arc(69, 13, 10, 0, 7); q.fill(); q.strokeStyle = '#1b2a10'; q.lineWidth = 2.4; q.lineCap = q.lineJoin = 'round'; q.beginPath(); q.moveTo(64.5, 13.5); q.lineTo(68, 17); q.lineTo(74, 9.5); q.stroke();
   });
   const bitar = TRE.map((f, i) => { const [b, h] = matt(f), r = 13 + (i % 3) * 2; return { s: bild((b + 2) * r, (h + 2) * r, (q) => { q.translate(r, r); ritaBit(q, f, r, i); }), a: [0.6, 0.955, 0.6, 0.95, 0.78][i], b: [0.13, 0.2, 0.9, 0.83, 0.02][i], f: i * 1.7 }; });
   return (t) => {
     lagg(x, botten, 0, 0); const cx = W - 74, cy = H / 2;
-    for (const q of bitar) { x.save(); x.translate(q.a * W, q.b * H + Math.sin(t * 1.1 + q.f) * 5); x.rotate(Math.sin(t * 0.6 + q.f) * 0.28); lagg(x, q.s, -q.s.b / 2, -q.s.h / 2); x.restore(); }
+    for (const [i, q] of bitar.entries()) { if (marke && i === 2) continue; // där sitter märket
+      x.save(); x.translate(q.a * W, q.b * H + Math.sin(t * 1.1 + q.f) * 5); x.rotate(Math.sin(t * 0.6 + q.f) * 0.28); lagg(x, q.s, -q.s.b / 2, -q.s.h / 2); x.restore(); }
     x.save(); x.translate(cx, cy + Math.sin(t * 1.3) * 2); x.rotate(0.07 + Math.sin(t * 0.7) * 0.025); lagg(x, blad, -56, -58); x.restore();
+    if (marke) { x.save(); x.translate(cx - 45, cy + 41 + Math.sin(t * 1.3 + 0.7) * 2); x.rotate(-0.1 + Math.sin(t * 0.8) * 0.03); lagg(x, marke, -42, -38); x.restore(); }
   };
 }
 export function tillMidnatt() { // hur länge det är till nästa bana, svensk tid
