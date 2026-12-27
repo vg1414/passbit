@@ -1,7 +1,7 @@
 // Resan: hundra nivåer i tio världar, fyrahundra till i tjugo större världar, och sedan fortsätter den utan slut med samma teman i nya former. Ren logik utan skärm.
 import { matt, normera, provaPussel, slump } from './pussel.js';
 import { FRON } from './resafron.js';
-import { NYA_VARLDAR } from './varldar.js';
+import { ANDRA_VARVET, NYA_VARLDAR, SENARE_VARV } from './varldar.js';
 
 export const SISTA = 500; // sista nivån som har en egen värld
 export const VARLDAR = [
@@ -15,7 +15,10 @@ export const forstaI = (v) => (v < 10 ? v * 10 + 1 : 101 + (v - 10) * 20);
 export const sistaI = (v) => forstaI(v + 1) - 1;
 export const varldFor = (n) => (n <= 100 ? Math.floor((n - 1) / 10) : 10 + Math.floor((n - 101) / 20));
 export const arSista = (n) => n === sistaI(varldFor(n)); // världens sista nivå
-export const infoFor = (v) => { const q = VARLDAR[v % VARLDAR.length]; return v < VARLDAR.length ? q : { ...q, namn: `${q.namn} ${Math.floor(v / VARLDAR.length) + 1}` }; }; // värld 31 är Skogen 2
+export function infoFor(v) { // efter nivå 500 kommer miljöerna tillbaka under nya namn
+  const antal = VARLDAR.length, q = VARLDAR[v % antal], varv = Math.floor(v / antal);
+  return varv === 0 ? q : { ...q, namn: varv === 1 ? ANDRA_VARVET[v % antal] : `${q.namn} ${SENARE_VARV[(varv - 2) % SENARE_VARV.length]}` };
+}
 const tiotal = (n) => Math.floor((n - 1) / 10); // reglerna och svårigheten går i steg om tio nivåer, oberoende av världarna
 
 // En regel ska ge mer att pröva eller mindre att se. Den får aldrig ge en ledtråd, då blir nivån lättare. Sist: vad som händer när man köper loss regeln.

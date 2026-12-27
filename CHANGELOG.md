@@ -49,3 +49,4 @@
 - 400 nya nivåer: tjugo nya världar med tjugo nivåer var, från Körsbärsdalen till Solriket, och tjugo nya pusselbilder med tjugo bitar. Efter nivå 500 fortsätter Resan utan slut.
 - Varje värld har en egen levande bakgrund, på kartan och bakom pusslet: lava och glöd i Vulkanen, solstrålar i Skogen, istappar i Isgrottan.
 - Flyttkoden tar med alla trettio bilder. Gamla koder fungerar fortfarande.
+- Världarna efter nivå 500 har egna namn, till exempel Trollskogen och Korallrevet, i stället för Skogen 2 och Djupet 2.

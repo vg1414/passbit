@@ -5,3 +5,10 @@ export const NYA_VARLDAR = [ // värld 10–29: namn, ljus, mork, glans
   ['Tivolit', '#74264e', '#1b0d17', '#ff7fae'], ['Molnriket', '#7a6a80', '#1f1a24', '#ffe0d0'], ['Svampskogen', '#43364f', '#13101a', '#7af0e0'], ['Höstlunden', '#6b5a1e', '#19150a', '#f5b52e'], ['Piratviken', '#1a6064', '#0a191b', '#58e6d9'],
   ['Biblioteket', '#5a3a26', '#19110c', '#ffcc8a'], ['Oasen', '#4a7055', '#121c16', '#9df5bd'], ['Urverket', '#48564f', '#121715', '#e0b060'], ['Månen', '#565b66', '#0f1014', '#eef0f5'], ['Solriket', '#8f5e0e', '#231706', '#ffe45c'],
 ];
+// Andra varvet, efter nivå 500: samma miljöer i nya former, men med egna namn. I samma ordning som de trettio världarna.
+export const ANDRA_VARVET = [
+  'Trollskogen', 'Korallrevet', 'Lavafälten', 'Örnnästet', 'Sanddynerna', 'Blå timmen', 'Älvdansen', 'Åskfronten', 'Midnatten', 'Vintergatan',
+  'Blomsterregnet', 'Frostpalatset', 'Regnskogen', 'Bakgatorna', 'Lila kullarna', 'Ametistsalen', 'Fyrvaktarön', 'Lykttrappan', 'Polarnatten', 'Elefantstigen',
+  'Nattmarknaden', 'Luftslottet', 'Lysgläntan', 'Lövfallet', 'Skattkammarön', 'Hemliga arkivet', 'Karavanvilan', 'Klocktornet', 'Månens baksida', 'Soltemplet',
+];
+export const SENARE_VARV = ['i gryningen', 'i dimma', 'i månsken', 'i drömmen']; // därefter: Skogen i gryningen och så vidare

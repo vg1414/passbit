@@ -27,7 +27,7 @@ function kolla(n) {
 // Nivåerna delas på tre trådar, var tredje nivå var.
 if (!isMainThread) { parentPort.postMessage([...alla, ...sena].filter((_, i) => i % 3 === workerData).map(kolla)); process.exit(0); }
 for (const lista of await Promise.all([0, 1, 2].map((d) => new Promise((ok, fel) => { const w = new Worker(new URL(import.meta.url), { workerData: d }); w.on('message', ok); w.on('error', fel); })))) for (const q of lista) { svar[q.n] = q.steg; sett.add(q.form); langst = Math.max(langst, q.tid); }
-assert.ok(sett.size >= alla.length * 0.98, `nästan alla former ska vara olika: ${sett.size}`); assert.deepEqual([9, 10, 29, 30, 63].map((v) => infoFor(v).namn), ['Stjärnorna', 'Körsbärsdalen', 'Solriket', 'Skogen 2', 'Fjället 3']); assert.equal(VARLDAR.length, 30); assert.equal(new Set(VARLDAR.map((q) => q.namn)).size, 30);
+assert.ok(sett.size >= alla.length * 0.98, `nästan alla former ska vara olika: ${sett.size}`); assert.deepEqual([9, 10, 29, 30, 63].map((v) => infoFor(v).namn), ['Stjärnorna', 'Körsbärsdalen', 'Solriket', 'Trollskogen', 'Fjället i gryningen']); assert.equal(VARLDAR.length, 30); assert.equal(new Set(Array.from({ length: 180 }, (_, v) => infoFor(v).namn)).size, 180, 'inga två världar heter lika');
 // Världarnas gränser: tio nivåer i de tio första, sedan tjugo, och ingen nivå faller mellan två världar.
 assert.equal(sistaI(29), SISTA); for (let v = 0, n = 1; v < 60; v++) { assert.equal(forstaI(v), n); for (let i = 0; i < nivaerI(v); i++, n++) { assert.equal(varldFor(n), v); assert.equal(arSista(n), i === nivaerI(v) - 1); } assert.ok(arJatte(n - 1)); }
 assert.deepEqual([4, 5, 10, 15, 95].map((n) => reglerFor(n).length), [0, 1, 0, 1, 3]);
