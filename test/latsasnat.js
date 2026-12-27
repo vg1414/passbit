@@ -5,7 +5,7 @@ export default async function () {
   const meddela = () => lyssnare.forEach((f) => f());
   addEventListener('storage', meddela);
   return {
-    uid, nu: () => Date.now(), vakna() {}, las: async (vag) => hamta(vag),
+    uid, nu: () => Date.now(), vakna() {}, async meddela(dag, m) { return this.skriv({ [`meddelanden/${uid}/${dag}`]: { ...m, tid: Date.now() } }); }, las: async (vag) => hamta(vag),
     async skriv(andring) {
       const a = allt();
       for (const [vag, v] of Object.entries(andring)) {

@@ -8,6 +8,8 @@ import * as Topp from './topplista.js';
 import './guide.js';
 import * as Karta from './karta.js';
 import * as Album from './album.js';
+import { besok } from './besok.js';
+import { ritaKontakt } from './kontakt.js';
 import { duk, ritaMotiv } from './glas.js';
 import { stilla } from './effekter.js';
 import { notis, oppnaArk, stangArk, visa } from './skal.js';
@@ -185,6 +187,7 @@ addEventListener('vy', ({ detail: vy }) => {
   if (vy === 'start') { ritaHjalte(); foljMatcher(); } else slutaFolja();
   Topp.slutaTopp(); if (vy === 'topp') Topp.ritaTopp();
   Karta.byt(vy); Album.slutaAlbum(); if (vy === 'album') Album.ritaAlbum();
+  if (vy === 'kontakt') ritaKontakt();
   if (vy === 'sjalv') ritaSjalv();
   if (vy === 'match' || vy === 'ny') Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy === 'ny') $('namn').value = minne.las('namn') || '';
@@ -197,10 +200,11 @@ $('geUpp').onclick = () => {
   if (!$('klar').hidden) return;
   const d = el('div', 'knappar'); d.append(el('h3', '', 'Visa lösningen?'), el('p', 'info', 'Då räknas banan som uppgiven.'), knapp('Visa lösningen', 'knapp ljus', () => { stangArk(); geUpp(); }), knapp('Fortsätt pussla', 'knapp', stangArk)); oppnaArk(d);
 };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { Nat.vakna().catch(() => {}); Nat.skickaOsant().catch(() => {}); Topp.skickaDag().catch(() => {}); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { Nat.vakna().catch(() => {}); Nat.skickaOsant().catch(() => {}); Topp.skickaDag().catch(() => {}); besok().catch(() => {}); } });
 addEventListener('online', () => Nat.skickaOsant().catch(() => {}));
 Nat.skickaOsant().catch(() => {}); Topp.skickaDag().catch(() => {});
 visa('start'); kollaLank();
+setTimeout(() => besok().catch(() => {}), 4000); // räknar spelaren när spelet har hunnit starta
 // Testsidan för specialregler, bara med ?regeltest i adressen.
 if (new URLSearchParams(location.search).has('regeltest')) import('../test/regeltest.js').then((m) => m.default((bana) => { bakat = () => visa('regeltest'); starta(bana); }));
 // Ett tryck på en notis när appen redan är öppen.

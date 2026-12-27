@@ -22,6 +22,12 @@ async function firebase() {
       const min = (await D.get(D.ref(db, `topplista/${dag}/${uid}`))).val(); if (!min) return null;
       return { tid: min.tid, plats: (await D.get(D.query(D.ref(db, 'topplista/' + dag), D.orderByChild('tid'), D.endBefore(min.tid)))).size + 1 };
     },
+    async rakna(dag, uppgifter, forsta) { // ett vanligt anrop i stället för en öppen anslutning
+      const nu = { '.sv': 'timestamp' }, svar = await fetch(`${config.databaseURL}/.json?auth=${await auth.currentUser.getIdToken()}`, { method: 'PATCH', body: JSON.stringify({
+        ...(forsta ? { [`besok/${uid}/forst`]: nu } : {}), [`besok/${uid}/senast`]: nu, ...Object.fromEntries(Object.entries(uppgifter).map(([k, v]) => [`besok/${uid}/${k}`, v])), [`dagar/${dag}/${uid}`]: true }) });
+      return svar.ok;
+    },
+    meddela: (dag, m) => D.set(D.ref(db, `meddelanden/${uid}/${dag}`), { ...m, tid: D.serverTimestamp() }),
     vakna: () => { D.goOffline(db); D.goOnline(db); }, // efter sömn kan uppkopplingen vara död utan att det märks
   };
 }
@@ -41,6 +47,7 @@ export async function skapaMatch(namn, niva, antal, forra) {
   });
   return kod;
 }
+export const raknaBesok = async (...a) => (await anslut()).rakna?.(...a);
 export const minPlats = (m, uid) => [0, 1].find((p) => m?.spelare?.[p]?.uid === uid);
 export async function gaMed(kod, namn) {
   const n = await anslut();

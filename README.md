@@ -22,6 +22,8 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - Ändras generatorn får pågående matcher andra banor.
 - Firebase Realtime Database sparar spelare och tider. Reglerna finns i `database.rules.json` och måste läggas in i Firebase när de ändras, inställningarna i `js/firebase-config.js`. En tid kan bara skrivas en gång, av spelaren själv. Tiden mäts i mobilen, så den som vill fuska kan det.
 - `js/resa.js` nivåernas mått och regler, `js/karta.js` kartan, `js/resafron.js` uträknade frön. Specialreglerna får inte ge ledtrådar: `test/svarighet.mjs` räknar hur många lägen man måste prova. Ändras `resa.js` eller generatorn: kör `node test/resafron.mjs`, då byts banorna i Resan.
+- `js/kontakt.js`: Skriv till David, högst ett meddelande per dag och spelare i `meddelanden/`.
+- `js/besok.js` räknar spelarna en gång per dag och enhet, utan namn, i `besok/` och `dagar/`. `js/adminlogik.js` räknar ihop siffrorna och används av den gemensamma adminsidan i repot spelkollen. Bara enheter vars id ligger under `admin/` i databasen får läsa, och det läggs in för hand.
 - `js/topplista.js`: topplistan. Tiderna ligger i `topplista/<dagnummer>/<spelare>`, där dagnumret är dagar sedan 1970. Reglerna tillåter en tid per spelare och dag, inte under 3 sekunder, och bara under dygnet och ungefär ett dygn efteråt.
 - `tjanst/`: notiserna. Körs på Oracle-servern i `/opt/passbit`, i samma program som Hörnstens (`hornsten/tjanst/start.js`, systemd-tjänsten `hornsten`), men med eget konto och egna nycklar i `/var/lib/private/hornsten/passbit.json`. Mobilen skriver `signal/<kod>/<plats>` i samma steg som tiden. Servern har kopior av `tjanst/`, `js/match.js`, `js/pussel.js` och `js/firebase-config.js`: ändras de, fråga David, kopiera dit, starta om bara `hornsten` och kontrollera att Bokis och kc-notify har samma processnummer. Logg: `journalctl -u hornsten`.
 - `js/notisnyckel.js`: tjänstens publika nyckel, tom stänger av notiserna.
@@ -37,6 +39,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `?regeltest` i adressen: testsida för specialreglerna. `node test/robot.mjs`: en robot spelar varianterna och räknar drag. `node test/regeltest-webb.test.cjs <port> <bildmapp>` provar sidan.
 - `node test/dimma.test.cjs <port>`: dimman följer biten som senast lades eller flyttades.
 - `node test/album.test.cjs <port> <bildmapp> [bredd]`: bitarna man vinner och hur bilden läggs. `node test/bildbitar.mjs` räknar ut hur bilderna delas.
+- `node test/adminlogik.test.js`: siffrorna till adminsidan.
 - `node test/notis.test.js`: notisernas innehåll. `node test/notiskedja.test.cjs <port>`: hela kedjan mot riktiga servern, kontrollera tjänstens logg efteråt.
 - `node test/guide.test.cjs <port> <bildmapp>`: guiden för hemskärmen.
 - `node test/ikoner.cjs <port>`: ritar ikonerna.
