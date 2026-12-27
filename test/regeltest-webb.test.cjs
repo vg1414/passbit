@@ -5,6 +5,7 @@ const assert = require('assert/strict'), { chromium } = require('./pw.cjs'), [, 
   const lage = () => s.evaluate(async () => (await import('/js/spel.js')).testlage()), bild = (n) => s.screenshot({ path: `${ut}/t-${n}.png` });
   const dold = async () => { for (let i = 0; (await lage()).titta; i++) { assert.ok(i < 200, 'Minnet räknar aldrig klart'); await s.waitForTimeout(100); } }; // tills Minnet har räknat ner
   async function los() {
+    while ((await lage()).slut) await s.waitForTimeout(50);
     for (const l of (await lage()).losning) {
       const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), w = Math.max(...l.celler.map((q) => q[0])) - x + 1, h = Math.max(...l.celler.map((q) => q[1])) - y + 1, vill = l.celler.map(([a, d]) => [a - x, d - y] + '').sort() + ''; let t;
       for (let i = 0; ; i++) { t = await lage(); if (t.bitar[l.bit].celler.map(String).sort() + '' === vill) break; assert.ok(i < 9); if (i === 4) await s.click('#vand'); else await s.mouse.click(t.ruta.x + t.mal[l.bit].x, t.ruta.y + t.mal[l.bit].y); }

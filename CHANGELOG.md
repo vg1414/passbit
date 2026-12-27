@@ -30,3 +30,7 @@
 - Matchen har fått en ny vy: en arena med varsin glasbit, och ronder där staplarna visar vem som var snabbast.
 - Matchkoden visas stort medan man väntar på en motståndare, så att man kan säga den i stället för att skicka en länk.
 - Segerögonblicket när en bana klaras är längre, och partiklarna kommer i två omgångar.
+- Nya pusselbitar faller ner i en rad i segerrutan och flyger in på sina platser i albumet.
+- Pusselbilderna: varje nivå ger bitar, och efter varje värld pusslar man ihop sexton bitar till en bild av nästa värld. Tio motiv.
+- Övergång mellan banor: bitarna faller bort och nästa bana kommer fram.
+- Flyttkoden för Resan har sju tecken.

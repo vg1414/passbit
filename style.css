@@ -85,8 +85,8 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 #tillAlbum { position: relative; margin-right: -10px; }
 #tillAlbum.nytt::after { content: ""; position: absolute; right: 7px; top: 7px; width: 10px; height: 10px; border-radius: 5px; background: var(--lime); }
 #album { height: 100dvh; min-height: 0; gap: 14px; } #albumInfo { line-height: 1.2; } #albumBild { position: absolute; inset: 0; width: 100%; height: 100%; }
-#albumRad { display: flex; justify-content: center; gap: 8px; }
-.bildruta { width: 58px; height: 58px; padding: 2px; border-radius: 13px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--linje); } .bildruta canvas { display: block; width: 54px; height: 54px; border-radius: 11px; }
+#albumRad { display: flex; gap: 8px; margin: 0 -20px; padding: 3px 20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; flex: none; } #albumRad::-webkit-scrollbar { display: none; }
+.bildruta { flex: none; width: 58px; height: 58px; padding: 2px; border-radius: 13px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--linje); } .bildruta canvas { display: block; width: 54px; height: 54px; border-radius: 11px; }
 .bildruta[aria-pressed=true] { box-shadow: 0 0 0 2px var(--lime); }
 
 #varldar { display: flex; gap: 8px; margin: 0 -20px; padding: 2px 20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; flex: none; }
@@ -148,6 +148,7 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 #hoppa { padding: 0 12px; font-size: 15px; }
 #geUpp { color: var(--svag); }
 .yta { flex: 1; min-height: 0; position: relative; } #plan { position: absolute; inset: 0; touch-action: none; }
+#klarExtra:empty { display: none; } .bitrad { display: block; width: 100%; height: 84px; }
 #klar.fest #klarText { font-size: 20px; animation: pop .7s .35s cubic-bezier(.2,1.5,.4,1) backwards; }
 @keyframes pop { from { opacity: 0; transform: scale(.55) translateY(12px); } }
 #klar { display: grid; gap: 10px; animation: in .4s .25s backwards; } #klarText { text-align: center; font-weight: 570; min-height: 24px; }

@@ -6,12 +6,18 @@ export const hoppade = () => minne.las('resa')?.hoppade || []; // specialnivåer
 export const arKlar = (n) => n <= klara() && !hoppade().includes(n);
 export function sparaKlar(n, hoppa) { minne.spara('resa', { klara: Math.max(klara(), n), hoppade: [...hoppade().filter((q) => q !== n), ...(hoppa ? [n] : [])] }); }
 
-// Var femte nivå (special och jätte) ger två bitar. Fyra sådana nivåer blir en bild med åtta bitar.
-export const gerBitar = (n) => n % 5 === 0;
-export const bildFor = (n) => Math.floor((n / 5 - 1) / 4);
-export const nivaerFor = (bild) => [1, 2, 3, 4].map((i) => (bild * 4 + i) * 5);
-export const vunna = (bild) => nivaerFor(bild).flatMap((n, i) => (arKlar(n) ? [i * 2, i * 2 + 1] : [])); // bitarnas nummer 0–7
-export const lagda = () => minne.las('bilder') || [];
-export const kanLaggas = (bild) => vunna(bild).length === 8 && !lagda().includes(bild);
+// Varje nivå ger en pusselbit, special- och jättenivån fyra. En värld blir en bild med sexton bitar, som visar nästa värld.
+export const BITAR = 16;
+export const bitarFor = (n) => { const l = ((n - 1) % 10) + 1; return l === 5 ? [4, 5, 6, 7] : l === 10 ? [12, 13, 14, 15] : [l < 5 ? l - 1 : l + 2]; }; // bitarnas nummer 0–15
+export const bildFor = (n) => Math.floor((n - 1) / 10);
+const nivaer = (bild) => Array.from({ length: 10 }, (_, i) => bild * 10 + 1 + i);
+export const vunna = (bild) => nivaer(bild).filter(arKlar).flatMap(bitarFor);
+export const saknas = (bild) => nivaer(bild).find((n) => !arKlar(n)); // nivån där nästa bit finns
+export const lagda = () => minne.las('varldsbilder') || [];
+export const kanLaggas = (bild) => vunna(bild).length === BITAR && !lagda().includes(bild);
 export const attLagga = () => MOTIV.findIndex((_, i) => kanLaggas(i)); // -1 om ingen bild väntar
-export const sparaLagd = (bild) => minne.spara('bilder', [...new Set([...lagda(), bild])]);
+export const sparaLagd = (bild) => minne.spara('varldsbilder', [...new Set([...lagda(), bild])]);
+// Bitar man har vunnit men inte sett landa i albumet än.
+export const osedda = (bild) => { const s = minne.las('seddaBitar')?.[bild] || []; return lagda().includes(bild) ? [] : vunna(bild).filter((i) => !s.includes(i)); };
+export const markeraSedda = (bild) => minne.spara('seddaBitar', { ...minne.las('seddaBitar'), [bild]: vunna(bild) });
+export const nagotNytt = () => attLagga() >= 0 || MOTIV.some((_, i) => osedda(i).length > 0);

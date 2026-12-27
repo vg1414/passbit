@@ -57,14 +57,14 @@ $('dagens').onclick = () => {
     return { text: ms < GAVUPP ? `Dagens bana klar på ${klocka(ms)}` : 'Så här kunde den läggas. Ny bana i morgon.', knappar: [...(Topp.PA ? [['Topplista', () => visa('topp')]] : []), ['Klar', () => visa('sjalv')]] };
   } });
 };
-Album.koppla((bana) => { bakat = () => visa('album'); starta(bana); });
+Album.koppla((bana) => { bakat = () => visa('album'); starta(bana); }, (v) => Karta.resTill(v));
 Karta.koppla((bana) => { bakat = () => visa('resa'); starta(bana); });
 function traning(niva) {
   bakat = () => visa('sjalv');
   starta({ fro: 't' + Date.now() + Math.random(), niva, rubrik: NIVAER[niva].namn, spara: null, klar(ms) {
     const rek = minne.las('rekord') || {}, nytt = ms < GAVUPP && !(rek[niva] <= ms);
     if (nytt) { rek[niva] = ms; minne.spara('rekord', rek); }
-    return { text: ms >= GAVUPP ? 'Så här kunde den läggas' : nytt ? 'Nytt rekord!' : `Rekord ${klocka(rek[niva])}`, knappar: [['Ny bana', () => traning(niva)], ['Tillbaka', () => visa('sjalv')]] };
+    return { text: ms >= GAVUPP ? 'Så här kunde den läggas' : nytt ? 'Nytt rekord!' : `Rekord ${klocka(rek[niva])}`, knappar: [['Ny bana', () => traning(niva), true], ['Tillbaka', () => visa('sjalv')]] };
   } });
 }
 
@@ -122,7 +122,7 @@ function rond(kod, m, plats, r) {
     Nat.sparaTid(kod, plats, r, ms).catch(() => notis('Tiden är sparad här och skickas när nätet är tillbaka'));
     const nu = senaste || m, s = stallning(nu, plats, { ...Nat.osant(kod), [r]: ms }), x = s.ronder[r], namn = s.andra || 'Motståndaren';
     const text = !x.klar ? `${namn} har inte spelat ronden än` : `${namn}: ${klocka(x.andra)}. ` + (x.vann > 0 ? 'Du tog ronden!' : x.vann < 0 ? `Ronden går till ${namn}.` : 'Lika!');
-    return { text, knappar: [...(s.nasta >= 0 ? [['Nästa rond', () => rond(kod, nu, plats, s.nasta)]] : []), ['Till matchen', () => oppnaMatch(kod)]] };
+    return { text, knappar: [...(s.nasta >= 0 ? [['Nästa rond', () => rond(kod, nu, plats, s.nasta), true]] : []), ['Till matchen', () => oppnaMatch(kod)]] };
   } });
 }
 

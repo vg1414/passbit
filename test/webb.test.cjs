@@ -8,6 +8,7 @@ const [, , port, ut, bredd = '375'] = process.argv, url = `http://localhost:${po
   const bild = async (s, n) => { assert.ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'skrollar i sidled: ' + n); await s.screenshot({ path: `${ut}/${n}-${bredd}.png` }); };
   const lage = (s) => s.evaluate(async () => (await import('/js/spel.js')).testlage());
   async function los(s, halv) { // roterar, vänder och drar varje bit till sin plats med musen
+    while ((await lage(s)).slut) await s.waitForTimeout(50);
     const { losning } = await lage(s);
     for (const l of halv ? losning.slice(0, 2) : losning) {
       const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), vill = l.celler.map(([a, d]) => [a - x, d - y] + '').sort() + '';

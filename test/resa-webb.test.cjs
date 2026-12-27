@@ -14,7 +14,7 @@ const [, , port, ut, bredd = '375'] = process.argv;
     const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), w = Math.max(...l.celler.map((q) => q[0])) - x + 1, h = Math.max(...l.celler.map((q) => q[1])) - y + 1, m = t.mal[bit];
     await s.mouse.move(t.ruta.x + m.x, t.ruta.y + m.y); await s.mouse.down(); await s.mouse.move(t.ruta.x + t.g.x + (x + w / 2 + 0.1) * t.g.r, t.ruta.y + t.g.y + (y + h / 2) * t.g.r, { steps: 3 }); await s.mouse.up();
   }
-  const vanta = async () => { while ((await lage()).titta) await s.waitForTimeout(150); };
+  const vanta = async () => { while (await lage().then((q) => q.titta || q.slut)) await s.waitForTimeout(150); };
   async function los(max = 99) {
     await vanta();
     let n = 0;
@@ -40,13 +40,13 @@ const [, , port, ut, bredd = '375'] = process.argv;
   // Hoppa över en specialnivå och ta den senare.
   await klara(44); await karta(); await s.click('#resaSpela'); await s.click('#hoppa'); assert.equal(await s.locator('#spelRubrik').textContent(), 'Nivå 46'); assert.ok(await s.locator('#hoppa').isHidden(), 'vanliga nivåer går inte att hoppa över');
   await karta(); assert.equal(await s.locator('#resaInfo').textContent(), 'Värld 5 · 4 av 10 klara'); await bild('hoppad'); assert.deepEqual(await s.evaluate(() => JSON.parse(localStorage['pb-resa'])), { klara: 45, hoppade: [45] });
-  await tryckNiva(45); assert.equal(await s.locator('#spelRubrik').textContent(), 'Nivå 45'); await los(); assert.match(await s.locator('#klarText').textContent(), /två pusselbitar/); await karta(); assert.equal(await s.locator('#resaInfo').textContent(), 'Värld 5 · 5 av 10 klara'); assert.equal((await s.evaluate(() => JSON.parse(localStorage['pb-resa']))).klara, 45);
+  await tryckNiva(45); assert.equal(await s.locator('#spelRubrik').textContent(), 'Nivå 45'); await los(); assert.match(await s.locator('#klarText').textContent(), /fyra pusselbitar/); await karta(); assert.equal(await s.locator('#resaInfo').textContent(), 'Värld 5 · 5 av 10 klara'); assert.equal((await s.evaluate(() => JSON.parse(localStorage['pb-resa']))).klara, 45);
   { // kartknappen: mitt i en nivå, och bitarna ligger kvar när man kommer tillbaka
     await klara(7); await karta(); await s.click('#resaSpela'); await los(1); await bild('kartknapp'); await s.click('#tillKarta'); await s.locator('text=Spela nivå 8').waitFor(); await s.click('#resaSpela'); assert.equal((await lage()).bitar.filter((q) => q.pos).length, 1); await s.click('#spelBak'); await s.click('#resa .ikon'); await s.click('#nivaer button >> nth=0'); assert.ok(await s.locator('#tillKarta').isHidden(), 'ingen karta i träningen');
   }
   { // flytta Resan till en annan enhet
-    await s.evaluate(() => { localStorage.setItem('pb-resa', '{"klara":26,"hoppade":[15]}'); localStorage.setItem('pb-bilder', '[0]'); }); await karta(); await s.click('#flytta'); const kod = await s.locator('#flyttKod').textContent(); await s.waitForTimeout(450); await bild('flytt');
-    await s.evaluate(() => { localStorage.setItem('pb-resa', '{"klara":1}'); localStorage.removeItem('pb-bilder'); }); await karta(); await s.click('#flytta'); await s.fill('#flyttIn', 'AAAAAA'); await s.click('#flyttHamta'); assert.match(await s.locator('#flyttInfo').textContent(), /stämmer inte/); await s.fill('#flyttIn', kod.toLowerCase()); await s.click('#flyttHamta'); await s.locator('text=Spela nivå 27').waitFor(); assert.deepEqual(await s.evaluate(() => [JSON.parse(localStorage['pb-resa']), localStorage['pb-bilder']]), [{ klara: 26, hoppade: [15] }, '[0]']); await s.evaluate(() => localStorage.removeItem('pb-bilder'));
+    await s.evaluate(() => { localStorage.setItem('pb-resa', '{"klara":26,"hoppade":[15]}'); localStorage.setItem('pb-varldsbilder', '[0]'); }); await karta(); await s.click('#flytta'); const kod = await s.locator('#flyttKod').textContent(); await s.waitForTimeout(450); await bild('flytt');
+    await s.evaluate(() => { localStorage.setItem('pb-resa', '{"klara":1}'); localStorage.removeItem('pb-varldsbilder'); }); await karta(); await s.click('#flytta'); await s.fill('#flyttIn', 'AAAAAAA'); await s.click('#flyttHamta'); assert.match(await s.locator('#flyttInfo').textContent(), /stämmer inte/); await s.fill('#flyttIn', kod.toLowerCase()); await s.click('#flyttHamta'); await s.locator('text=Spela nivå 27').waitFor(); assert.deepEqual(await s.evaluate(() => [JSON.parse(localStorage['pb-resa']), localStorage['pb-varldsbilder']]), [{ klara: 26, hoppade: [15] }, '[0]']); await s.evaluate(() => localStorage.removeItem('pb-varldsbilder'));
   }
   // Ledtrådar: tre stycken, sedan slut, och ny dag ger en till.
   await s.evaluate(() => localStorage.removeItem('pb-tips')); await klara(59); await karta(); await s.click('#resaSpela'); await los(1); for (let i = 0; i < 3; i++) await s.click('#tips'); assert.ok(await s.locator('#tips').isDisabled()); assert.equal((await lage()).bitar.filter((q) => q.fast).length, 3);
