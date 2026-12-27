@@ -4,8 +4,9 @@
 const M = {
   tur: [5, 1, 'Alex', [41000, 63000], [52000, 58000, 47000]], tur2: [3, 0, 'Farmor Gun', [], [31000]], vantar: [5, 2, 'Elis', [81000, 70000, 99000, 120000, 64000], [90000, 60000, 101000]],
   sokes: [3, 3, null, [41000], []], vann: [3, 1, 'Maja', [41000, 30000, 50000], [52000, 28000, 61000]], forlust: [7, 1, 'Maximiliana W', [41000, 30000, 50000, 41000, 30000, 50000, 60000], [32000, 28000, 61000, 32000, 28000, 61000, 40000]],
+  revansch: [3, 0, 'Noa', [41000, 30000, 50000], [32000, 28000, 61000]], klar: [3, 0, null, [41000, 30000, 50000], []],
 }, q = new URLSearchParams(location.search), vilka = (q.get('m') || Object.keys(M).join()).split(','), matcher = {}, mina = {};
 q.delete('m'); sessionStorage.uid = 'jag'; localStorage.getItem('pb-namn') || localStorage.setItem('pb-namn', '"Kim"');
-vilka.forEach((k, i) => { const [antal, niva, andra, a, b] = M[k], kod = 'ABCDE' + 'FGHJKLMNP'[i]; matcher[kod] = { info: { fro: 'demo' + i, niva, antal, skapad: 1 }, spelare: { 0: { uid: 'jag', namn: 'Kim' }, ...(andra && { 1: { uid: 'u' + i, namn: andra } }) }, tider: { 0: { ...a }, 1: { ...b } } }; mina[kod] = 99 - i; });
+vilka.forEach((k, i) => { const [antal, niva, andra, a, b] = M[k], kod = 'ABCDE' + 'FGHJKLMNP'[i]; matcher[kod] = { info: { fro: 'demo' + i, niva, antal, skapad: 1 }, spelare: { 0: { uid: 'jag', namn: 'Kim' }, ...(andra && { 1: { uid: 'u' + i, namn: andra } }) }, tider: { 0: { ...a }, 1: { ...b } }, ...(k === 'revansch' && { revansch: 'ZZZZZZ' }) }; mina[kod] = 99 - i; });
 localStorage.setItem('latsas', JSON.stringify({ matcher, mina: { jag: mina } })); location.replace('../?testnat' + (q.size ? '&' + q : ''));
 </script>

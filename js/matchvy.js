@@ -11,18 +11,16 @@ let ruta = 0;
 export const slutaArena = () => cancelAnimationFrame(ruta);
 
 function bild(b, h, rita) { const c = document.createElement('canvas'), x = duk(c, b, h); rita(x); return { c, b, h }; }
-export function krona(x, a, b, s) { x.save(); x.translate(a, b); x.fillStyle = '#ffd978'; x.shadowColor = 'rgba(255,205,90,.9)'; x.shadowBlur = 26; x.lineJoin = 'round'; x.beginPath(); [[-1, 0.62], [-1.08, -0.45], [-0.5, 0.05], [0, -0.75], [0.5, 0.05], [1.08, -0.45], [1, 0.62]].forEach(([i, j], n) => (n ? x.lineTo(i * s, j * s) : x.moveTo(i * s, j * s))); x.closePath(); x.fill(); x.restore(); }
+function krona(x, a, b, s) { x.save(); x.translate(a, b); x.fillStyle = '#ffd978'; x.shadowColor = 'rgba(255,205,90,.9)'; x.shadowBlur = 26; x.lineJoin = 'round'; x.beginPath(); [[-1, 0.62], [-1.08, -0.45], [-0.5, 0.05], [0, -0.75], [0.5, 0.05], [1.08, -0.45], [1, 0.62]].forEach(([i, j], n) => (n ? x.lineTo(i * s, j * s) : x.moveTo(i * s, j * s))); x.closePath(); x.fill(); x.restore(); }
 
-// Två halvor med en sned skarv av ljus. Används även av korten på startsidan.
-export function arenabotten(q, W, H) {
-  const topp = W * 0.57, bas = W * 0.43, halva = (vanster, a, b) => { const g = q.createLinearGradient(vanster ? 0 : W, 0, W / 2, H); g.addColorStop(0, a); g.addColorStop(1, b); q.fillStyle = g; q.beginPath(); if (vanster) { q.moveTo(0, 0); q.lineTo(topp, 0); q.lineTo(bas, H); q.lineTo(0, H); } else { q.moveTo(W, 0); q.lineTo(topp, 0); q.lineTo(bas, H); q.lineTo(W, H); } q.closePath(); q.save(); q.clip(); q.fillRect(0, 0, W, H); q.translate(W / 2, H / 2); q.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 18; i++) { q.rotate(Math.PI / 9); q.beginPath(); q.moveTo(0, 0); q.lineTo(W, -W * 0.055); q.lineTo(W, W * 0.055); q.fill(); } q.restore(); };
-  halva(true, '#7fae3f', '#1f4a3a'); halva(false, '#d0588f', '#4a2450');
-  q.save(); q.strokeStyle = 'rgba(255,255,255,.75)'; q.lineWidth = 2; q.shadowColor = '#fff'; q.shadowBlur = 34; q.beginPath(); q.moveTo(topp, -4); q.lineTo(bas, H + 4); q.stroke(); q.stroke(); q.restore();
-  const g = q.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, W * 0.32); g.addColorStop(0, 'rgba(8,16,16,.62)'); g.addColorStop(1, 'rgba(8,16,16,0)'); q.fillStyle = g; q.fillRect(0, 0, W, H);
-}
 function spelaArena(c, { jag, andra, vann, slut }) {
   const W = c.clientWidth, H = c.clientHeight; if (!W) return; const x = duk(c, W, H), py = H * 0.4;
-  const botten = bild(W, H, (q) => arenabotten(q, W, H));
+  const botten = bild(W, H, (q) => { // två halvor med en sned skarv av ljus
+    const topp = W * 0.57, bas = W * 0.43, halva = (vanster, a, b) => { const g = q.createLinearGradient(vanster ? 0 : W, 0, W / 2, H); g.addColorStop(0, a); g.addColorStop(1, b); q.fillStyle = g; q.beginPath(); if (vanster) { q.moveTo(0, 0); q.lineTo(topp, 0); q.lineTo(bas, H); q.lineTo(0, H); } else { q.moveTo(W, 0); q.lineTo(topp, 0); q.lineTo(bas, H); q.lineTo(W, H); } q.closePath(); q.save(); q.clip(); q.fillRect(0, 0, W, H); q.translate(W / 2, H / 2); q.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 18; i++) { q.rotate(Math.PI / 9); q.beginPath(); q.moveTo(0, 0); q.lineTo(W, -W * 0.055); q.lineTo(W, W * 0.055); q.fill(); } q.restore(); };
+    halva(true, '#7fae3f', '#1f4a3a'); halva(false, '#d0588f', '#4a2450');
+    q.save(); q.strokeStyle = 'rgba(255,255,255,.75)'; q.lineWidth = 2; q.shadowColor = '#fff'; q.shadowBlur = 34; q.beginPath(); q.moveTo(topp, -4); q.lineTo(bas, H + 4); q.stroke(); q.stroke(); q.restore();
+    const g = q.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, W * 0.32); g.addColorStop(0, 'rgba(8,16,16,.62)'); g.addColorStop(1, 'rgba(8,16,16,0)'); q.fillStyle = g; q.fillRect(0, 0, W, H);
+  });
   const spelare = [[jag, 0, -1, 0.17], [andra, 1, 1, 0.83]].map(([namn, farg, h, a]) => { if (!namn) return { h, a, tom: true }; const f = figur(namn), [b, d] = matt(f), r = 62 / Math.max(b, d, 2.6); return { h, a, vinst: slut && vann === -h, s: bild((b + 2) * r, (d + 2) * r, (q) => { q.translate(r, r); if (h > 0) { q.translate(b * r, 0); q.scale(-1, 1); } ritaBit(q, f, r, farg); }) }; });
   const korn = Array.from({ length: 16 }, (_, i) => ({ y: Math.random(), f: Math.random() * 6, v: 0.05 + Math.random() * 0.07, r: 0.8 + Math.random() * 1.7, i })), t0 = performance.now(); let forra = 0;
   function rita(t) {

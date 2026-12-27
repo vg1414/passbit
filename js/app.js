@@ -166,8 +166,8 @@ async function foljMatcher() {
 }
 function slutaFolja() { slutaLista.forEach((f) => f()); slutaLista = []; }
 function ritaLista(n) {
-  const rader = Object.keys(mina).map((kod) => { const m = lagen[kod], plats = Nat.minPlats(m, n.uid), s = plats === undefined ? null : stallning(m, plats, Nat.osant(kod)); return s && { kod, s, jag: m.spelare[plats].namn, pagar: s.nasta >= 0 && !!minne.las(`pagar-${kod}-${s.nasta}`) }; }).filter(Boolean);
-  rader.sort((a, b) => (b.s.nasta >= 0) - (a.s.nasta >= 0) || a.s.slut - b.s.slut || mina[b.kod] - mina[a.kod]);
+  const rader = Object.keys(mina).map((kod) => { const m = lagen[kod], plats = Nat.minPlats(m, n.uid), s = plats === undefined ? null : stallning(m, plats, Nat.osant(kod)); return s && { kod, s, pagar: s.nasta >= 0 && !!minne.las(`pagar-${kod}-${s.nasta}`), revansch: s.slut && m.revansch && !mina[m.revansch] }; }).filter(Boolean);
+  rader.sort((a, b) => (b.s.nasta >= 0) - (a.s.nasta >= 0) || !!b.revansch - !!a.revansch || a.s.slut - b.s.slut || mina[b.kod] - mina[a.kod]);
   ritaMatchkort(rader, { oppna: oppnaMatch, bort(kod) {
     const d = el('div', 'knappar'); d.append(el('h3', '', 'Ta bort matchen?'), el('p', 'info', 'Den försvinner bara ur din lista.'), knapp('Ta bort', 'knapp ljus', () => { stangArk(); n.skriv({ [`mina/${n.uid}/${kod}`]: null }).catch((e) => notis(fel(e))); }), knapp('Avbryt', 'knapp', stangArk)); oppnaArk(d);
   } });
