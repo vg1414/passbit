@@ -24,7 +24,7 @@ export function starta(bana) {
   p.dis = new Map(); p.sedda = null; p.minne = pussel.minne || 0; visaForst(); lattaDimman();
   vald = -1; dra = tryck = vrid = los = null; forraTryck = { i: -1, tid: 0 };
   $('spelRubrik').textContent = bana.rubrik; $('klar').hidden = true; $('verktyg').hidden = false;
-  $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('vand').hidden = !!bana.motiv; $('tips').hidden = !bana.tips; $('hoppa').hidden = !bana.hoppa; $('hoppa').onclick = bana.hoppa || null; $('tom').textContent = bana.lugn ? 'Töm' : 'Töm formen'; ritaTips();
+  $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('vand').hidden = !!bana.motiv; $('tips').hidden = !bana.tips; $('tillKarta').hidden = !bana.karta; $('tillKarta').onclick = bana.karta || null; $('hoppa').hidden = !bana.hoppa; $('hoppa').onclick = bana.hoppa || null; $('tom').textContent = bana.lugn ? 'Töm' : 'Töm formen'; ritaTips();
   $('regelrad').hidden = !bana.regelrad; $('regelrad').textContent = bana.regelrad || '';
   visa('spel'); mata(); efter(); tick();
 }

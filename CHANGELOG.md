@@ -22,3 +22,4 @@
 - Spela själv har fått nya kort: Resan visar världen man är i, Dagens bana ett kalenderblad och träningen sina bitar.
 - Resan kan flyttas till en annan enhet med en kod på sex tecken, till exempel från Safari till appen på hemskärmen.
 - Startsidan: Spela själv ligger först, och knapparna har fått egna illustrationer. Topplistan har en liten prispall.
+- Kartan i Resan har fått en egen knapp uppe till höger i varje nivå.

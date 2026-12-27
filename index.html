@@ -50,7 +50,7 @@
 
 <main id="sjalv" class="vy" hidden>
   <header><button class="ikon" data-till="start" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Spela själv</h2></header>
-  <button class="kort" data-till="resa"><canvas id="kortResa" aria-hidden="true"></canvas><span class="korttext"><b>Resan</b><small id="resaText"></small><span id="resaSteg" aria-hidden="true"></span></span></button>
+  <button class="kort" data-till="resa"><canvas id="kortResa" aria-hidden="true"></canvas><span class="korttext"><b>Resan</b><small id="resaText"></small><span id="resaSteg" aria-hidden="true"></span></span><span class="kartmarke"><svg aria-hidden="true"><use href="#i-karta"/></svg>Karta</span></button>
   <button id="dagens" class="kort dagkort"><canvas id="kortDag" aria-hidden="true"></canvas><span class="korttext"><b>Dagens bana</b><small id="dagText"></small><em id="dagSvit" hidden></em></span></button>
   <button id="tillTopp" class="kort toppkort" data-till="topp" hidden><canvas id="kortTopp" aria-hidden="true"></canvas><b>Topplista</b></button>
   <h4>Träna</h4>
@@ -117,7 +117,7 @@
 </main>
 
 <main id="spel" class="vy" hidden>
-  <div class="topp"><button class="ikon" id="spelBak" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><span id="spelRubrik"></span><span id="klocka"></span><button id="hoppa" class="lank" hidden>Hoppa över</button><button class="ikon" id="geUpp" aria-label="Visa lösningen"><svg><use href="#i-flagga"/></svg></button></div>
+  <div class="topp"><button class="ikon" id="spelBak" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><span id="spelRubrik"></span><span id="klocka"></span><button id="hoppa" class="lank" hidden>Hoppa över</button><button id="tillKarta" class="ikon" aria-label="Visa kartan" hidden><svg><use href="#i-karta"/></svg></button><button class="ikon" id="geUpp" aria-label="Visa lösningen"><svg><use href="#i-flagga"/></svg></button></div>
   <p id="regelrad" class="info mitt" hidden></p>
   <div class="yta"><canvas id="plan" aria-label="Pusslet"></canvas></div>
   <div class="botten">
@@ -176,6 +176,7 @@
   <symbol id="i-brev" viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 5.700 7.500-5.700"/></symbol>
   <symbol id="i-las" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
   <symbol id="i-skicka" viewBox="0 0 24 24"><path d="M20.500 3.500L3.500 10.500l6.500 3 3 6.500zM10 13.500l4.500-4.500"/></symbol>
+  <symbol id="i-karta" viewBox="0 0 24 24"><path d="M3.500 6.500l5.500-2.500 6 2.500 5.500-2.500v13.500l-5.500 2.500-6-2.500-5.500 2.500zM9 4v13.500M15 6.500V20"/></symbol>
   <symbol id="i-bak" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-bit" viewBox="0 0 24 24"><path d="M4 8h4.200a2.300 2.300 0 1 1 4.100 0H16v4a2.300 2.300 0 1 1 0 4.300V20H4v-4.200a2.200 2.200 0 1 0 0-3.900z"/></symbol>
   <symbol id="i-lampa" viewBox="0 0 24 24"><path d="M9 17h6M10 20.500h4M8.500 14.500a6 6 0 1 1 7 0c-.7.6-1 1.300-1 2.500h-5c0-1.200-.3-1.900-1-2.500z"/></symbol>
