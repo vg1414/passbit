@@ -7,6 +7,7 @@ import * as Notis from './notis.js';
 import * as Topp from './topplista.js';
 import './guide.js';
 import * as Karta from './karta.js';
+import * as Album from './album.js';
 import { duk, ritaMotiv } from './glas.js';
 import { stilla } from './effekter.js';
 import { notis, oppnaArk, stangArk, visa } from './skal.js';
@@ -52,6 +53,7 @@ $('dagens').onclick = () => {
     return { text: ms < GAVUPP ? `Dagens bana klar på ${klocka(ms)}` : 'Så här kunde den läggas. Ny bana i morgon.', knappar: [...(Topp.PA ? [['Topplista', () => visa('topp')]] : []), ['Klar', () => visa('sjalv')]] };
   } });
 };
+Album.koppla((bana) => { bakat = () => visa('album'); starta(bana); });
 Karta.koppla((bana) => { bakat = () => visa('resa'); starta(bana); });
 function traning(niva) {
   bakat = () => visa('sjalv');
@@ -182,7 +184,7 @@ addEventListener('vy', ({ detail: vy }) => {
   if (vy !== 'match' && vy !== 'spel') { slutaMatch?.(); slutaMatch = null; oppen = null; }
   if (vy === 'start') { ritaHjalte(); foljMatcher(); } else slutaFolja();
   Topp.slutaTopp(); if (vy === 'topp') Topp.ritaTopp();
-  Karta.byt(vy);
+  Karta.byt(vy); Album.slutaAlbum(); if (vy === 'album') Album.ritaAlbum();
   if (vy === 'sjalv') ritaSjalv();
   if (vy === 'match' || vy === 'ny') Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy === 'ny') $('namn').value = minne.las('namn') || '';

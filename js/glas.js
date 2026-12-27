@@ -167,3 +167,10 @@ export function ritaNitar(ctx, celler, s, storlek = 1) {
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(a, d + q * 0.03, q * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = m; ctx.beginPath(); ctx.arc(a, d, q * 0.12, 0, 7); ctx.fill();
   }
 }
+// En pusselbit med motiv. ur = bitens plats i bilden, som är 6 x 6 rutor.
+export function ritaMotivbit(ctx, celler, r, bild, ur, lyft) {
+  const v = bitKant(celler, r), q = ctx.getTransform().a;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = r * 0.25 * q; ctx.shadowOffsetY = r * 0.08 * q; ctx.fillStyle = '#1a2422'; ctx.fill(v); ctx.restore();
+  ctx.save(); ctx.clip(v); ctx.drawImage(bild, -ur[0] * r, -ur[1] * r, 6 * r, 6 * r); ctx.restore();
+  ctx.save(); ctx.strokeStyle = lyft ? '#fff' : 'rgba(255,255,255,.5)'; ctx.lineWidth = lyft ? Math.max(1.5, r * 0.07) : Math.max(0.8, r * 0.035); ctx.stroke(v); ctx.restore();
+}

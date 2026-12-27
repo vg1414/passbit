@@ -1,5 +1,5 @@
 // Skapar banorna. Samma frö ger alltid exakt samma bana, på alla mobiler. Ren logik utan skärm.
-const FORMER = [
+export const FORMER = [
   'xxx', 'xx/x.', // 3 rutor
   'xxxx', 'xxx/x..', 'xxx/.x.', 'xx./.xx', 'xx/xx', // 4 rutor
   'xx/xx/x.', 'xxxx/x...', 'xxxx/.x..', 'xxx./..xx', 'xxx/x../x..', 'xx./.xx/..x', 'xxx/.x./.x.', 'x.x/xxx', 'xx./.xx/.x.', // 5 rutor

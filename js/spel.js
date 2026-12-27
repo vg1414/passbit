@@ -1,6 +1,6 @@
 // Själva pusslandet: en duk med formen överst och bitarna under. Bitarna glider mjukt mot sina mål.
 import { $, GAVUPP, klocka, knapp, minne } from './bas.js';
-import { duk, ritaBit, ritaDis, ritaForm, ritaNitar, ritaSkimmer } from './glas.js';
+import { duk, ritaBit, ritaDis, ritaForm, ritaMotivbit, ritaNitar, ritaSkimmer } from './glas.js';
 import { matt, rotera, skapaPussel, vand } from './pussel.js';
 import { synligt } from './resa.js';
 import { splitter, stilla } from './effekter.js';
@@ -16,13 +16,13 @@ export function starta(bana) {
   const pussel = bana.pussel || skapaPussel(bana.fro, bana.niva), sparat = bana.spara && minne.las('pagar-' + bana.spara);
   p = { ...bana, form: pussel.form, losning: pussel.losning, full: new Set(pussel.form.map(String)), start: sparat?.start || Date.now(), slut: 0,
     bitar: pussel.bitar.map((b, i) => ({ celler: sparat?.lagen?.[i]?.celler || b.celler, pos: ((!pussel.minne || sparat?.lagen?.[i]?.fast) && sparat?.lagen?.[i]?.pos) || null, // Minnet börjar om, annars kunde man titta igen gratis
-      fast: !!sparat?.lagen?.[i]?.fast, farg: b.farg, vink: 0, speg: 1 })),
+      fast: !!sparat?.lagen?.[i]?.fast, farg: b.farg, ur: b.ur, vink: 0, speg: 1 })),
     dimma: pussel.dimma || null, ordn: sparat?.ordn || [] };
   p.kol = p.bitar.length > 6 ? 4 : 3;
   p.dis = new Map(); p.sedda = null; p.minne = pussel.minne || 0; visaForst(); lattaDimman();
   vald = -1; dra = tryck = vrid = los = null;
   $('spelRubrik').textContent = bana.rubrik; $('klar').hidden = true; $('verktyg').hidden = false;
-  $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('tips').hidden = !bana.tips; $('hoppa').hidden = !bana.hoppa; $('hoppa').onclick = bana.hoppa || null; $('tom').textContent = bana.lugn ? 'Töm' : 'Töm formen'; ritaTips();
+  $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('vand').hidden = !!bana.motiv; $('tips').hidden = !bana.tips; $('hoppa').hidden = !bana.hoppa; $('hoppa').onclick = bana.hoppa || null; $('tom').textContent = bana.lugn ? 'Töm' : 'Töm formen'; ritaTips();
   $('regelrad').hidden = !bana.regelrad; $('regelrad').textContent = bana.regelrad || '';
   visa('spel'); mata(); efter(); tick();
 }
@@ -83,13 +83,13 @@ function narmaste(i) { // närmaste plats där biten får ligga, högst tre fjä
 function rita() { if (!igang) { igang = true; forra = performance.now(); requestAnimationFrame(steg); } }
 function steg(nu) {
   igang = false; if (!p || !g || $('spel').hidden) return;
-  const k = stilla ? 1 : 1 - Math.exp(-Math.min(0.05, (nu - forra) / 1000) * 20); let ror = !!dra; forra = nu;
+  const k = stilla ? 1 : 1 - Math.exp(-Math.min(0.05, Math.max(0, (nu - forra) / 1000)) * 20); let ror = !!dra; forra = nu;
   ctx.clearRect(0, 0, W, H);
   ctx.save(); ctx.translate(g.x, g.y); ritaForm(ctx, p.form, g.r);
   if (p.sedda && ritaDimma(k)) ror = true;
   if (dra?.plats && !(p.sedda && p.bitar[dra.i].celler.some(([a, d]) => !p.sedda.has(String([a + dra.plats[0], d + dra.plats[1]]))))) { // i dimman avslöjas inget i förväg
     // visar var biten hamnar om man släpper
-    const b = p.bitar[dra.i]; ctx.translate(dra.plats[0] * g.r, dra.plats[1] * g.r); ctx.globalAlpha = 0.38; ritaBit(ctx, b.celler, g.r, b.farg);
+    const b = p.bitar[dra.i]; ctx.translate(dra.plats[0] * g.r, dra.plats[1] * g.r); ctx.globalAlpha = 0.38; ritaEn(b, g.r);
   }
   ctx.restore();
   if (vald >= 0 && !p.bitar[vald].pos && dra?.i !== vald && !p.slut) {
@@ -104,7 +104,7 @@ function steg(nu) {
     }
     ctx.save(); ctx.translate(b.x, b.y); ctx.scale(Math.abs(b.speg) < 0.03 ? 0.03 : b.speg, 1); ctx.rotate(b.vink); ctx.translate(-w / 2 * b.s, -h / 2 * b.s);
     if ((p.slut || p.titta) && !b.pos) ctx.globalAlpha = 0.35;
-    ritaBit(ctx, b.celler, b.s, b.farg, { lage: dra?.i === i && dra.flyttat ? 'lyft' : 'lagd' });
+    ritaEn(b, b.s, dra?.i === i && dra.flyttat);
     if (b.fast && !p.slut && b.s > g.r * 0.9) ritaNitar(ctx, b.celler, b.s);
     if (p.slut && b.pos && nu - p.slutNu < 2400 && !stilla) { ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu) / 1000); ror = true; }
     ctx.restore();
@@ -135,7 +135,10 @@ $('tips').onclick = () => {
   if (fylld()) klart(tid());
 };
 
+const ritaEn = (b, s, lyft) => (p.motiv ? ritaMotivbit(ctx, b.celler, s, p.motiv, b.ur, lyft) : ritaBit(ctx, b.celler, s, b.farg, { lage: lyft ? 'lyft' : 'lagd' })); // pusselbilder har motiv i stället för glas
+
 function snurra(i, satt) {
+  if (p.motiv) return; // bilden visar redan vad som är upp
   const b = p.bitar[i]; b.celler = satt(b.celler); if (dra?.i !== i) b.pos = null;
   if (satt === vand) b.speg = -1; else b.vink = -Math.PI / 2;
   if (dra?.i === i) dra.plats = narmaste(i);
@@ -155,6 +158,7 @@ const punkt = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - 
 // tryck = fingret som håller biten, vrid = det andra fingret, los = ett finger som landade bredvid alla bitar.
 const vinkel = () => Math.atan2(vrid.y - tryck.ny, vrid.x - tryck.nx);
 function borjaVrid(id, x, y) {
+  if (p.motiv) return;
   if (!dra) {
     const mitt = traff((x + tryck.nx) / 2, (y + tryck.ny) / 2); if (mitt >= 0) tryck.i = mitt; // biten mellan fingrarna
     if (tryck.i < 0) { tryck = null; return; }

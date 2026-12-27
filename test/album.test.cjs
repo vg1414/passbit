@@ -1,0 +1,21 @@
+// Pusselbilderna: man vinner bitar, överhoppade nivåer saknas, och bilden går att lägga. Kör: node test/album.test.cjs <port> <bildmapp> [bredd]
+const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core'), [, , port, ut, bredd = '360'] = process.argv;
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await b.newPage({ viewport: { width: +bredd, height: +bredd > 600 ? 850 : 667 } }), fel = [], url = `http://localhost:${port}/?testnat`; s.on('pageerror', (e) => fel.push(e.stack)); s.on('console', (m) => m.type() === 'error' && fel.push(m.text()));
+  const lage = () => s.evaluate(async () => (await import('/js/spel.js')).testlage()), resa = (v) => s.evaluate((v) => { localStorage.setItem('pb-resa', JSON.stringify(v)); localStorage.setItem('pb-regler', '["roran","sten","minne","dimma"]'); }, v), bild = (n) => s.screenshot({ path: `${ut}/album-${n}-${bredd}.png` });
+  const karta = async () => { await s.goto(url); await s.click('[data-till=sjalv]'); await s.click('[data-till=resa]'); }, info = () => s.locator('#albumInfo').textContent();
+  await s.goto(url); await resa({ klara: 9 }); await karta(); await s.click('#tillAlbum'); assert.equal(await info(), '2 av 8 bitar. Två till på nivå 10.'); await bild('tva'); assert.ok(await s.locator('#albumLagg').isHidden());
+  await resa({ klara: 18, hoppade: [5] }); await karta(); await s.click('#tillAlbum'); assert.equal(await info(), '4 av 8 bitar. Två till på nivå 5.', 'överhoppad nivå ger inga bitar');
+  // Klara nivå 20 med ledtrådar: bilden blir komplett.
+  await resa({ klara: 19 }); await s.evaluate(() => localStorage.setItem('pb-tips', JSON.stringify({ antal: 9, datum: '2999-01-01' }))); await karta(); assert.ok(!(await s.locator('#tillAlbum').getAttribute('class')).includes('nytt')); await s.click('#resaSpela'); while (await s.locator('#klar').isHidden()) await s.click('#tips');
+  assert.match(await s.locator('#klarText').textContent(), /Djupet är klar! Du har alla bitar/); await bild('vann'); await s.click('text=Lägg pusslet'); await s.locator('#albumLagg').waitFor(); await bild('alla'); await s.click('#albumLagg'); assert.ok(await s.locator('#vand').isHidden());
+  const t = await lage(); await s.mouse.click(t.ruta.x + t.mal[0].x, t.ruta.y + t.mal[0].y); assert.deepEqual((await lage()).bitar[0].celler, t.bitar[0].celler, 'bildbitar roteras inte');
+  let i = 0; for (const l of t.losning) {
+    const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), w = Math.max(...l.celler.map((q) => q[0])) - x + 1, h = Math.max(...l.celler.map((q) => q[1])) - y + 1, m = t.mal[l.bit];
+    await s.mouse.move(t.ruta.x + m.x, t.ruta.y + m.y); await s.mouse.down(); await s.mouse.move(t.ruta.x + t.g.x + (x + w / 2 + 0.2) * t.g.r, t.ruta.y + t.g.y + (y + h / 2) * t.g.r, { steps: 3 }); await s.mouse.up(); if (++i === 4) { await s.waitForTimeout(500); await bild('halv'); }
+  }
+  await s.locator('text=Månsjön är klar!').waitFor({ timeout: 3000 }); await s.click('text=Se bilden'); await s.waitForTimeout(500); await bild('ny'); await s.waitForTimeout(1500); await bild('klar'); assert.equal(await s.locator('#albumNamn').textContent(), 'Månsjön'); assert.equal(await s.locator('#albumLagg').textContent(), 'Lägg igen');
+  await s.click('#album .ikon'); assert.ok(!(await s.locator('#tillAlbum').getAttribute('class')).includes('nytt')); await s.click('#tillAlbum'); assert.equal(await s.locator('#albumNamn').textContent(), 'Bild 2 av 5'); assert.equal(await info(), '0 av 8 bitar. Två till på nivå 25.');
+  await resa({ klara: 100 }); await karta(); assert.ok((await s.locator('#tillAlbum').getAttribute('class')).includes('nytt')); await s.click('#tillAlbum'); assert.ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('albumRad').scrollWidth <= innerWidth));
+  await s.click('#album .ikon'); await s.click('#resa .ikon'); assert.equal(await s.evaluate(() => document.body.style.getPropertyValue('--sida')), ''); assert.deepEqual(fel, []); await b.close(); console.log('Albumet fungerar, bredd', bredd);
+})().catch((e) => { console.error(String(e.stack).slice(0, 700)); process.exit(1); });

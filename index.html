@@ -44,10 +44,18 @@
 
 <main id="resa" class="vy" hidden>
   <canvas id="resaLuft" aria-hidden="true"></canvas>
-  <header><button class="ikon" data-till="sjalv" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><div><h2 id="resaNamn"></h2><p id="resaInfo" class="info"></p></div></header>
+  <header><button class="ikon" data-till="sjalv" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><div><h2 id="resaNamn"></h2><p id="resaInfo" class="info"></p></div><button id="tillAlbum" class="ikon" aria-label="Pusselbilder"><svg><use href="#i-bit"/></svg></button></header>
   <div class="yta"><canvas id="resaKarta" role="img"></canvas></div>
   <div id="varldar"></div>
   <button id="resaSpela" class="knapp ljus"></button>
+  <footer>Made by: David Hefner</footer>
+</main>
+
+<main id="album" class="vy" hidden>
+  <header><button class="ikon" data-till="resa" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><div><h2 id="albumNamn"></h2><p id="albumInfo" class="info" role="status"></p></div></header>
+  <div class="yta"><canvas id="albumBild" role="img"></canvas></div>
+  <button id="albumLagg" class="knapp ljus" hidden></button>
+  <div id="albumRad"></div>
   <footer>Made by: David Hefner</footer>
 </main>
 
@@ -115,7 +123,7 @@
     <li>Tryck på en lagd bit för att ta tillbaka den.</li>
     <li>På svår nivå blir alltid en bit över.</li>
     <li>I en match får båda samma banor. Snabbast vinner ronden, och flest ronder vinner matchen. Vid lika vinner den med kortast sammanlagd tid.</li>
-    <li><b>Resan</b> har hundra nivåer utan klocka. Var femte har en egen regel och var tionde är en jättenivå. Du får en ny ledtråd varje dag och kan spara tre.</li>
+    <li><b>Resan</b> har hundra nivåer utan klocka. Var femte har en egen regel och kan hoppas över, och var tionde är en jättenivå. Båda ger två pusselbitar, och åtta bitar blir en bild att lägga. Du får en ny ledtråd varje dag och kan spara tre.</li>
     <li>Alla får samma <b>dagens bana</b>. Klarar du den hamnar ditt namn på topplistan, som alla kan se.</li>
   </ol>
   <button id="tillHem" class="knapp bred" data-ark="hem"><svg aria-hidden="true"><use href="#i-hem"/></svg>Lägg till på hemskärmen (film)</button>
@@ -139,6 +147,7 @@
 <svg hidden>
   <symbol id="i-klocka" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/></symbol>
   <symbol id="i-bak" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-bit" viewBox="0 0 24 24"><path d="M4 8h4.200a2.300 2.300 0 1 1 4.100 0H16v4a2.300 2.300 0 1 1 0 4.300V20H4v-4.200a2.200 2.200 0 1 0 0-3.900z"/></symbol>
   <symbol id="i-lampa" viewBox="0 0 24 24"><path d="M9 17h6M10 20.500h4M8.500 14.500a6 6 0 1 1 7 0c-.7.6-1 1.300-1 2.500h-5c0-1.200-.3-1.900-1-2.500z"/></symbol>
   <symbol id="i-hem" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M12 8.500v7M8.500 12h7"/></symbol>
   <symbol id="i-hel" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>

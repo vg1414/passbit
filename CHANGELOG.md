@@ -12,4 +12,6 @@
 - Topplistan har en egen knapp på startsidan.
 - Guide för att lägga spelet på hemskärmen, med fördelar och en film för iPhone och Android. Finns under Så spelar man.
 - Knappen till guiden säger att det finns en film. Den är gömd när spelet redan är öppnat från hemskärmen.
-- Resan: hundra nivåer i tio världar för en spelare, utan klocka. Egna regler var femte nivå, jättenivå var tionde och en ny ledtråd per dag.
+- Resan: hundra nivåer i tio världar för en spelare, utan klocka. Egna regler var femte nivå (röran, stenen, minnet och dimma) som går att hoppa över, jättenivå var tionde och en ny ledtråd per dag.
+- Pusselbilder: special- och jättenivåerna ger bitar till fem bilder som man lägger själv.
+- Rättat: om mobilen hackade till kunde bitarna sluta ritas.
