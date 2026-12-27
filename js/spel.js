@@ -6,6 +6,7 @@ import { synligt, utanRegler } from './resa.js';
 import { scen, slackEffekter, splitter, stilla } from './effekter.js';
 import { fira } from './fira.js';
 import { LANDAR, SLUT, TRAFF, andel, flygning, nitstorlek, ritaSlag, ritaUr, ritaVag, skak, stot } from './minuten.js';
+import { ledljus, ritaLjusvag, slumpaSlag, vridning } from './ledljus.js';
 import { klang, visa } from './skal.js';
 
 const c = $('plan');
@@ -27,7 +28,7 @@ export function starta(bana) {
   $('spelRubrik').textContent = bana.rubrik; $('klar').hidden = true; $('verktyg').hidden = false;
   $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('vand').hidden = !!bana.motiv; $('tips').hidden = !bana.tips; $('tillKarta').hidden = !bana.karta; $('tillKarta').onclick = bana.karta || null; $('tom').textContent = bana.lugn || bana.tips ? 'Töm' : 'Töm formen'; ritaTips();
   $('regelbox').hidden = !bana.regelrad; $('regelrad').textContent = bana.regelrad || ''; $('kop').hidden = !bana.kop; $('kop').onclick = bana.kop || null;
-  p.inn = stilla ? 0 : performance.now(); visa('spel'); mata(); efter(); tick();
+  p.inn = stilla ? 0 : performance.now(); visa('spel'); mata(); efter(); tick(); if (fylld()) klart(tid()); // man gick härifrån medan sista ledtråden var på väg
   if (!stilla) $('spelRubrik').animate([{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 const kolumner = () => (p.bitar.length > 18 ? 7 : p.bitar.length > 8 ? 6 : p.bitar.length > 6 ? 4 : 3); // en pusselbild har sexton eller tjugo bitar
@@ -50,8 +51,8 @@ function lattaDimman() { // bara rutorna runt den senast lagda biten syns, reste
   if (p.dimma) p.sedda = new Set(synligt(p.ordn.length ? tackta(p.bitar[p.ordn.at(-1)]) : [p.dimma]));
 }
 const fylld = () => (p.motiv ? p.bitar.every((b) => b.fast) : p.form.length === upptagna().size);
-const iMinuten = () => !!p.minut && p.minut.steg < 2; // en köpt ledtråd är på väg: bitarna är låsta och klockan visar bara minuten som läggs på
-export const tid = () => Math.min(GAVUPP - 1000, Math.max(300, iMinuten() ? p.minut.tid + p.tips.straff * andel(performance.now() - p.minut.t0) : (p.slut || Date.now()) - p.start));
+const iMinuten = () => !!p.minut && p.minut.steg < 2; // en ledtråd är på väg: bitarna är låsta, och i en match visar klockan bara minuten som läggs på
+export const tid = () => Math.min(GAVUPP - 1000, Math.max(300, iMinuten() && !p.minut.led ? p.minut.tid + p.tips.straff * andel(performance.now() - p.minut.t0) : (p.slut || Date.now()) - p.start));
 function tick() {
   if (p?.titta && !p.slut && !$('spel').hidden) {
     const nu = performance.now(); if ($('ark').hidden) p.titta = Math.max(0, p.titta - Math.min(250, nu - tittade)); tittade = nu;
@@ -114,8 +115,9 @@ function steg(nu) {
   const overst = dra ? dra.i : m?.i, ordning = p.bitar.map((_, i) => i).sort((a, b) => (overst === a) - (overst === b));
   const heltTackt = p.slut && p.motiv && (stilla || nu - p.slutNu > 2000); // den levande bilden ligger över allt: rita inte bitarna under
   if (!heltTackt) for (const i of ordning) {
-    const b = p.bitar[i], dit = mal(i), [w, h] = matt(b.celler), flyger = m?.i === i && m.steg === 1 ? flygning(m.fran, dit, m.t) : null, { ljus = 0, ...lage } = flyger || {};
+    const b = p.bitar[i], dit = mal(i), [w, h] = matt(b.celler), flyger = m?.i === i && m.steg === 1 ? (m.led ? m.led.bit(m.t - m.fore, dit) : flygning(m.fran, dit, m.t)) : null, { ljus = 0, ...lage } = flyger || {};
     if (m?.i === i && m.steg === 0) ritaUr(ctx, [g.x + (g.b * g.r) / 2, g.y + (g.h * g.r) / 2], Math.min(W * 0.43, (g.hyllY - 26) / 2), [b.x, b.y], m.t);
+    if (m?.led && m.i === i && m.steg === 1) { m.led.under(ctx, m.t - m.fore, dit); if (!flyger) { Object.assign(b, dit, { vink: 0, speg: 1 }); continue; } } // i skärvor: de ritas efter bitarna
     if (flyger) Object.assign(b, lage); else for (const [f, till] of [['x', dit.x], ['y', dit.y], ['s', dit.s], ['vink', vrid?.i === i ? vrid.rest : p.ut && !p.motiv ? (i % 2 ? 0.9 : -0.9) : 0], ['speg', 1]]) {
       const d = till - b[f]; if (Math.abs(d) < (f === 'x' || f === 'y' ? 0.2 : 0.004)) b[f] = till; else { b[f] += d * ((f === 'vink' ? vrid?.i === i : dra?.i === i) ? Math.min(1, k * 1.8) : k); ror = true; }
     }
@@ -125,13 +127,14 @@ function steg(nu) {
     if (p.lyft && b.pos) ctx.globalAlpha = 1 - (b.tagen === undefined ? 0.62 : 0) * Math.min(1, Math.max(0, (nu - p.lyft) / 380)) * Math.min(1, Math.max(0, 1 - (nu - p.lyft - 1900) / 500)); // de andra mörknar, så att man ser vilken bit det är
     const hopp = p.slut && b.pos && !stilla ? Math.sin(Math.PI * Math.min(1, Math.max(0, (nu - p.slutNu - (b.vag || 0)) / 560))) : m?.steg === 2 && b.pos && i !== m.i && dra?.i !== i ? stot(Math.hypot(b.x - p.bitar[m.i].x, b.y - p.bitar[m.i].y) / g.r, m.t) : 0; // en våg av hopp när banan är klar, och en liten när en köpt bit slår ner
     if (hopp > 0) { ctx.translate((w / 2) * b.s, (h / 2 - 0.3 * hopp) * b.s); ctx.scale(1 + 0.09 * hopp, 1 + 0.09 * hopp); ctx.translate((-w / 2) * b.s, (-h / 2) * b.s); }
-    ritaEn(b, b.s, (dra?.i === i && dra.flyttat) || !!flyger || nu - (b.landad || 0) < 260, Math.max(0.5 * hopp, ljus)); if (nu - (b.landad || 0) < 260) ror = true;
+    ritaEn(b, b.s, (dra?.i === i && dra.flyttat) || !!flyger || nu - (b.landad || 0) < 260, Math.max(0.5 * hopp, ljus, m?.led && m.i === i && m.steg === 2 ? 0.85 * (1 - (m.t - LANDAR) / 340) : 0)); if (nu - (b.landad || 0) < 260) ror = true;
     if (b.fast && !p.slut && !p.motiv && !flyger && b.s > g.r * 0.9) ritaNitar(ctx, b.celler, b.s, m?.i === i ? nitstorlek(m.t) : 1);
     if (m?.i === i && m.steg === 2 && !p.slut && m.t - LANDAR > 180) ritaSkimmer(ctx, b.celler, b.s, (m.t - LANDAR - 180) / 420);
     if (p.slut && b.pos && nu - p.slutNu < 4800 && !stilla) { if (nu - p.slutNu > 1000 && !p.motiv) ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu - 1000) / 1000); ror = true; }
     ctx.restore();
   }
-  if (m?.steg) { const b = p.bitar[m.i], dit = mal(m.i), [w, h] = matt(b.celler); ritaSlag(ctx, m.fran, dit, g.r, bitKant(b.celler, g.r), [dit.x - (w / 2) * g.r, dit.y - (h / 2) * g.r], m.t); }
+  if (m?.led) m.led.over(ctx, m.t - m.fore, mal(m.i));
+  if (m?.steg) { const b = p.bitar[m.i], dit = mal(m.i), [w, h] = matt(b.celler); ritaSlag(ctx, m.led ? null : m.fran, dit, g.r, bitKant(b.celler, g.r), [dit.x - (w / 2) * g.r, dit.y - (h / 2) * g.r], m.t); }
   ctx.restore();
   if (p.slut && p.motiv && (stilla || nu - p.slutNu > 700)) { ritaLevande(stilla ? 1e5 : nu - p.slutNu - 700); if (!stilla) ror = true; }
   if (p.slut && !p.ut && !p.motiv && !stilla && nu - p.slutNu < 3600) { ritaVarv(nu - p.slutNu); ror = true; }
@@ -185,15 +188,23 @@ function ledtrad(betalt) {
     $('klocka').animate([{ transform: 'none' }, { transform: 'scale(1.32)', color: '#ffd98a', textShadow: '0 0 16px rgba(255,206,120,.9)', offset: 0.12 }, { transform: 'scale(1.32)', color: '#ffd98a', textShadow: '0 0 16px rgba(255,206,120,.9)', offset: 0.75 }, { transform: 'none' }], { duration: 1450, easing: 'ease-out' }); return;
   }
   if (betalt) p.start -= p.tips.straff; else p.tips.dra();
-  rojOchSatt(l); vald = -1; klang([587, 880]); efter(); ritaTips();
-  if (fylld()) klart(tid());
+  const b = p.bitar[l.bit], fore = b.celler; rojOchSatt(l); vald = -1; // sparas direkt, resten är bara till för ögat
+  if (!stilla) return lys(l.bit, fore);
+  klang([587, 880]); efter(); ritaTips(); if (fylld()) klart(tid());
+}
+function lys(i, fore) { // biten ligger redan rätt, men ritas från där den låg. Landningen sker vid LANDAR, samma steg som en köpt ledtråd i en match
+  const b = p.bitar[i], bana = p, [w, h] = matt(b.celler), har = new Set(b.celler.map(String)), k = $('tips').querySelector('svg').getBoundingClientRect();
+  const led = ledljus(slumpaSlag(), { fran: { x: b.x, y: b.y, s: b.s }, celler: b.celler, farg: p.motiv ? undefined : b.farg, r: g.r, w, h, W, kant: bitKant(b.celler, g.r), varv: b.celler.reduce((n, [x, y]) => n + [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter((q) => !har.has(String(q))).length, 0),
+    vrid: vridning(fore, b.celler), mitt: [g.x + (g.b * g.r) / 2, g.y + (g.h * g.r) / 2], bradet: { x: g.x, y: g.y, b: g.b * g.r, h: g.h * g.r }, knapp: [k.x + k.width / 2, k.y + k.height / 2], rita: (x, r) => ritaEn(b, r, false, 0, x) });
+  p.minut = { i, led, steg: 1, t0: performance.now() - (LANDAR - led.landar), fore: LANDAR - led.landar };
+  scen(led.ms, (x, t) => { if (p === bana) led.ovanpa(x, t, mal(i), c.getBoundingClientRect()); }); klang(led.toner, 0.03); efter(); ritaTips();
 }
 // Ledtråden och straffet sparas i samma ögonblick, när ljuset träffar biten. Lämnar man banan före det har inget köpts.
 function minuten(nu) {
-  const m = p.minut, b = p.bitar[m.i]; m.t = Math.max(0, nu - m.t0); if (m.steg < 2) $('klocka').textContent = klocka(tid());
+  const m = p.minut, b = p.bitar[m.i]; m.t = Math.max(0, nu - m.t0); if (m.steg < 2 && !m.led) $('klocka').textContent = klocka(tid());
   if (m.steg === 0 && m.t >= TRAFF) { m.steg = 1; m.fran = { x: b.x, y: b.y, s: b.s }; rojOchSatt(m.l); p.start += LANDAR - p.tips.straff; efter(); klang([880, 1319], 0.05); } // animationen kostar ingen tid, bara straffet
   if (m.steg === 1 && m.t >= LANDAR) {
-    m.steg = 2; Object.assign(b, mal(m.i), { vink: 0 }); const r = c.getBoundingClientRect(), x = r.left + b.x, y = r.top + b.y, s = g.r; splitter(x, y, b.farg, 22); splitter(x, y, 3, 16); scen(800, (d, t) => ritaVag(d, x, y, s, t)); klang([147, 392, 587, 784, 1175], 0.07); navigator.vibrate?.([18, 40, 10]);
+    m.steg = 2; Object.assign(b, mal(m.i), { vink: 0 }); const r = c.getBoundingClientRect(), x = r.left + b.x, y = r.top + b.y, s = g.r; splitter(x, y, b.farg, 22); splitter(x, y, 3, 16); scen(800, (d, t) => (m.led ? ritaLjusvag : ritaVag)(d, x, y, s, t)); klang([147, 392, 587, 784, 1175], 0.07); navigator.vibrate?.([18, 40, 10]);
     efter(); ritaTips(); if (fylld()) klart(tid());
   }
   if (m.t >= SLUT) p.minut = null;
@@ -209,7 +220,10 @@ export function kopLoss() {
   $('regelbox').hidden = true; klang([392, 523, 659, 784]); efter(); ritaTips(); mata(); if (fylld()) klart(tid());
 }
 
-const ritaEn = (b, s, lyft, ljus = 0) => (p.motiv ? ritaMotivbit(ctx, b.celler, s, p.motiv, b.ur, lyft) : ritaBit(ctx, b.celler, s, b.farg, { lage: lyft ? 'lyft' : 'lagd', ljus })); // pusselbilder har motiv i stället för glas
+function ritaEn(b, s, lyft, ljus = 0, x = ctx) { // pusselbilder har motiv i stället för glas
+  if (!p.motiv) return ritaBit(x, b.celler, s, b.farg, { lage: lyft ? 'lyft' : 'lagd', ljus });
+  ritaMotivbit(x, b.celler, s, p.motiv, b.ur, lyft); if (ljus > 0) { x.fillStyle = `rgba(255,255,255,${ljus})`; x.fill(bitKant(b.celler, s)); }
+}
 
 function snurra(i, satt) {
   if (p.motiv) return; // bilden visar redan vad som är upp
