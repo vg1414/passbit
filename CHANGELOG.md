@@ -10,3 +10,4 @@
 ## 2026-12-27
 - Topplista för dagens bana med prispall av glasbitar och 30 dagar bakåt.
 - Topplistan har en egen knapp på startsidan.
+- Guide för att lägga spelet på hemskärmen, med fördelar och en film för iPhone och Android. Finns under Så spelar man.

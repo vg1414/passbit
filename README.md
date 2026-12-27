@@ -7,6 +7,7 @@ Ett pusselspel för 1–2 spelare i mobilen. Fyll formen helt med bitarna, så s
 ## Funktioner
 - **Spela själv:** dagens bana (samma för alla) och träning på Lätt, Medel och Svår med rekord. Fungerar utan internet.
 - **Topplista:** alla som klarar dagens bana, de 50 snabbaste per dag och 30 dagar bakåt. Dagens form är dold tills man själv har spelat.
+- **Guide för hemskärmen** under Så spelar man: fördelar, steg och en film för iPhone och Android, ritad live (`js/guide.js`).
 - **Match:** 3, 5 eller 7 ronder på Lätt, Medel, Svår eller Stigande. Båda får samma banor och spelar när de vill. Snabbast vinner ronden, flest ronder vinner matchen, vid lika avgör sammanlagd tid. Den andras tid visas först när man själv har spelat ronden.
 - Bjud in med länk eller kod. Matcherna ligger i en lista på startsidan. Revansch utan ny länk.
 - Rotera med ett tryck eller genom att vrida med två fingrar.
@@ -30,4 +31,5 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/firebase.test.cjs <port>`: en hel match mot riktiga Firebase, när `js/nat.js` eller reglerna ändrats. Testspelarna heter något på §.
 - `node test/topplista.test.cjs <port> <bildmapp> [bredd]`: topplistan mot låtsasservern. `node test/topplista-firebase.test.cjs <port>`: mot riktiga Firebase, testspelarna (§) syns i dagens lista tills de raderas.
 - `node test/notis.test.js`: notisernas innehåll. `node test/notiskedja.test.cjs <port>`: hela kedjan mot riktiga servern, kontrollera tjänstens logg efteråt.
+- `node test/guide.test.cjs <port> <bildmapp>`: guiden för hemskärmen.
 - `node test/ikoner.cjs <port>`: ritar ikonerna.

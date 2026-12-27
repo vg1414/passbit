@@ -15,6 +15,7 @@ export function notis(text) {
 export function oppnaArk(innehall) {
   $('arkInnehall').replaceChildren(typeof innehall === 'string' ? $('t-' + innehall).content.cloneNode(true) : innehall);
   $('ark').style.transform = ''; $('ark').hidden = $('skugga').hidden = false; $('ark').scrollTop = 0;
+  dispatchEvent(new CustomEvent('ark', { detail: innehall })); // guiden fyller sin egen ruta
 }
 export function stangArk() { $('ark').hidden = $('skugga').hidden = true; }
 { // Svep ner för att stänga: arket följer fingret, långt eller snabbt drag stänger.

@@ -5,6 +5,7 @@ import { MATCHNIVAER, rondniva, stallning } from './match.js';
 import * as Nat from './nat.js';
 import * as Notis from './notis.js';
 import * as Topp from './topplista.js';
+import './guide.js';
 import { duk, ritaMotiv } from './glas.js';
 import { stilla } from './effekter.js';
 import { notis, oppnaArk, stangArk, visa } from './skal.js';
