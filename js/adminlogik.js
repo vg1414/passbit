@@ -1,6 +1,6 @@
 // Räknar ihop siffrorna till adminsidan. Ren logik utan skärm.
 import { stallning } from './match.js';
-import { VARLDAR, varldFor } from './resa.js';
+import { infoFor, varldFor } from './resa.js';
 const DAG = 864e5, poster = (v) => Object.entries(v && typeof v === 'object' ? v : {}), arTest = (namn) => String(namn).startsWith('§');
 export const dagnr = (ms) => Math.floor((ms + (new Date(new Date(ms).toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm' }).replace(' ', 'T') + 'Z') - ms)) / DAG); // svenskt dygn
 
@@ -19,7 +19,8 @@ export function bygg({ besok, dagar, matcher, topplista }, nu) {
   for (const [d, lista] of poster(topplista)) { const l = poster(lista).filter(([, q]) => q?.namn && !arTest(q.namn)); dagens.set(+d, l.length); l.forEach(([uid, q]) => sag(uid, q.namn, q.nar)); }
   const b = poster(besok); b.forEach(([uid, q]) => { alla.add(uid); senast.set(uid, q.senast || 0); });
   const aktiva = new Map(poster(dagar).map(([d, l]) => [+d, new Set(Object.keys(l || {}))])), under = (n) => { const u = new Set(); for (let i = 0; i < n; i++) for (const q of aktiva.get(idag - i) || []) u.add(q); return u.size; };
-  const varldar = VARLDAR.map((v, i) => ({ namn: v.namn, antal: b.filter(([, q]) => q.niva > 0 && varldFor(Math.min(100, q.niva + 1)) === i).length }));
+  const iVarld = new Map(Array.from({ length: 10 }, (_, i) => [i, 0])); for (const [, q] of b) if (q.niva > 0) { const v = varldFor(q.niva + 1); iVarld.set(v, (iVarld.get(v) || 0) + 1); }
+  const varldar = [...iVarld].sort((p, q) => p[0] - q[0]).map(([nr, antal]) => ({ nr, namn: infoFor(nr).namn, antal })); // de tio första alltid, senare världar bara om någon är där
   return {
     siffror: [['Spelare totalt', alla.size], ['Idag', under(1)], ['Senaste 7 dagarna', under(7)], ['Nya på 7 dagar', b.filter(([, q]) => q.forst > nu - 7 * DAG).length], ['Har spelat match', iMatch.size], ['På hemskärmen', b.filter(([, q]) => q.app).length], ['Har notiser på', b.filter(([, q]) => q.notis).length], ['Klarat dagens bana', dagens.get(idag) || 0]],
     perDag: Array.from({ length: 30 }, (_, i) => { const d = idag - 29 + i; return { d, antal: aktiva.get(d)?.size || 0, klarat: dagens.get(d) || 0 }; }),
