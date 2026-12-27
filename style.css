@@ -95,7 +95,7 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 .varld { flex: none; width: 92px; height: 88px; border-radius: 15px; display: grid; justify-items: center; align-content: space-between; padding: 8px 0 7px; background: rgba(255,255,255,.045); box-shadow: inset 0 0 0 1px var(--linje); font-size: 12px; line-height: 1.3; color: var(--svag); }
 .varld canvas { width: 56px; height: 50px; } .varld.stangd { opacity: .5; }
 .varld[aria-pressed=true] { box-shadow: inset 0 0 0 1.5px var(--lime); color: var(--text); font-weight: 600; background: rgba(255,255,255,.09); }
-#tipsAntal { min-width: 20px; padding: 1px 6px; border-radius: 9px; background: var(--lime); color: #141a10; font-size: 13px; font-weight: 700; }
+#tipsAntal { flex: none; min-width: 20px; padding: 1px 6px; border-radius: 9px; background: var(--lime); color: #141a10; font-size: 13px; font-weight: 700; }
 #verktyg .knapp { white-space: nowrap; }
 #verktyg:has(#tips:not([hidden])) { grid-auto-columns: auto; gap: 8px; }
 #verktyg:has(#tips:not([hidden])) .knapp { font-size: 15px; padding: 0 9px; gap: 6px; }

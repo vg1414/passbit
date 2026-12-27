@@ -3,8 +3,9 @@ import { $, GAVUPP, klocka, knapp, minne } from './bas.js';
 import { bitKant, duk, ritaBit, ritaDis, ritaForm, ritaMotivbit, ritaNitar, ritaSkimmer } from './glas.js';
 import { matt, rotera, skapaPussel, vand } from './pussel.js';
 import { synligt, utanRegler } from './resa.js';
-import { slackEffekter, splitter, stilla } from './effekter.js';
+import { scen, slackEffekter, splitter, stilla } from './effekter.js';
 import { fira } from './fira.js';
+import { LANDAR, SLUT, TRAFF, andel, flygning, nitstorlek, ritaSlag, ritaUr, ritaVag, skak, stot } from './minuten.js';
 import { klang, visa } from './skal.js';
 
 const c = $('plan');
@@ -24,7 +25,7 @@ export function starta(bana) {
   p.dis = new Map(); p.sedda = null; p.minne = pussel.minne || 0; visaForst(); lattaDimman();
   vald = -1; dra = tryck = vrid = los = null;
   $('spelRubrik').textContent = bana.rubrik; $('klar').hidden = true; $('verktyg').hidden = false;
-  $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('vand').hidden = !!bana.motiv; $('tips').hidden = !bana.tips; $('tillKarta').hidden = !bana.karta; $('tillKarta').onclick = bana.karta || null; $('tom').textContent = bana.lugn ? 'Töm' : 'Töm formen'; ritaTips();
+  $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('vand').hidden = !!bana.motiv; $('tips').hidden = !bana.tips; $('tillKarta').hidden = !bana.karta; $('tillKarta').onclick = bana.karta || null; $('tom').textContent = bana.lugn || bana.tips ? 'Töm' : 'Töm formen'; ritaTips();
   $('regelbox').hidden = !bana.regelrad; $('regelrad').textContent = bana.regelrad || ''; $('kop').hidden = !bana.kop; $('kop').onclick = bana.kop || null;
   p.inn = stilla ? 0 : performance.now(); visa('spel'); mata(); efter(); tick();
   if (!stilla) $('spelRubrik').animate([{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -49,7 +50,8 @@ function lattaDimman() { // bara rutorna runt den senast lagda biten syns, reste
   if (p.dimma) p.sedda = new Set(synligt(p.ordn.length ? tackta(p.bitar[p.ordn.at(-1)]) : [p.dimma]));
 }
 const fylld = () => (p.motiv ? p.bitar.every((b) => b.fast) : p.form.length === upptagna().size);
-export const tid = () => Math.min(GAVUPP - 1000, Math.max(300, (p.slut || Date.now()) - p.start));
+const iMinuten = () => !!p.minut && p.minut.steg < 2; // en köpt ledtråd är på väg: bitarna är låsta och klockan visar bara minuten som läggs på
+export const tid = () => Math.min(GAVUPP - 1000, Math.max(300, iMinuten() ? p.minut.tid + p.tips.straff * andel(performance.now() - p.minut.t0) : (p.slut || Date.now()) - p.start));
 function tick() {
   if (p?.titta && !p.slut && !$('spel').hidden) {
     const nu = performance.now(); if ($('ark').hidden) p.titta = Math.max(0, p.titta - Math.min(250, nu - tittade)); tittade = nu;
@@ -91,9 +93,9 @@ function narmaste(i) { // närmaste plats där biten får ligga, högst tre fjä
 
 function rita() { if (!igang) { igang = true; forra = performance.now(); requestAnimationFrame(steg); } }
 function steg(nu) {
-  igang = false; if (!p || !g || $('spel').hidden) return;
-  const k = stilla ? 1 : 1 - Math.exp(-Math.min(0.05, Math.max(0, (nu - forra) / 1000)) * 20); let ror = !!dra; forra = nu;
-  ctx.clearRect(0, 0, W, H);
+  igang = false; if (!p || !g || $('spel').hidden) return; if (p.minut) minuten(nu); const m = p.minut;
+  const k = stilla ? 1 : 1 - Math.exp(-Math.min(0.05, Math.max(0, (nu - forra) / 1000)) * 20); let ror = !!dra || !!m; forra = nu;
+  ctx.clearRect(0, 0, W, H); ctx.save(); if (m) ctx.translate(...skak(m.t));
   const in_ = p.inn ? Math.min(1, (nu - p.inn) / 420) : 1, bort = p.ut && !p.motiv ? Math.max(0, 1 - (nu - p.ut) / 300) : 1, syns = Math.max(0, Math.min(1 - (1 - in_) ** 3, bort)); if (syns < 1 || p.ut) ror = true;
   ctx.save(); ctx.translate(g.x, g.y); if (syns < 1) { const q = 0.84 + 0.16 * syns, a = (g.b * g.r) / 2, d = (g.h * g.r) / 2; ctx.globalAlpha = syns; ctx.translate(a, d); ctx.scale(q, q); ctx.translate(-a, -d); } ritaForm(ctx, p.form, g.r);
   if (p.sedda && ritaDimma(k)) ror = true;
@@ -106,23 +108,27 @@ function steg(nu) {
     const m = mal(vald), q = Math.min(g.fackB, g.fackH) - 6;
     ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.beginPath(); ctx.roundRect(m.x - q / 2, m.y - q / 2, q, q, 16); ctx.fill();
   }
-  const ordning = p.bitar.map((_, i) => i).sort((a, b) => (dra?.i === a) - (dra?.i === b));
+  const overst = dra ? dra.i : m?.i, ordning = p.bitar.map((_, i) => i).sort((a, b) => (overst === a) - (overst === b));
   const heltTackt = p.slut && p.motiv && (stilla || nu - p.slutNu > 2000); // den levande bilden ligger över allt: rita inte bitarna under
   if (!heltTackt) for (const i of ordning) {
-    const b = p.bitar[i], m = mal(i), [w, h] = matt(b.celler);
-    for (const [f, till] of [['x', m.x], ['y', m.y], ['s', m.s], ['vink', vrid?.i === i ? vrid.rest : p.ut && !p.motiv ? (i % 2 ? 0.9 : -0.9) : 0], ['speg', 1]]) {
+    const b = p.bitar[i], dit = mal(i), [w, h] = matt(b.celler), flyger = m?.i === i && m.steg === 1 ? flygning(m.fran, dit, m.t) : null, { ljus = 0, ...lage } = flyger || {};
+    if (m?.i === i && m.steg === 0) ritaUr(ctx, [g.x + (g.b * g.r) / 2, g.y + (g.h * g.r) / 2], Math.min(W * 0.43, (g.hyllY - 26) / 2), [b.x, b.y], m.t);
+    if (flyger) Object.assign(b, lage); else for (const [f, till] of [['x', dit.x], ['y', dit.y], ['s', dit.s], ['vink', vrid?.i === i ? vrid.rest : p.ut && !p.motiv ? (i % 2 ? 0.9 : -0.9) : 0], ['speg', 1]]) {
       const d = till - b[f]; if (Math.abs(d) < (f === 'x' || f === 'y' ? 0.2 : 0.004)) b[f] = till; else { b[f] += d * ((f === 'vink' ? vrid?.i === i : dra?.i === i) ? Math.min(1, k * 1.8) : k); ror = true; }
     }
     ctx.save(); ctx.translate(b.x, b.y); ctx.scale(Math.abs(b.speg) < 0.03 ? 0.03 : b.speg, 1); ctx.rotate(b.vink); ctx.translate(-w / 2 * b.s, -h / 2 * b.s);
     if ((p.slut || p.titta) && !b.pos) ctx.globalAlpha = 0.35;
     if (b.tagen && nu > b.tagen) ctx.globalAlpha = 1 - 0.8 * Math.min(1, (nu - b.tagen) / 220) * Math.min(1, Math.max(0, 1 - (nu - b.tagen - 1700) / 500)); // biten är på väg till pusslet, och tonas tillbaka när den har landat
-    const hopp = p.slut && b.pos && !stilla ? Math.sin(Math.PI * Math.min(1, Math.max(0, (nu - p.slutNu - (b.vag || 0)) / 560))) : 0; // en våg av hopp när banan är klar
+    const hopp = p.slut && b.pos && !stilla ? Math.sin(Math.PI * Math.min(1, Math.max(0, (nu - p.slutNu - (b.vag || 0)) / 560))) : m?.steg === 2 && b.pos && i !== m.i && dra?.i !== i ? stot(Math.hypot(b.x - p.bitar[m.i].x, b.y - p.bitar[m.i].y) / g.r, m.t) : 0; // en våg av hopp när banan är klar, och en liten när en köpt bit slår ner
     if (hopp > 0) { ctx.translate((w / 2) * b.s, (h / 2 - 0.3 * hopp) * b.s); ctx.scale(1 + 0.09 * hopp, 1 + 0.09 * hopp); ctx.translate((-w / 2) * b.s, (-h / 2) * b.s); }
-    ritaEn(b, b.s, (dra?.i === i && dra.flyttat) || nu - (b.landad || 0) < 260, 0.5 * hopp); if (nu - (b.landad || 0) < 260) ror = true;
-    if (b.fast && !p.slut && !p.motiv && b.s > g.r * 0.9) ritaNitar(ctx, b.celler, b.s);
+    ritaEn(b, b.s, (dra?.i === i && dra.flyttat) || !!flyger || nu - (b.landad || 0) < 260, Math.max(0.5 * hopp, ljus)); if (nu - (b.landad || 0) < 260) ror = true;
+    if (b.fast && !p.slut && !p.motiv && !flyger && b.s > g.r * 0.9) ritaNitar(ctx, b.celler, b.s, m?.i === i ? nitstorlek(m.t) : 1);
+    if (m?.i === i && m.steg === 2 && !p.slut && m.t - LANDAR > 180) ritaSkimmer(ctx, b.celler, b.s, (m.t - LANDAR - 180) / 420);
     if (p.slut && b.pos && nu - p.slutNu < 4800 && !stilla) { if (nu - p.slutNu > 1000 && !p.motiv) ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu - 1000) / 1000); ror = true; }
     ctx.restore();
   }
+  if (m?.steg) { const b = p.bitar[m.i], dit = mal(m.i), [w, h] = matt(b.celler); ritaSlag(ctx, m.fran, dit, g.r, bitKant(b.celler, g.r), [dit.x - (w / 2) * g.r, dit.y - (h / 2) * g.r], m.t); }
+  ctx.restore();
   if (p.slut && p.motiv && (stilla || nu - p.slutNu > 700)) { ritaLevande(stilla ? 1e5 : nu - p.slutNu - 700); if (!stilla) ror = true; }
   if (p.slut && !p.ut && !p.motiv && !stilla && nu - p.slutNu < 3600) { ritaVarv(nu - p.slutNu); ror = true; }
   if (ror) rita();
@@ -156,15 +162,31 @@ function ritaDimma(k) {
 }
 
 // En ledtråd lägger nästa bit rätt och låser den. Bitar som ligger i vägen åker tillbaka till hyllan.
-function ritaTips() { if (p.tips) { const n = p.tips.antal(); $('tipsAntal').textContent = n; $('tips').disabled = !n || !!p.slut; } }
-$('tips').onclick = () => {
-  if (!p?.tips || p.slut || p.titta || !p.tips.antal()) return;
+function ritaTips() { if (p.tips) { const n = p.tips.antal(); $('tipsAntal').textContent = n; $('tips').disabled = !n || !!p.slut || iMinuten(); } }
+$('tips').onclick = () => { if (p?.tips?.fraga && !p.slut) p.tips.fraga(() => ledtrad(true)); else ledtrad(); }; // i en match kostar den tid, då frågar vi först
+function ledtrad(betalt) {
+  if (!p?.tips || p.slut || p.titta || iMinuten() || !p.tips.antal()) return;
   tryck = dra = vrid = los = null;
   const ratt = (l) => String(tackta(p.bitar[l.bit]).map(String).sort()) === String(l.celler.map(String).sort()), kvar = p.losning.filter((q) => !p.bitar[q.bit].fast), l = kvar.find((q) => !ratt(q)) || kvar[0];
   if (!l) return;
-  rojOchSatt(l); p.tips.dra(); vald = -1; klang([587, 880]); efter(); ritaTips();
+  if (betalt && !stilla) { // urtavlan sveper först, se minuten()
+    vald = -1; p.minut = { l, i: l.bit, t0: performance.now(), tid: tid(), steg: 0 }; efter(); ritaTips(); klang(Array.from({ length: 12 }, (_, i) => 620 + i * 45), 0.022);
+    $('klocka').animate([{ transform: 'none' }, { transform: 'scale(1.32)', color: '#ffd98a', textShadow: '0 0 16px rgba(255,206,120,.9)', offset: 0.12 }, { transform: 'scale(1.32)', color: '#ffd98a', textShadow: '0 0 16px rgba(255,206,120,.9)', offset: 0.75 }, { transform: 'none' }], { duration: 1450, easing: 'ease-out' }); return;
+  }
+  if (betalt) p.start -= p.tips.straff; else p.tips.dra();
+  rojOchSatt(l); vald = -1; klang([587, 880]); efter(); ritaTips();
   if (fylld()) klart(tid());
-};
+}
+// Ledtråden och straffet sparas i samma ögonblick, när ljuset träffar biten. Lämnar man banan före det har inget köpts.
+function minuten(nu) {
+  const m = p.minut, b = p.bitar[m.i]; m.t = Math.max(0, nu - m.t0); if (m.steg < 2) $('klocka').textContent = klocka(tid());
+  if (m.steg === 0 && m.t >= TRAFF) { m.steg = 1; m.fran = { x: b.x, y: b.y, s: b.s }; rojOchSatt(m.l); p.start += LANDAR - p.tips.straff; efter(); klang([880, 1319], 0.05); } // animationen kostar ingen tid, bara straffet
+  if (m.steg === 1 && m.t >= LANDAR) {
+    m.steg = 2; Object.assign(b, mal(m.i), { vink: 0 }); const r = c.getBoundingClientRect(), x = r.left + b.x, y = r.top + b.y, s = g.r; splitter(x, y, b.farg, 22); splitter(x, y, 3, 16); scen(800, (d, t) => ritaVag(d, x, y, s, t)); klang([147, 392, 587, 784, 1175], 0.07); navigator.vibrate?.([18, 40, 10]);
+    efter(); ritaTips(); if (fylld()) klart(tid());
+  }
+  if (m.t >= SLUT) p.minut = null;
+}
 function rojOchSatt(l) { const dit = new Set(l.celler.map(String)); p.bitar.forEach((b) => { if (!b.fast && tackta(b).some((q) => dit.has(String(q)))) b.pos = null; }); satt(l); }
 // Regeln är köpt loss mitt i banan: extra bitar går i kras, stenen läggs rätt, och dimman eller Minnets slöja tonas bort. Allt annat ligger kvar.
 export function kopLoss() {
@@ -185,7 +207,7 @@ function snurra(i, satt) {
   if (dra?.i === i) dra.plats = narmaste(i);
   vald = i; klang([520], 0.025); efter();
 }
-function efter() { $('vand').disabled = vald < 0 || !!p.titta; $('tom').disabled = !!p.titta || !p.bitar.some((b) => b.pos && !b.fast); lattaDimman(); spara(); rita(); }
+function efter() { $('vand').disabled = vald < 0 || !!p.titta; $('tom').disabled = !!p.titta || iMinuten() || !p.bitar.some((b) => b.pos && !b.fast); lattaDimman(); spara(); rita(); }
 
 function traff(x, y, finger) {
   for (let i = 0; i < p.bitar.length; i++) {
@@ -226,7 +248,7 @@ function slutaVrida() { // en påbörjad vridning räcker, man behöver inte vri
   vrid = null; tryck.x = tryck.nx; tryck.y = tryck.ny; efter();
 }
 c.addEventListener('pointerdown', (e) => {
-  if (!p || p.slut || p.titta || e.button > 0 || vrid) return; // p.titta: i Minnet är bitarna låsta medan man tittar
+  if (!p || p.slut || p.titta || iMinuten() || e.button > 0 || vrid) return; // p.titta: i Minnet är bitarna låsta medan man tittar
   const [x, y] = punkt(e), finger = e.pointerType === 'touch';
   if (tryck) { if (finger && tryck.finger) { c.setPointerCapture(e.pointerId); borjaVrid(e.pointerId, x, y); } return; }
   const i = traff(x, y); if (i < 0 && !finger) return;
@@ -288,7 +310,7 @@ $('tom').onclick = () => { tryck = dra = vrid = los = null; vald = -1; p.bitar.f
 
 export function geUpp() { // visar en lösning
   if (!p || p.slut) return;
-  tryck = dra = vrid = los = null; p.bitar.forEach((b) => { b.pos = null; });
+  tryck = dra = vrid = los = p.minut = null; p.bitar.forEach((b) => { b.pos = null; });
   for (const l of p.losning) {
     const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), b = p.bitar[l.bit];
     b.celler = l.celler.map(([a, d]) => [a - x, d - y]); b.pos = [x, y];
@@ -315,4 +337,4 @@ function klart(ms) {
   $('verktyg').hidden = $('kop').hidden = true; $('klar').hidden = false; $('klar').classList.toggle('fest', !!p.fest); mata();
 }
 // Bara för testerna: var bitarna och formen ligger på skärmen.
-export const testlage = () => ({ slut: p.slut, g, titta: p.titta, sedda: p.sedda ? [...p.sedda] : null, bitar: p.bitar, losning: p.losning, mal: p.bitar.map((_, i) => mal(i)), ruta: c.getBoundingClientRect().toJSON() });
+export const testlage = () => ({ slut: p.slut, g, kopt: p.minut?.tid, titta: p.titta, sedda: p.sedda ? [...p.sedda] : null, bitar: p.bitar, losning: p.losning, mal: p.bitar.map((_, i) => mal(i)), ruta: c.getBoundingClientRect().toJSON() });

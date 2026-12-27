@@ -116,9 +116,13 @@ function ritaMatch(uid) {
   $('matchInnehall').replaceChildren(...ut); a.visa();
   if (s.slut && s.vann > 0 && !(minne.las('firade') || []).includes(kod)) { minne.spara('firade', [...(minne.las('firade') || []).slice(-30), kod]); segerregn([0, 1, 2, 3, 4, 5]); klang([523, 659, 784, 1047, 1319]); } // en gång per vunnen match
 }
+// I en match köper man ledtrådar med tid. Straffet ingår i tiden som sparas, så servern behöver inte veta något.
+const matchtips = { antal: () => '+1 min', straff: 60000, fraga(kop) {
+  const d = el('div', 'knappar'); d.append(el('h3', '', 'Köpa en ledtråd?'), el('p', 'info', 'En bit läggs på rätt plats, och du får en minut extra på tiden.'), knapp('Köp för 1 minut', 'knapp ljus', () => { stangArk(); kop(); }), knapp('Fortsätt pussla', 'knapp', stangArk)); oppnaArk(d);
+} };
 function rond(kod, m, plats, r) {
   bakat = () => oppnaMatch(kod);
-  starta({ fro: `${m.info.fro}:${r}`, niva: rondniva(m.info.niva, r, m.info.antal), rubrik: `Rond ${r + 1} av ${m.info.antal}`, spara: `${kod}-${r}`, klar(ms) {
+  starta({ fro: `${m.info.fro}:${r}`, niva: rondniva(m.info.niva, r, m.info.antal), rubrik: `Rond ${r + 1} av ${m.info.antal}`, spara: `${kod}-${r}`, tips: matchtips, klar(ms) {
     Nat.sparaTid(kod, plats, r, ms).catch(() => notis('Tiden är sparad här och skickas när nätet är tillbaka'));
     const nu = senaste || m, s = stallning(nu, plats, { ...Nat.osant(kod), [r]: ms }), x = s.ronder[r], namn = s.andra || 'Motståndaren';
     const text = !x.klar ? `${namn} har inte spelat ronden än` : `${namn}: ${klocka(x.andra)}. ` + (x.vann > 0 ? 'Du tog ronden!' : x.vann < 0 ? `Ronden går till ${namn}.` : 'Lika!');

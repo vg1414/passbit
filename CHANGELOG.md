@@ -35,6 +35,7 @@
 - Världen Glöden heter nu Vulkanen.
 - Nästa värld öppnas först när pusslet är lagt. Ett påbörjat pussel fortsätter man direkt från kartan.
 - Ledtrådarna går att använda även i pusslet.
+- I en match kan man köpa en ledtråd för en minuts straff. En bit läggs på rätt plats och minuten läggs på rondens tid. En urtavla sveper ett varv, och ljuset från den lyfter biten till sin plats.
 - Fastnar man på en specialnivå kan man köpa loss regeln för två ledtrådar och lösa den som en vanlig bana. Det går inte längre att hoppa över nivåer, och den som redan har hoppat över en måste klara den innan nästa värld öppnas.
 - Pusselbiten man vinner lyfter från brädet, vänder sig i luften och landar på sin plats i pusslet.
 - Statistiken till Spelkollen räknar även nivåer och världar efter nivå 100.
