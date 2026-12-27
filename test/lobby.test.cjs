@@ -1,9 +1,9 @@
-// Matchkorten på startsidan: rätt text på rätt plats, bara ändrade kort byggs om, ta bort, öppna. Kör: node test/lobby.test.cjs <port> <bildmapp> [bredd]
+// Matchkorten på startsidan: rätt text på rätt plats, bara ändrade kort byggs om, ta bort, öppna. Kör: node test/lobby.test.cjs <port> <bildmapp> [bredd] [mus]
 const assert = require('assert/strict'), { chromium } = require('./pw.cjs');
 const [, , port, ut, bredd = '375'] = process.argv, url = `http://localhost:${port}/test/lobbydemo.html`;
 (async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), fel = [], mobil = +bredd < 600;
-  const oppna = async (m) => { const c = await b.newContext({ viewport: { width: +bredd, height: 812 }, deviceScaleFactor: 2, hasTouch: mobil, isMobile: mobil }), s = await c.newPage(); s.on('pageerror', (e) => fel.push(String(e))); s.on('console', (q) => q.type() === 'error' && fel.push(q.text())); await s.goto(url + (m ? '?m=' + m : '')); await s.locator('.parti').first().waitFor(); await s.waitForTimeout(900); return s; };
+  const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), fel = [], mobil = +bredd < 600, mus = process.argv[5] === 'mus'; // mus: ett smalt fönster på datorn
+  const oppna = async (m) => { const c = await b.newContext({ viewport: { width: +bredd, height: 812 }, deviceScaleFactor: 2, hasTouch: mobil && !mus, isMobile: mobil && !mus }), s = await c.newPage(); s.on('pageerror', (e) => fel.push(String(e))); s.on('console', (q) => q.type() === 'error' && fel.push(q.text())); await s.goto(url + (m ? '?m=' + m : '')); await s.locator('.parti').first().waitFor(); await s.waitForTimeout(900); return s; };
   // Varje text ska synas inuti sitt eget kort och inte krocka med en annan. (En gång låg alla i en hög i skärmens hörn.)
   const kolla = async (s, namn) => {
     const f = await s.evaluate(() => { const ut = []; if (document.documentElement.scrollWidth > innerWidth) ut.push('sidan skrollar i sidled');
