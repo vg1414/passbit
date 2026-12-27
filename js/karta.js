@@ -98,7 +98,7 @@ function startaLuft() { // små ljuskorn som stiger långsamt i bakgrunden
 const lador = () => { const t = tips(minne.las('tips'), idag()); minne.spara('tips', t); return t; };
 function startaNiva(n) {
   const pussel = byggNiva(n), regler = reglerFor(n), v = varldFor(n); farga(v); iResan = true;
-  spela({ pussel, rubrik: (arJatte(n) ? 'Jättenivå ' : 'Nivå ') + n, spara: 'resa-' + n, lugn: true, regelrad: regler.map((r) => REGLER[r][0]).join(' + '),
+  spela({ pussel, rubrik: (arJatte(n) ? 'Jättenivå ' : 'Nivå ') + n, spara: 'resa-' + n, lugn: true, fest: { varld: v, stor: arJatte(n), ljus: VARLDAR[v].glans }, regelrad: regler.map((r) => REGLER[r][0]).join(' + '),
     tips: { antal: () => lador().antal, dra: () => { const t = lador(); minne.spara('tips', { ...t, antal: t.antal - 1 }); } },
     ...(regler.length && n > klara() ? { hoppa() { sparaKlar(n, true); nyss = 0; notis('Du kan ta den senare från kartan'); startaNiva(n + 1); } } : {}),
     klar() {

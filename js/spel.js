@@ -1,9 +1,10 @@
 // Själva pusslandet: en duk med formen överst och bitarna under. Bitarna glider mjukt mot sina mål.
 import { $, GAVUPP, klocka, knapp, minne } from './bas.js';
-import { duk, ritaBit, ritaDis, ritaForm, ritaMotivbit, ritaNitar, ritaSkimmer } from './glas.js';
+import { bitKant, duk, ritaBit, ritaDis, ritaForm, ritaMotivbit, ritaNitar, ritaSkimmer } from './glas.js';
 import { matt, rotera, skapaPussel, vand } from './pussel.js';
 import { synligt } from './resa.js';
 import { splitter, stilla } from './effekter.js';
+import { fira } from './fira.js';
 import { klang, visa } from './skal.js';
 
 const c = $('plan');
@@ -104,12 +105,20 @@ function steg(nu) {
     }
     ctx.save(); ctx.translate(b.x, b.y); ctx.scale(Math.abs(b.speg) < 0.03 ? 0.03 : b.speg, 1); ctx.rotate(b.vink); ctx.translate(-w / 2 * b.s, -h / 2 * b.s);
     if ((p.slut || p.titta) && !b.pos) ctx.globalAlpha = 0.35;
-    ritaEn(b, b.s, dra?.i === i && dra.flyttat);
+    const hopp = p.slut && b.pos && !stilla ? Math.sin(Math.PI * Math.min(1, Math.max(0, (nu - p.slutNu - (b.vag || 0)) / 430))) : 0; // en våg av hopp när banan är klar
+    if (hopp > 0) { ctx.translate((w / 2) * b.s, (h / 2 - 0.3 * hopp) * b.s); ctx.scale(1 + 0.09 * hopp, 1 + 0.09 * hopp); ctx.translate((-w / 2) * b.s, (-h / 2) * b.s); }
+    ritaEn(b, b.s, dra?.i === i && dra.flyttat, 0.5 * hopp);
     if (b.fast && !p.slut && b.s > g.r * 0.9) ritaNitar(ctx, b.celler, b.s);
-    if (p.slut && b.pos && nu - p.slutNu < 2400 && !stilla) { ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu) / 1000); ror = true; }
+    if (p.slut && b.pos && nu - p.slutNu < 2900 && !stilla) { if (nu - p.slutNu > 650) ritaSkimmer(ctx, b.celler, b.s, (nu - p.slutNu - 650) / 1000); ror = true; }
     ctx.restore();
   }
+  if (p.slut && !stilla && nu - p.slutNu < 2100) { ritaVarv(nu - p.slutNu); ror = true; }
   if (ror) rita();
+}
+function ritaVarv(t) { // ett ljus löper runt hela formen och bleknar sedan
+  const k = Math.min(1, Math.max(0, (t - 180) / 850)), syns = Math.min(1, (2100 - t) / 700); if (!k) return;
+  const kant = p.form.reduce((n, [x, y]) => n + [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter((c) => !p.full.has(String(c))).length, 0) * g.r, q = ctx.getTransform().a;
+  ctx.save(); ctx.translate(g.x, g.y); ctx.globalAlpha = syns; ctx.lineCap = 'round'; ctx.setLineDash([kant * (k * k * (3 - 2 * k)) * 1.02, kant * 2]); ctx.strokeStyle = '#fff'; ctx.lineWidth = g.r * 0.085; ctx.shadowColor = p.fest ? p.fest.ljus : '#bad65c'; ctx.shadowBlur = g.r * 0.6 * q; const v = bitKant(p.form, g.r); ctx.stroke(v); ctx.stroke(v); ctx.restore();
 }
 
 // Dimman täcker hela rektangeln runt formen, så att den inte avslöjar vilka rutor som finns.
@@ -135,7 +144,7 @@ $('tips').onclick = () => {
   if (fylld()) klart(tid());
 };
 
-const ritaEn = (b, s, lyft) => (p.motiv ? ritaMotivbit(ctx, b.celler, s, p.motiv, b.ur, lyft) : ritaBit(ctx, b.celler, s, b.farg, { lage: lyft ? 'lyft' : 'lagd' })); // pusselbilder har motiv i stället för glas
+const ritaEn = (b, s, lyft, ljus = 0) => (p.motiv ? ritaMotivbit(ctx, b.celler, s, p.motiv, b.ur, lyft) : ritaBit(ctx, b.celler, s, b.farg, { lage: lyft ? 'lyft' : 'lagd', ljus })); // pusselbilder har motiv i stället för glas
 
 function snurra(i, satt) {
   if (p.motiv) return; // bilden visar redan vad som är upp
@@ -246,12 +255,15 @@ function klart(ms) {
   if (p.spara) minne.bort('pagar-' + p.spara);
   $('klocka').textContent = klocka(ms);
   if (ms < GAVUPP) {
-    klang([523, 659, 784, 1047]); const r = c.getBoundingClientRect();
-    p.bitar.forEach((b) => { if (b.pos) splitter(r.left + g.x + (b.pos[0] + 1) * g.r, r.top + g.y + (b.pos[1] + 1) * g.r, b.farg, 9); });
+    const r = c.getBoundingClientRect(), mittAv = (b) => { const l = tackta(b); return [l.reduce((s, q) => s + q[0] + 0.5, 0) / l.length, l.reduce((s, q) => s + q[1] + 0.5, 0) / l.length]; }, lagda = p.bitar.filter((b) => b.pos), fran = mittAv(p.bitar[p.ordn.at(-1)] || lagda[0]);
+    for (const b of lagda) { const [x, y] = mittAv(b); b.vag = Math.hypot(x - fran[0], y - fran[1]) * 85; } // vågen börjar i biten som lades sist
+    const skala = 2 ** ((p.fest?.varld || 0) / 12); klang([523, 587, 659, 784, 880, 1047, 1175, 1319].slice(0, Math.max(4, Math.min(8, lagda.length + 1))).map((hz) => hz * skala)); // en ton per bit, och varje värld klingar lite högre
+    if (p.fest) fira(p.fest.varld, p.form.map(([x, y]) => [r.left + g.x + (x + 0.5) * g.r, r.top + g.y + (y + 0.5) * g.r]), [r.left + g.x + fran[0] * g.r, r.top + g.y + fran[1] * g.r], g.r, p.fest.stor);
+    if (!p.fest) p.bitar.forEach((b) => { if (b.pos) splitter(r.left + g.x + (b.pos[0] + 1) * g.r, r.top + g.y + (b.pos[1] + 1) * g.r, b.farg, 9); });
   }
   const { text, knappar } = p.klar(ms);
   $('klarText').textContent = text; $('klarKnappar').replaceChildren(...knappar.map(([t, f], i) => knapp(t, 'knapp' + (i ? '' : ' ljus'), f)));
-  $('verktyg').hidden = $('hoppa').hidden = true; $('klar').hidden = false; mata();
+  $('verktyg').hidden = $('hoppa').hidden = true; $('klar').hidden = false; $('klar').classList.toggle('fest', !!p.fest); mata();
 }
 // Bara för testerna: var bitarna och formen ligger på skärmen.
 export const testlage = () => ({ g, titta: p.titta, sedda: p.sedda ? [...p.sedda] : null, bitar: p.bitar, losning: p.losning, mal: p.bitar.map((_, i) => mal(i)), ruta: c.getBoundingClientRect().toJSON() });

@@ -16,3 +16,4 @@
 - Pusselbilder: special- och jättenivåerna ger bitar till fem bilder som man lägger själv.
 - Rättat: om mobilen hackade till kunde bitarna sluta ritas.
 - Förberett men avstängt: räknare för hur många som spelar (utan namn) och Skriv till David på startsidan. Siffrorna och meddelandena visas i Spelkollen.
+- Ett segerögonblick när man klarar en bana: bitarna hoppar i en våg, ett ljus löper runt formen, och varje värld i Resan har egna partiklar.
