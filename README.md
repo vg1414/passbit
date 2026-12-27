@@ -6,6 +6,7 @@ Ett pusselspel för 1–2 spelare i mobilen. Fyll formen helt med bitarna, så s
 
 ## Funktioner
 - **Spela själv:** dagens bana (samma för alla) och träning på Lätt, Medel och Svår med rekord. Fungerar utan internet.
+- **Resan:** hundra nivåer i tio världar, utan klocka. Var femte nivå har en egen regel (röran, dimma, lim, virvel), var tionde är en jättenivå. En ny ledtråd per dag, högst tre sparade. Sparas bara i mobilen.
 - **Topplista:** alla som klarar dagens bana, de 50 snabbaste per dag och 30 dagar bakåt. Dagens form är dold tills man själv har spelat.
 - **Guide för hemskärmen** under Så spelar man: fördelar, steg och en film för iPhone och Android, ritad live (`js/guide.js`).
 - **Match:** 3, 5 eller 7 ronder på Lätt, Medel, Svår eller Stigande. Båda får samma banor och spelar när de vill. Snabbast vinner ronden, flest ronder vinner matchen, vid lika avgör sammanlagd tid. Den andras tid visas först när man själv har spelat ronden.
@@ -19,6 +20,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `js/pussel.js` skapar banorna ur ett frö (samma frö ger samma bana), `js/match.js` räknar ställningen, `js/spel.js` pusslandet, `js/app.js` vyerna, `js/nat.js` Firebase, `js/glas.js` ritar bitarna. En ny fil i `js/` måste också in i listan i `sw.js`.
 - Ändras generatorn får pågående matcher andra banor.
 - Firebase Realtime Database sparar spelare och tider. Reglerna finns i `database.rules.json` och måste läggas in i Firebase när de ändras, inställningarna i `js/firebase-config.js`. En tid kan bara skrivas en gång, av spelaren själv. Tiden mäts i mobilen, så den som vill fuska kan det.
+- `js/resa.js` nivåernas mått och regler, `js/karta.js` kartan, `js/resafron.js` uträknade frön. Specialreglerna får inte ge ledtrådar: `test/svarighet.mjs` räknar hur många lägen man måste prova. Ändras `resa.js` eller generatorn: kör `node test/resafron.mjs`, då byts banorna i Resan.
 - `js/topplista.js`: topplistan. Tiderna ligger i `topplista/<dagnummer>/<spelare>`, där dagnumret är dagar sedan 1970. Reglerna tillåter en tid per spelare och dag, inte under 3 sekunder, och bara under dygnet och ungefär ett dygn efteråt.
 - `tjanst/`: notiserna. Körs på Oracle-servern i `/opt/passbit`, i samma program som Hörnstens (`hornsten/tjanst/start.js`, systemd-tjänsten `hornsten`), men med eget konto och egna nycklar i `/var/lib/private/hornsten/passbit.json`. Mobilen skriver `signal/<kod>/<plats>` i samma steg som tiden. Servern har kopior av `tjanst/`, `js/match.js`, `js/pussel.js` och `js/firebase-config.js`: ändras de, fråga David, kopiera dit, starta om bara `hornsten` och kontrollera att Bokis och kc-notify har samma processnummer. Logg: `journalctl -u hornsten`.
 - `js/notisnyckel.js`: tjänstens publika nyckel, tom stänger av notiserna.
@@ -30,6 +32,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/finger.test.cjs <port>`: pusslar med pekhändelser. `vrid.test.cjs` på samma sätt: två fingrar. `node test/offline.test.cjs <port>`: spelar utan nät.
 - `node test/firebase.test.cjs <port>`: en hel match mot riktiga Firebase, när `js/nat.js` eller reglerna ändrats. Testspelarna heter något på §.
 - `node test/topplista.test.cjs <port> <bildmapp> [bredd]`: topplistan mot låtsasservern. `node test/topplista-firebase.test.cjs <port>`: mot riktiga Firebase, testspelarna (§) syns i dagens lista tills de raderas.
+- `node test/resa.test.js`: alla hundra nivåer går att lösa enligt sina regler. `node test/resa-webb.test.cjs <port> <bildmapp> [bredd]`: spelar nivåer i Chromium.
 - `node test/notis.test.js`: notisernas innehåll. `node test/notiskedja.test.cjs <port>`: hela kedjan mot riktiga servern, kontrollera tjänstens logg efteråt.
 - `node test/guide.test.cjs <port> <bildmapp>`: guiden för hemskärmen.
 - `node test/ikoner.cjs <port>`: ritar ikonerna.

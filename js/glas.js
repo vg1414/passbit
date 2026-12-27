@@ -6,6 +6,8 @@ export const FARG = [
   { namn: 'Sand', bas: [240, 206, 142], mork: [160, 112, 44] },
   { namn: 'Syren', bas: [178, 160, 244], mork: [88, 66, 178] },
   { namn: 'Mint', bas: [128, 226, 182], mork: [24, 128, 88] },
+  { namn: 'Korall', bas: [242, 128, 92], mork: [164, 54, 26] },
+  { namn: 'Pärla', bas: [214, 222, 226], mork: [104, 118, 128] },
 ];
 const GRA = { bas: [150, 150, 152], mork: [84, 84, 88] };
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -149,3 +151,19 @@ export function ritaSkimmer(ctx, celler, r, sek) {
 
 // Bitens ytterkant som Path2D, för den som vill rita något inuti den.
 export const bitKant = (celler, r) => vag(kontur(celler), r, r * 0.045, r * 0.24);
+
+// Dimma över rutor. dis: 'x,y' -> täthet 0–1
+export function ritaDis(ctx, dis, r) {
+  const moln = (mx, my, l, stopp) => { const m = ctx.createRadialGradient(mx, my, 0, mx, my, l); stopp.forEach(([p, f]) => m.addColorStop(p, f)); ctx.fillStyle = m; ctx.fillRect(mx - l, my - l, l * 2, l * 2); };
+  const rutor = [...dis].filter(([, a]) => a > 0).map(([k, a]) => [...k.split(',').map(Number), a]);
+  for (const [x, y, a] of rutor) moln((x + 0.5) * r, (y + 0.5) * r, r * 1.12, [[0, `rgba(92,112,117,${a})`], [0.66, `rgba(88,108,113,${a})`], [1, 'rgba(88,108,113,0)']]); // tät över hela rutan, mjuk utanför
+  for (const [x, y, a] of rutor) { const v = (x * 7 + y * 13) % 5; moln((x + 0.2 + v * 0.15) * r, (y + 0.3 + ((v * 3) % 5) * 0.1) * r, r * (0.8 + v * 0.12), [[0, `rgba(190,208,211,${0.26 * a})`], [1, 'rgba(190,208,211,0)']]); } // ljusare slöjor, olika stora
+}
+// Små metallnitar: biten sitter fast.
+export function ritaNitar(ctx, celler, s, storlek = 1) {
+  if (storlek <= 0) return; const q = s * storlek;
+  for (const [x, y] of celler) {
+    const a = (x + 0.5) * s, d = (y + 0.5) * s, m = ctx.createRadialGradient(a - q * 0.04, d - q * 0.05, 0, a, d, q * 0.13); m.addColorStop(0, '#fbfdfc'); m.addColorStop(0.55, '#a9b5b3'); m.addColorStop(1, '#4a5755');
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(a, d + q * 0.03, q * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = m; ctx.beginPath(); ctx.arc(a, d, q * 0.12, 0, 7); ctx.fill();
+  }
+}

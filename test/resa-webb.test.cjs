@@ -1,0 +1,50 @@
+// Spelar nivåer i Resan med musen: varje regel, ledtrådar, omladdning, låsta nivåer och när en värld blir klar. Kör: node test/resa-webb.test.cjs <port> <bildmapp> [bredd]
+const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
+const [, , port, ut, bredd = '375'] = process.argv;
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await b.newPage({ viewport: { width: +bredd, height: +bredd > 600 ? 850 : 667 } }), fel = [], url = `http://localhost:${port}/?testnat`;
+  s.on('pageerror', (e) => fel.push(e.stack)); s.on('console', (m) => m.type() === 'error' && fel.push(m.text()));
+  const lage = () => s.evaluate(async () => (await import('/js/spel.js')).testlage()), klara = (k) => s.evaluate((k) => localStorage.setItem('pb-resa', JSON.stringify({ klara: k })), k), bild = (n) => s.screenshot({ path: `${ut}/resa-${n}-${bredd}.png` });
+  const karta = async () => { await s.goto(url); await s.click('[data-till=sjalv]'); await s.click('[data-till=resa]'); };
+  async function dra(t, l, bit = l.bit) {
+    const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), w = Math.max(...l.celler.map((q) => q[0])) - x + 1, h = Math.max(...l.celler.map((q) => q[1])) - y + 1, m = t.mal[bit];
+    await s.mouse.move(t.ruta.x + m.x, t.ruta.y + m.y); await s.mouse.down(); await s.mouse.move(t.ruta.x + t.g.x + (x + w / 2 + 0.1) * t.g.r, t.ruta.y + t.g.y + (y + h / 2) * t.g.r, { steps: 3 }); await s.mouse.up();
+  }
+  async function los(max = 99) {
+    let n = 0;
+    for (const l of (await lage()).losning) {
+      if ((await lage()).bitar[l.bit].fast || n++ >= max) continue;
+      const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), vill = l.celler.map(([a, d]) => [a - x, d - y] + '').sort() + ''; let t;
+      for (let i = 0; ; i++) { t = await lage(); if (t.bitar[l.bit].celler.map(String).sort() + '' === vill) break; assert.ok(i < 9); if (i === 4) await s.click('#vand'); else await s.mouse.click(t.ruta.x + t.mal[l.bit].x, t.ruta.y + t.mal[l.bit].y); }
+      await dra(t, l); assert.ok((await lage()).bitar[l.bit].pos, 'biten ska ligga');
+    }
+  }
+  await karta(); await s.locator('text=Spela nivå 1').click(); assert.ok(await s.locator('#klocka').isHidden()); assert.ok(await s.locator('#geUpp').isHidden());
+  await los(); await s.locator('#klar').waitFor(); assert.equal(await s.locator('#klarText').textContent(), 'Nivå 1 klar!'); await s.click('text=Nästa nivå'); await los(); await s.click('text=Till kartan'); await s.locator('text=Spela nivå 3').waitFor(); await s.waitForTimeout(900);
+  for (let n = 5; n <= 95; n += 10) { // alla specialnivåer
+    await klara(n - 1); await karta(); await s.click('#resaSpela'); const ark = await s.locator('#ark').isVisible(); assert.equal(ark, n <= 35, 'regeln förklaras första gången: ' + n); if (ark) { assert.ok(await s.locator('.regelfilm').first().isVisible()); await s.click('text=Nu kör vi'); }
+    if (n === 5) { assert.equal((await lage()).bitar.length - (await lage()).losning.length, 2, 'två bitar för mycket'); await s.click('#regelrad'); await s.waitForTimeout(400); await bild('regel'); await s.click('text=Fortsätt'); }
+    if (n === 25) { // lim: en lagd bit går inte att flytta, men Börja om lossar allt
+      await los(1); const t = await lage(), i = t.bitar.findIndex((q) => q.pos), pos = t.bitar[i].pos, [a, d] = t.bitar[i].celler[0], x = t.ruta.x + t.g.x + (pos[0] + a + 0.5) * t.g.r, y = t.ruta.y + t.g.y + (pos[1] + d + 0.5) * t.g.r;
+      await s.mouse.click(x, y); await s.mouse.move(x, y); await s.mouse.down(); await s.mouse.move(x, y + 150, { steps: 3 }); await s.mouse.up(); assert.deepEqual((await lage()).bitar[i].pos, pos, 'limmad'); await s.click('text=Börja om'); assert.equal((await lage()).bitar[i].pos, null);
+    }
+    if (n === 35) { // virvel: de andra bitarna snurrar när en läggs
+      const fore = await lage(); await los(1); const efter = await lage(), lagd = efter.bitar.findIndex((q) => q.pos); assert.ok(efter.bitar.some((q, i) => i !== lagd && q.celler.map(String).sort() + '' !== fore.bitar[i].celler.map(String).sort() + ''), 'snurrar'); await s.click('#tom');
+    }
+    if (n === 15) { await los(2); await s.waitForTimeout(900); await bild('dimma'); await s.reload(); await s.click('[data-till=sjalv]'); await s.click('[data-till=resa]'); await s.click('#resaSpela'); assert.equal((await lage()).bitar.filter((q) => q.pos).length, 2, 'ligger kvar efter omladdning'); await s.click('#tom'); assert.equal((await lage()).bitar.filter((q) => q.pos).length, 0); }
+    if (n === 95) { await s.waitForTimeout(400); await bild('tre'); }
+    await los(); await s.locator('#klar').waitFor(); assert.equal(await s.evaluate(() => JSON.parse(localStorage['pb-resa']).klara), n);
+  }
+  // Ledtrådar: tre stycken, sedan slut, och ny dag ger en till.
+  await s.evaluate(() => localStorage.removeItem('pb-tips')); await klara(59); await karta(); await s.click('#resaSpela'); await los(1); for (let i = 0; i < 3; i++) await s.click('#tips'); assert.ok(await s.locator('#tips').isDisabled()); assert.equal((await lage()).bitar.filter((q) => q.fast).length, 3);
+  await s.click('#tom'); assert.equal((await lage()).bitar.filter((q) => q.pos).length, 3, 'ledtrådarna ligger kvar'); await bild('jatte');
+  await s.evaluate(() => { const t = JSON.parse(localStorage['pb-tips']); t.datum = new Date(Date.parse(t.datum) - 864e5).toISOString().slice(0, 10); localStorage['pb-tips'] = JSON.stringify(t); }); await karta(); await s.click('#resaSpela'); assert.equal(await s.locator('#tipsAntal').textContent(), '1');
+  await los(); await s.locator('text=Skymningen är klar!').waitFor(); assert.equal(await s.locator('text=Nästa nivå').count(), 0); await s.click('text=Till kartan'); await s.waitForTimeout(1300); await bild('varld'); await s.waitForTimeout(1800); await s.click('text=Till Mossen'); await s.locator('text=Spela nivå 61').waitFor();
+  await s.locator('.varld').last().click(); assert.match(await s.locator('#notis').textContent(), /nivå 90/); assert.equal(await s.locator('#resaNamn').textContent(), 'Mossen');
+  await s.locator('.varld').first().click(); assert.equal(await s.locator('#resaInfo').textContent(), 'Värld 1 · 10 av 10 klara'); // spela om en gammal nivå sänker inget
+  const q = await s.locator('#resaKarta').boundingBox(); let traff = false; for (let y = q.y + 10; y < q.y + q.height && !traff; y += 25) for (let x = q.x + 10; x < q.x + q.width && !traff; x += 25) { await s.mouse.click(x, y); traff = await s.locator('#spel').isVisible(); } assert.ok(traff); await los(); await s.locator('#klar').waitFor(); assert.equal(await s.evaluate(() => JSON.parse(localStorage['pb-resa']).klara), 60);
+  await klara(99); await karta(); await s.click('#resaSpela'); await los(); await s.locator('text=Hela resan är klar!').waitFor(); await s.click('text=Till kartan'); assert.ok(await s.locator('#resaSpela').isDisabled());
+  await s.click('#resa .ikon'); assert.equal(await s.locator('#resaText').textContent(), 'Alla 100 nivåer klara'); assert.equal(await s.evaluate(() => document.body.style.getPropertyValue('--sida')), '', 'vanlig bakgrund utanför Resan'); assert.ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await s.click('#nivaer button >> nth=0'); assert.ok(await s.locator('#klocka').isVisible()); assert.ok(await s.locator('#geUpp').isVisible()); assert.ok(await s.locator('#tips').isHidden());
+  assert.deepEqual(fel, []); await b.close(); console.log('Resan fungerar, bredd', bredd);
+})().catch((e) => { console.error(String(e.stack).slice(0, 900)); process.exit(1); });

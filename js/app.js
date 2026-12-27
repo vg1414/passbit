@@ -6,6 +6,7 @@ import * as Nat from './nat.js';
 import * as Notis from './notis.js';
 import * as Topp from './topplista.js';
 import './guide.js';
+import * as Karta from './karta.js';
 import { duk, ritaMotiv } from './glas.js';
 import { stilla } from './effekter.js';
 import { notis, oppnaArk, stangArk, visa } from './skal.js';
@@ -35,6 +36,7 @@ function ritaSjalv() {
   const d = minne.las('dag') || {}, gjord = d.datum === idag(), svit = gjord || d.datum === igar(idag()) ? d.svit || 0 : 0;
   $('dagText').textContent = (gjord ? 'Klar: ' + klocka(d.tid) : 'Samma bana för alla') + (svit > 1 ? ` · ${svit} dagar i rad` : '');
   $('dagens').disabled = gjord; $('tillTopp').hidden = !Topp.PA;
+  $('resaText').textContent = Karta.status();
   const rek = minne.las('rekord') || {};
   $('nivaer').replaceChildren(...NIVAER.map((n, i) => {
     const k = knapp('', 'rad-knapp', () => traning(i)), t = el('span', 'n', n.namn);
@@ -50,6 +52,7 @@ $('dagens').onclick = () => {
     return { text: ms < GAVUPP ? `Dagens bana klar på ${klocka(ms)}` : 'Så här kunde den läggas. Ny bana i morgon.', knappar: [...(Topp.PA ? [['Topplista', () => visa('topp')]] : []), ['Klar', () => visa('sjalv')]] };
   } });
 };
+Karta.koppla((bana) => { bakat = () => visa('resa'); starta(bana); });
 function traning(niva) {
   bakat = () => visa('sjalv');
   starta({ fro: 't' + Date.now() + Math.random(), niva, rubrik: NIVAER[niva].namn, spara: null, klar(ms) {
@@ -179,6 +182,7 @@ addEventListener('vy', ({ detail: vy }) => {
   if (vy !== 'match' && vy !== 'spel') { slutaMatch?.(); slutaMatch = null; oppen = null; }
   if (vy === 'start') { ritaHjalte(); foljMatcher(); } else slutaFolja();
   Topp.slutaTopp(); if (vy === 'topp') Topp.ritaTopp();
+  Karta.byt(vy);
   if (vy === 'sjalv') ritaSjalv();
   if (vy === 'match' || vy === 'ny') Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy === 'ny') $('namn').value = minne.las('namn') || '';

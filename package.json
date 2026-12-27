@@ -1,1 +1,1 @@
-{ "name": "passbit", "private": true, "type": "module", "scripts": { "test": "node test/pussel.test.js && node test/notis.test.js" } }
+{ "name": "passbit", "private": true, "type": "module", "scripts": { "test": "node test/pussel.test.js && node test/resa.test.js && node test/notis.test.js" } }

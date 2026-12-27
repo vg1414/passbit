@@ -103,18 +103,26 @@ function forsok(r, niva) {
   return harHal(form) ? null : { form, lagda, valda };
 }
 
+// Blandar bitarna och vrider dem slumpvis.
+function duka(f, r) {
+  const ordning = f.valda.map((_, j) => j), blandad = [];
+  while (ordning.length) blandad.push(ordning.splice(Math.floor(r() * ordning.length), 1)[0]);
+  const bitar = blandad.map((j, plats) => {
+    const l = allaLagen(f.valda[j]);
+    return { celler: l[Math.floor(r() * l.length)], farg: plats };
+  });
+  return { form: f.form, bitar, losning: f.lagda.map((celler, j) => ({ bit: blandad.indexOf(j), celler })) };
+}
 // -> { form: rutor att fylla, bitar: [{ celler, farg }], losning: [{ bit, celler }] }
 export function skapaPussel(fro, nivaNr) {
   const r = slump('passbit:' + fro + ':' + nivaNr), niva = NIVAER[nivaNr];
   for (let i = 0; ; i++) {
     const f = forsok(r, niva);
-    if (!f || (i < 400 && raknaLosningar(f.form, f.valda, niva.losningar + 1) > niva.losningar)) continue;
-    const ordning = f.valda.map((_, j) => j), blandad = [];
-    while (ordning.length) blandad.push(ordning.splice(Math.floor(r() * ordning.length), 1)[0]);
-    const bitar = blandad.map((j, plats) => {
-      const l = allaLagen(f.valda[j]);
-      return { celler: l[Math.floor(r() * l.length)], farg: plats };
-    });
-    return { form: f.form, bitar, losning: f.lagda.map((celler, j) => ({ bit: blandad.indexOf(j), celler })) };
+    if (f && !(i < 400 && raknaLosningar(f.form, f.valda, niva.losningar + 1) > niva.losningar)) return duka(f, r);
   }
+}
+// Ett enda försök med egna mått, eller null. Resan har räknat ut i förväg vilka frön som ger bra banor.
+export function provaPussel(fro, niva) {
+  const r = slump(fro), f = forsok(r, niva);
+  return f && { ...duka(f, r), r };
 }
