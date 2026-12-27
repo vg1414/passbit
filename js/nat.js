@@ -27,7 +27,7 @@ async function firebase() {
         ...(forsta ? { [`besok/${uid}/forst`]: nu } : {}), [`besok/${uid}/senast`]: nu, ...Object.fromEntries(Object.entries(uppgifter).map(([k, v]) => [`besok/${uid}/${k}`, v])), [`dagar/${dag}/${uid}`]: true }) });
       return svar.ok;
     },
-    meddela: (dag, m) => D.set(D.ref(db, `meddelanden/${uid}/${dag}`), { ...m, tid: D.serverTimestamp() }),
+    meddela: (id, m) => D.set(D.ref(db, `meddelanden/${uid}/${id}`), { ...m, tid: D.serverTimestamp() }),
     vakna: () => { D.goOffline(db); D.goOnline(db); }, // efter sömn kan uppkopplingen vara död utan att det märks
   };
 }
