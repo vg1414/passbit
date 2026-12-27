@@ -13,6 +13,7 @@ import { ritaKort, ritaStart, slutaSjalv, tillMidnatt, traningskort } from './sj
 import { besok } from './besok.js';
 import { stotande, visat } from './namn.js';
 import { arena, kodkort, lagesrad, rondlista, slutaArena } from './matchvy.js';
+import { ritaMatchkort } from './matchkort.js';
 import { ritaKontakt } from './kontakt.js';
 import { duk, ritaMotiv } from './glas.js';
 import { segerregn, stilla } from './effekter.js';
@@ -165,17 +166,11 @@ async function foljMatcher() {
 }
 function slutaFolja() { slutaLista.forEach((f) => f()); slutaLista = []; }
 function ritaLista(n) {
-  const rader = Object.keys(mina).filter((k) => lagen[k]).map((kod) => ({ kod, s: stallning(lagen[kod], Nat.minPlats(lagen[kod], n.uid), Nat.osant(kod)) })).filter((r) => r.s && Nat.minPlats(lagen[r.kod], n.uid) !== undefined);
+  const rader = Object.keys(mina).map((kod) => { const m = lagen[kod], plats = Nat.minPlats(m, n.uid), s = plats === undefined ? null : stallning(m, plats, Nat.osant(kod)); return s && { kod, s, jag: m.spelare[plats].namn, pagar: s.nasta >= 0 && !!minne.las(`pagar-${kod}-${s.nasta}`) }; }).filter(Boolean);
   rader.sort((a, b) => (b.s.nasta >= 0) - (a.s.nasta >= 0) || a.s.slut - b.s.slut || mina[b.kod] - mina[a.kod]);
-  $('matcher').hidden = !rader.length;
-  $('matchLista').replaceChildren(...rader.map(({ kod, s }) => {
-    const rad = el('div', 'parti' + (s.nasta >= 0 ? ' min' : '')), k = knapp('', 'oppna', () => oppnaMatch(kod));
-    k.append(el('span', 'n', s.andra || 'Väntar på motståndare'), el('span', 'under', s.slut ? `${s.vann > 0 ? 'Du vann' : s.vann < 0 ? s.andra + ' vann' : 'Oavgjort'} ${s.poang.join('–')}` : s.nasta >= 0 ? `Spela rond ${s.nasta + 1} · ${s.poang.join('–')}` : `Du är klar · ${s.poang.join('–')}`));
-    const x = knapp('', 'ikon', () => {
-      const d = el('div', 'knappar'); d.append(el('h3', '', 'Ta bort matchen?'), el('p', 'info', 'Den försvinner bara ur din lista.'), knapp('Ta bort', 'knapp ljus', () => { stangArk(); n.skriv({ [`mina/${n.uid}/${kod}`]: null }).catch((e) => notis(fel(e))); }), knapp('Avbryt', 'knapp', stangArk)); oppnaArk(d);
-    });
-    x.setAttribute('aria-label', 'Ta bort matchen'); x.innerHTML = '<svg><use href="#i-kryss"/></svg>'; rad.append(k, x); return rad;
-  }));
+  ritaMatchkort(rader, { oppna: oppnaMatch, bort(kod) {
+    const d = el('div', 'knappar'); d.append(el('h3', '', 'Ta bort matchen?'), el('p', 'info', 'Den försvinner bara ur din lista.'), knapp('Ta bort', 'knapp ljus', () => { stangArk(); n.skriv({ [`mina/${n.uid}/${kod}`]: null }).catch((e) => notis(fel(e))); }), knapp('Avbryt', 'knapp', stangArk)); oppnaArk(d);
+  } });
 }
 
 // ---------- Gemensamt ----------
