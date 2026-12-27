@@ -30,17 +30,17 @@ const VARLD = [
 export const partikel = (varld) => { const v = VARLD[varld]; return { upp: v.tyngd < 0, rita: (x, i, t) => FORM[v.form](x, v.s[1], v.farger[i % v.farger.length], t) }; }; // en stilla partikel till kortet på Spela själv
 // punkter: rutornas mitt på skärmen, mitt: där sista biten lades, stor: jättenivå
 export function fira(varld, punkter, mitt, r, stor) {
-  const v = VARLD[varld % VARLD.length], ms = stor ? 3400 : 2300, antal = stor ? 95 : 38;
-  const bitar = Array.from({ length: antal }, () => { const [a, b] = val(punkter), u = Math.atan2(b - mitt[1], a - mitt[0]) + slump(-0.7, 0.7), f = v.fart * slump(0.35, 1) * (stor ? 1.3 : 1); return { a, b, vx: Math.cos(u) * f, vy: Math.sin(u) * f - Math.max(0, v.tyngd) * 0.8, s: slump(...v.s) * (stor ? 1.15 : 1), farg: val(v.farger), fas: slump(0, TAU), snurr: slump(-v.snurr, v.snurr), start: Math.hypot(a - mitt[0], b - mitt[1]) / (r * 14) + slump(0, stor ? 0.9 : 0.12), liv: slump(1.1, 1.9) }; });
+  const v = VARLD[varld % VARLD.length], ms = stor ? 5200 : 3900, antal = stor ? 120 : 60;
+  const bitar = Array.from({ length: antal }, (_, i) => { const [a, b] = val(punkter), u = Math.atan2(b - mitt[1], a - mitt[0]) + slump(-0.7, 0.7), f = v.fart * slump(0.35, 1) * (stor ? 1.3 : 1); return { a, b, vx: Math.cos(u) * f, vy: Math.sin(u) * f - Math.max(0, v.tyngd) * 0.8, s: slump(...v.s) * (stor ? 1.15 : 1), farg: val(v.farger), fas: slump(0, TAU), snurr: slump(-v.snurr, v.snurr), start: Math.hypot(a - mitt[0], b - mitt[1]) / (r * 14) + (i % 5 < 2 ? 0.95 : 0) + slump(0, stor ? 1.1 : 0.15), liv: slump(1.7, 2.7) }; }); // två av fem kommer i en andra omgång
   scen(ms, (x, t0) => {
     const t = t0 / 1000;
-    if (t < 0.75) { // en ljusring sprids från sista biten
-      const k = t / 0.75, d = r * (0.6 + 6.5 * (1 - (1 - k) ** 3)); x.strokeStyle = v.farger[0]; x.globalAlpha = (1 - k) * 0.75; x.lineWidth = r * 0.24 * (1 - k) + 1; x.beginPath(); x.arc(mitt[0], mitt[1], d, 0, TAU); x.stroke(); x.globalAlpha = 1;
+    for (const start of [0, 0.95]) if (t > start && t < start + 0.95) { // en ljusring sprids från sista biten, en per omgång
+      const k = (t - start) / 0.95, d = r * (0.6 + 6.5 * (1 - (1 - k) ** 3)); x.strokeStyle = v.farger[0]; x.globalAlpha = (1 - k) * 0.75; x.lineWidth = r * 0.24 * (1 - k) + 1; x.beginPath(); x.arc(mitt[0], mitt[1], d, 0, TAU); x.stroke(); x.globalAlpha = 1;
     }
     for (const b of bitar) {
       const q = t - b.start; if (q < 0 || q > b.liv) continue; const broms = (1 - Math.exp(-2.1 * q)) / 2.1; // farten avtar som i luft
-      const px = b.a + b.vx * broms + Math.sin(q * 3.2 + b.fas) * v.vaj * Math.min(1, q), py = b.b + b.vy * broms + v.tyngd * q * q * 0.5;
-      x.save(); x.globalAlpha = Math.min(1, q * 9) * Math.min(1, (b.liv - q) * 2.4); x.translate(px, py); x.rotate(v.langs ? Math.atan2(b.vy * Math.exp(-2.1 * q) + v.tyngd * q, b.vx * Math.exp(-2.1 * q)) : b.snurr ? b.fas + b.snurr * q : 0); const p = Math.min(1, q * 7); x.scale(p, p); FORM[v.form](x, b.s, b.farg, q); x.restore();
+      const px = b.a + b.vx * broms + Math.sin(q * 3.2 + b.fas) * v.vaj * Math.min(1, q), py = b.b + b.vy * broms + v.tyngd * q * q * 0.32; // lugnare fall, de lever längre
+      x.save(); x.globalAlpha = Math.min(1, q * 9) * Math.min(1, (b.liv - q) * 1.6); x.translate(px, py); x.rotate(v.langs ? Math.atan2(b.vy * Math.exp(-2.1 * q) + v.tyngd * q, b.vx * Math.exp(-2.1 * q)) : b.snurr ? b.fas + b.snurr * q : 0); const p = Math.min(1, q * 7); x.scale(p, p); FORM[v.form](x, b.s, b.farg, q); x.restore();
     }
   });
 }
