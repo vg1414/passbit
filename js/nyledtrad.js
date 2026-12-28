@@ -7,7 +7,7 @@ import { klang } from './ljud.js';
 import { GULD, inom, mjuk, sken } from './minuten.js';
 import { TAK } from './resa.js';
 
-const GLAS = 'M8.5 14.5a6 6 0 1 1 7 0c-.7.6-1 1.3-1 2.5h-5c0-1.200-.3-1.900-1-2.500z', RAD = 27, HOJD = 34, PX = 192, bilder = {};
+const GLAS = 'M8.5 14.5a6 6 0 1 1 7 0c-.7.6-1 1.3-1 2.5h-5c0-1.200-.3-1.900-1-2.500z', RAD = 27, LUFT = 8, BRED = 27 * TAK + 16, HOJD = 44, PX = 192, bilder = {};
 const EMELLAN = 480, TAND = 760, FLYG = 1150, LANDAR = 1900, SLUT = 2500; // när varje lampa börjar, tänds, lyfter, landar och har lagt sig
 function lampa(tand) { // 24 rutor bred, som ikonen på knappen
   if (bilder[tand]) return bilder[tand]; const c = (bilder[tand] = document.createElement('canvas')), glas = new Path2D(GLAS); c.width = c.height = PX; const x = c.getContext('2d'); x.scale(PX / 24, PX / 24); x.lineCap = x.lineJoin = 'round';
@@ -22,9 +22,9 @@ const rita = (x, tand, a, b, s) => x.drawImage(lampa(tand), a - s / 2, b - s * 0
 export function lamprad(fore, antal) {
   const nya = antal - fore, rad = el('p', 'tjanad'), c = el('canvas'), text = el('b', '', nya ? `+${nya} ledtråd${nya > 1 ? 'ar' : ''}` : `Du har redan ${antal}`); rad.append(c, text); let tanda = stilla ? antal : fore, x = null, t0 = 0;
   rad.setAttribute('role', 'img'); rad.setAttribute('aria-label', nya ? `${text.textContent}. Du har ${antal} av ${TAK}.` : `Du har redan ${antal} ledtrådar, fler får inte plats.`); rad.classList.toggle('vantar', nya > 0 && !stilla); rad.dataset.tanda = tanda;
-  const plats = (i) => [(i + 0.5) * RAD, HOJD / 2];
+  const plats = (i) => [LUFT + (i + 0.5) * RAD, HOJD / 2];
   function ritaRad(puls = () => 0) {
-    x ??= duk(c, RAD * TAK, HOJD); x.clearRect(0, 0, RAD * TAK, HOJD);
+    x ??= duk(c, BRED, HOJD); x.clearRect(0, 0, BRED, HOJD);
     for (let i = 0; i < TAK; i++) { const [a, b] = plats(i), p = puls(i); if (i < tanda) sken(x, a, b - 2, 17, GULD, 0.3 + 0.5 * p); rita(x, i < tanda, a, b, 28 * (1 + 0.2 * p)); }
   }
   ritaRad();
