@@ -1,7 +1,7 @@
 // Resans karta: varje värld är en egen form där klarade nivåer fylls med glas.
 import { $, el, knapp, minne } from './bas.js';
 import { duk, ritaBit, ritaForm, ritaSkimmer } from './glas.js';
-import { LOSPRIS, REGLER, SISTA, VARLDAR, arJatte, arSista, byggNiva, forstaI, infoFor, nivaerI, reglerFor, sistaI, tips, utanRegler, varldFor, varldsform } from './resa.js';
+import { medTjanade, LOSPRIS, REGLER, SISTA, VARLDAR, arJatte, arSista, byggNiva, forstaI, infoFor, nivaerI, reglerFor, sistaI, tips, utanRegler, varldFor, varldsform } from './resa.js';
 import { segerregn, splitter, stilla } from './effekter.js';
 import { klang } from './ljud.js';
 import { notis, oppnaArk, stangArk, visa } from './skal.js';
@@ -13,6 +13,7 @@ import * as Album from './album.js';
 import { franKod, slaIhop, tillKod } from './flytt.js';
 import { varldsbyte } from './varldsbyte.js';
 import { bakgrund } from './bakgrund.js';
+import { lamprad } from './nyledtrad.js';
 import { kopLoss } from './spel.js';
 
 const nasta = () => klara() + 1, farg = (n) => (n * 7 + 2) % 6, BLOCK = [[0, 0], [1, 0], [0, 1], [1, 1]];
@@ -125,6 +126,9 @@ $('flytta').onclick = () => {
 };
 const lador = () => { const t = tips(minne.las('tips'), idag()); minne.spara('tips', t); return t; };
 export const ledtrad = { antal: () => lador().antal, dra(antal = 1) { const t = lador(); minne.spara('tips', { ...t, antal: t.antal - antal }); } }; // samma ledtrådar i nivåerna och i pusslet
+export function tjana(nya) { // intjänade ledtrådar sparas direkt. Ger raden till segerrutan
+  const t = lador(), antal = medTjanade(t.antal, nya); minne.spara('tips', { ...t, antal }); return lamprad(t.antal, antal);
+}
 function startaNiva(n) {
   const stopp = n > klara() && sparr(); if (stopp) return stopp.niva ? startaNiva(stopp.niva) : Album.laggBild(stopp.varld); // det som fattas i världen först
   const kopt = arKopt(n), pussel = kopt ? utanRegler(byggNiva(n)) : byggNiva(n), regler = kopt ? [] : reglerFor(n), v = varldFor(n); farga(v); iResan = true; spelvarld = v; if (!arKlar(n) && bildFor(n) < MOTIV.length) setTimeout(() => motiv(bildFor(n)), 900); /* bilden ritas i förväg, så att segern inte hackar */
@@ -135,12 +139,13 @@ function startaNiva(n) {
       const forsta = !arKlar(n); if (forsta) { sparaKlar(n); nyss = n; }
       const s = sparr(), text = s?.niva && n === klara() ? `Nivå ${n} klar! Nu fattas bara nivå ${s.niva}.` : n === 100 ? 'Hundra nivåer klara!' : n === SISTA ? 'Femhundra nivåer klara!' : arSista(n) ? `${infoFor(v).namn} är klar!` : `Nivå ${n} klar!`;
       const efter = forsta && n < klara() ? s?.niva || nasta() : n + 1, fri = v >= MOTIV.length && !s && klara() === sistaI(v); // efter: har man tagit igen en överhoppad nivå fortsätter man där man var
+      const vinst = forsta && arJatte(n) ? tjana(1) : null;
       const karta = ['Till kartan', () => visa('resa')], spelaKnapp = (t, m) => [[t, () => { nyss = 0; startaNiva(m); }, true]], nastaKnapp = s && n >= klara() ? (s.niva ? spelaKnapp(`Spela nivå ${s.niva}`, s.niva) : []) : forsta && arSista(n) ? [] : spelaKnapp('Nästa nivå', efter);
       if (!forsta) return { text, knappar: [...nastaKnapp, karta] };
-      if (bildFor(n) >= MOTIV.length) return { text, knappar: fri ? [[`Res till ${infoFor(v + 1).namn}`, () => resTill(v + 1)], karta] : [...nastaKnapp, karta] }; // efter nivå 500 finns inga fler bilder att samla
+      if (bildFor(n) >= MOTIV.length) return { text, vinst, knappar: fri ? [[`Res till ${infoFor(v + 1).namn}`, () => resTill(v + 1)], karta] : [...nastaKnapp, karta] }; // efter nivå 500 finns inga fler bilder att samla
       const b = bildFor(n), nya = bitarFor(n), extra = Album.bitrad(b, nya); // bitarna till bilden av nästa värld
-      if (kanLaggas(b)) return { extra, text: `${text} Du har alla bitar till bilden.`, knappar: [['Pussla ihop bilden', () => { Album.valj(b); visa('album'); }], karta] };
-      return { extra, text: `${text} +${nya.length}\u00a0pusselbit${nya.length > 1 ? 'ar' : ''}`, knappar: [...nastaKnapp, karta] };
+      if (kanLaggas(b)) return { extra, vinst, text: `${text} Du har alla bitar till bilden.`, knappar: [['Pussla ihop bilden', () => { Album.valj(b); visa('album'); }], karta] };
+      return { extra, vinst, text: `${text} +${nya.length}\u00a0pusselbit${nya.length > 1 ? 'ar' : ''}`, knappar: [...nastaKnapp, karta] };
     } });
   const nya = regler.filter((r) => !(minne.las('regler') || []).includes(r)); if (!nya.length) return;
   minne.spara('regler', [...(minne.las('regler') || []), ...nya]); // varje regel förklaras en gång
@@ -155,6 +160,6 @@ function visaKop(n, regler) { // köpet görs först på knappen i rutan, efters
   const d = el('div', 'knappar'), har = ledtrad.antal(), racker = har >= LOSPRIS;
   const kop = knapp(`Köp loss för ${LOSPRIS} ledtrådar`, 'knapp ljus', () => { ledtrad.dra(LOSPRIS); sparaKopt(n); stangArk(); kopLoss(); }); kop.id = 'kopNu'; kop.disabled = !racker;
   d.append(el('h3', '', regler.length > 1 ? 'Köp loss reglerna' : 'Köp loss regeln'), el('p', '', regler.map((r) => REGLER[r][2]).join(' ')), el('p', 'info', `Sedan löser du banan som en vanlig nivå.${bildFor(n) >= MOTIV.length ? '' : bitarFor(n).length > 1 ? ' Du får ändå alla fyra pusselbitar.' : ' Du får ändå pusselbiten.'}`),
-    el('p', 'info', `Du har ${har || 'inga'} ledtråd${har === 1 ? '' : 'ar'}.${racker ? '' : ' Du får en ny varje dag.'}`), kop, knapp('Avbryt', 'knapp', stangArk)); oppnaArk(d);
+    el('p', 'info', `Du har ${har || 'inga'} ledtråd${har === 1 ? '' : 'ar'}.${racker ? '' : ' Du får en ny varje dag, och en när du klarar dagens bana.'}`), kop, knapp('Avbryt', 'knapp', stangArk)); oppnaArk(d);
 }
 $('regelrad').onclick = () => visaRegler(reglerFor(+$('spelRubrik').textContent.replace(/\D/g, '')));

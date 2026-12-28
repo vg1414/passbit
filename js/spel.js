@@ -356,12 +356,13 @@ function klart(ms) {
     if (p.fest) fira(p.fest.varld, p.form.map(([x, y]) => [r.left + g.x + (x + 0.5) * g.r, r.top + g.y + (y + 0.5) * g.r]), [r.left + g.x + fran[0] * g.r, r.top + g.y + fran[1] * g.r], g.r, p.fest.stor);
     if (!p.fest) p.bitar.forEach((b) => { if (b.pos) splitter(r.left + g.x + (b.pos[0] + 1) * g.r, r.top + g.y + (b.pos[1] + 1) * g.r, b.farg, 9); });
   }
-  const { text, knappar, extra } = p.klar(ms);
-  $('klarText').textContent = text; $('klarExtra').replaceChildren(...(extra ? [extra] : [])); $('klarKnappar').replaceChildren(...knappar.map(([t, f, byt], i) => knapp(t, 'knapp' + (i ? '' : ' ljus'), byt === 'zooma' ? () => zooma(f) : byt ? () => lamna(f) : f)));
+  const { text, knappar, extra, vinst } = p.klar(ms); // vinst: raden om intjänade ledtrådar
+  $('klarText').textContent = text; $('klarExtra').replaceChildren(...[extra, vinst].filter(Boolean)); $('klarKnappar').replaceChildren(...knappar.map(([t, f, byt], i) => knapp(t, 'knapp' + (i ? '' : ' ljus'), byt === 'zooma' ? () => zooma(f) : byt ? () => lamna(f) : f)));
   if (extra?.flyg && ms < GAVUPP) { // en vunnen pusselbit lyfter från en av bitarna man lade, den sista först
     const bana = p, lagda = [...new Set([...p.ordn].reverse().map((i) => p.bitar[i]).concat(p.bitar))].filter((b) => b?.celler.length > 1);
     extra.flyg(lagda.map((b) => { const lage = () => { const r = c.getBoundingClientRect(), q = mal(p.bitar.indexOf(b)); return { x: r.left + q.x, y: r.top + q.y, r: q.s }; }; return { lage: () => (p === bana ? lage() : null), celler: b.celler, farg: b.farg, tas: (tid, tand) => { p.lyft ??= tid; b.tagen ??= tid + tand; } }; })); // läget läses hela tiden, för brädet krymper när segerrutan kommer fram
   }
+  if (vinst) { const bana = p; vinst.flyg(() => { if (p !== bana || $('spel').hidden) return null; const r = c.getBoundingClientRect(); return p.form.map(([x, y]) => [r.left + g.x + (x + 0.5) * g.r, r.top + g.y + (y + 0.5) * g.r]); }, extra ? extra.framme - 350 : p.motiv ? 2300 : 900); } // efter pusselbitarna, när den lagda bilden har visat sig eller när vågen har gått över brädet
   $('verktyg').hidden = $('kop').hidden = true; $('klar').hidden = false; $('klar').classList.toggle('fest', !!p.fest); mata();
 }
 // Bara för testerna: var bitarna och formen ligger på skärmen.

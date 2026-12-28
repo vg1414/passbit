@@ -18,8 +18,8 @@ export const bitarna = (bild) => [...'ABCDEFGHIJKLMNOPQRST'].slice(0, antalBitar
 // Hur många kvarts varv biten på brädet är vriden jämfört med pusselbiten, och om den är spegelvänd. null om det inte är samma form.
 export function passa(glas, bit) { const mal = String(normera(glas)); for (const speg of [false, true]) { let c = speg ? vand(bit) : normera(bit); for (let k = 0; k < 4; k++) { if (String(c) === mal) return { k, speg }; c = rotera(c); } } return null; }
 let spela, vald = 0, nylagd = -1, bildruta = 0, smatid = 0;
-let resVidare;
-export const koppla = (f, res) => { spela = f; resVidare = res; };
+let resVidare, tjana;
+export const koppla = (f, res, tj) => { spela = f; resVidare = res; tjana = tj; };
 export const valj = (bild) => { vald = bild; };
 export const pusseltext = (bild) => (minne.las('pagar-bild81-' + bild)?.lagen?.some((b, i) => i < antalBitar(bild) && b.pos) ? 'Fortsätt pusslet' : 'Lägg pusslet');
 export function laggBild(bild) { vald = bild; lagg(); }
@@ -82,7 +82,7 @@ function lagg() { // bitarna behöver inte vridas, bilden visar vad som är upp
     motiv: motiv(bild), levande: levande(bild), fest: { varld: nasta, stor: true, ljus: infoFor(nasta).glans }, rubrik: 'Lägg bilden', spara: 'bild81-' + bild, lugn: true,
     klar() {
       const forsta = !lagda().includes(bild), slut = { 9: 'Du är hemma igen. Vilken resa!', 29: 'Du har nått Världsträdet. Vilken resa!' }[bild], se = ['Se bilden', () => { vald = bild; nylagd = bild; visa('album'); }]; sparaLagd(bild);
-      return { text: slut || `Så här ser ${MOTIV[bild]} ut!`, knappar: forsta ? [[slut ? 'Res vidare' : `Res till ${MOTIV[bild]}`, () => resVidare(bild + 1), 'zooma'], se] : [se] };
+      return { vinst: forsta ? tjana(2) : null, text: slut || `Så här ser ${MOTIV[bild]} ut!`, knappar: forsta ? [[slut ? 'Res vidare' : `Res till ${MOTIV[bild]}`, () => resVidare(bild + 1), 'zooma'], se] : [se] };
     } });
 }
 
@@ -129,5 +129,5 @@ export function bitrad(bild, nya) {
       });
     });
   };
-  c.onclick = () => { vald = bild; visa('album'); }; return c;
+  c.framme = LYFT(nya.length - 1) + FLYG; c.onclick = () => { vald = bild; visa('album'); }; return c;
 }

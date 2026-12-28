@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { FRON } from '../js/resafron.js';
-import { SISTA, VARLDAR, arJatte, arSista, forstaI, infoFor, nivaerI, sistaI, utanRegler, varldFor, byggNiva, horn, mattFor, reglerFor, synligt, tips, varldsform } from '../js/resa.js';
+import { SISTA, VARLDAR, arJatte, arSista, forstaI, infoFor, nivaerI, sistaI, utanRegler, varldFor, byggNiva, horn, mattFor, reglerFor, synligt, medTjanade, tips, varldsform } from '../js/resa.js';
 import { steg } from './svarighet.mjs';
 import { allaLagen, normera } from '../js/pussel.js';
 const sett = new Set(), svar = [0]; let langst = 0;
@@ -43,5 +43,6 @@ VARLDAR.forEach((_, v) => { // stigen hänger ihop från första nivån till den
   f.platser.forEach((p, i) => assert.equal(p[2] === 2, arJatte(forstaI(v) + i))); rutor.slice(1).forEach((r, i) => assert.ok(r.some(([x, y]) => rutor[i].some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) === 1)), `värld ${v + 1}, steg ${i + 2}`));
 });
 assert.deepEqual(tips(null, '2027-01-01'), { antal: 3, datum: '2027-01-01' }); assert.equal(tips({ antal: 0, datum: '2027-01-01' }, '2027-01-01').antal, 0);
+assert.equal(tips({ antal: 5, datum: '2027-01-01' }, '2027-01-03').antal, 5, 'intjänade försvinner inte en ny dag'); assert.equal(tips({ antal: 3, datum: '2027-01-01' }, '2027-01-02').antal, 3); assert.deepEqual([[0, 1], [4, 2], [5, 1], [3, 2]].map((q) => medTjanade(...q)), [1, 5, 5, 5]);
 assert.equal(tips({ antal: 0, datum: '2026-12-31' }, '2027-01-01').antal, 1); assert.equal(tips({ antal: 1, datum: '2027-01-01' }, '2027-02-01').antal, 3); assert.equal(tips({ antal: 1, datum: '2027-01-05' }, '2027-01-01').antal, 1);
 console.log('Resan är rätt, längsta nivåstart', langst.toFixed(0), 'ms');

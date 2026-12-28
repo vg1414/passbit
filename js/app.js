@@ -58,10 +58,10 @@ $('dagens').onclick = () => {
     const d = minne.las('dag') || {}, svit = d.datum === igar(datum) ? (d.svit || 0) + 1 : 1;
     minne.spara('dag', { datum, tid: ms, svit });
     Topp.skickaDag().catch(() => {}); // utan nät skickas tiden nästa gång
-    return { text: ms < GAVUPP ? `Dagens bana klar på ${klocka(ms)}` : 'Så här kunde den läggas. Ny bana i morgon.', knappar: [...(Topp.PA ? [['Topplista', () => visa('topp')]] : []), ['Klar', () => visa('sjalv')]] };
+    return { vinst: ms < GAVUPP ? Karta.tjana(1) : null, text: ms < GAVUPP ? `Dagens bana klar på ${klocka(ms)}` : 'Så här kunde den läggas. Ny bana i morgon.', knappar: [...(Topp.PA ? [['Topplista', () => visa('topp')]] : []), ['Klar', () => visa('sjalv')]] };
   } });
 };
-Album.koppla((bana) => { bakat = () => visa('album'); starta({ ...bana, tips: Karta.ledtrad }); }, (v) => Karta.resTill(v));
+Album.koppla((bana) => { bakat = () => visa('album'); starta({ ...bana, tips: Karta.ledtrad }); }, (v) => Karta.resTill(v), Karta.tjana);
 Karta.koppla((bana) => { bakat = () => visa('resa'); starta(bana); });
 function traning(niva) {
   bakat = () => visa('sjalv');
