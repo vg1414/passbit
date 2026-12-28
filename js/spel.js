@@ -7,7 +7,8 @@ import { scen, slackEffekter, splitter, stilla } from './effekter.js';
 import { fira } from './fira.js';
 import { LANDAR, SLUT, TRAFF, andel, flygning, nitstorlek, ritaSlag, ritaUr, ritaVag, skak, stot } from './minuten.js';
 import { ledljus, ritaLjusvag, slumpaSlag, vridning } from './ledljus.js';
-import { klang, tapp } from './ljud.js';
+import { klang, pausaMusik, tapp } from './ljud.js';
+import { IN, NOLLA, TAKT, UT, platser, ritaPaus, ritaTal, snurr, vandHem } from './paus.js';
 import { visa } from './skal.js';
 
 const c = $('plan');
@@ -15,10 +16,11 @@ let ctx, W = 0, H = 0, g = null, p = null; // g = måtten, p = pågående bana
 let dra = null, tryck = null, vrid = null, los = null, vald = -1, igang = false, forra = 0;
 
 // bana: { fro, niva, rubrik, spara: nyckel eller null, klar(ms) -> { text, knappar } }
+// pausbar: klockan går att pausa. Då göms bitarna och formen, så att man inte kan fundera vidare gratis.
 // Resan skickar i stället med pussel (en färdig bana med specialregler) och lugn (ingen klocka).
 export function starta(bana) {
   const pussel = bana.pussel || skapaPussel(bana.fro, bana.niva), sparat = bana.spara && minne.las('pagar-' + bana.spara);
-  p = { ...bana, form: pussel.form, losning: pussel.losning, full: new Set(pussel.form.map(String)), start: sparat?.start || Date.now(), slut: 0,
+  p = { ...bana, form: pussel.form, losning: pussel.losning, full: new Set(pussel.form.map(String)), start: sparat?.start || Date.now(), slut: 0, paus: (bana.pausbar && sparat?.paus) || 0,
     bitar: pussel.bitar.map((b, i) => ({ celler: sparat?.lagen?.[i]?.celler || b.celler, pos: ((!pussel.minne || sparat?.lagen?.[i]?.fast) && sparat?.lagen?.[i]?.pos) || null, // Minnet börjar om, annars kunde man titta igen gratis
       fast: !!sparat?.lagen?.[i]?.fast, farg: b.farg, ur: b.ur, vink: 0, speg: 1 })),
     dimma: pussel.dimma || null, ordn: sparat?.ordn || [] };
@@ -29,15 +31,16 @@ export function starta(bana) {
   $('spelRubrik').textContent = bana.rubrik; $('klar').hidden = true; $('verktyg').hidden = false;
   $('klocka').hidden = $('geUpp').hidden = !!bana.lugn; $('vand').hidden = !!bana.motiv; $('tips').hidden = !bana.tips; $('tillKarta').hidden = !bana.karta; $('tillKarta').onclick = bana.karta || null; $('tom').textContent = bana.lugn || bana.tips ? 'Töm' : 'Töm formen'; ritaTips();
   $('regelbox').hidden = !bana.regelrad; $('regelrad').textContent = bana.regelrad || ''; $('kop').hidden = !bana.kop; $('kop').onclick = bana.kop || null;
-  p.inn = stilla ? 0 : performance.now(); visa('spel'); mata(); efter(); tick(); if (fylld()) klart(tid()); // man gick härifrån medan sista ledtråden var på väg
+  p.inn = stilla ? 0 : performance.now(); $('tidknapp').hidden = !!bana.lugn; visaPaus(); if (p.paus) p.pausad = { fran: 1, nar: performance.now(), t0: performance.now() };
+  visa('spel'); mata(); efter(); tick(); if (fylld()) klart(tid()); // man gick härifrån medan sista ledtråden var på väg
   if (!stilla) $('spelRubrik').animate([{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 const kolumner = () => (p.bitar.length > 18 ? 7 : p.bitar.length > 8 ? 6 : p.bitar.length > 6 ? 4 : 3); // en pusselbild har sexton eller tjugo bitar
 function lamna(vidare) { // bitarna faller bort innan nästa bana kommer fram
   if (stilla || !p) return vidare(); if (p.ut) return; const bana = p; p.ut = performance.now(); slackEffekter(); klang([523, 392], 0.03); rita(); setTimeout(() => { if (p === bana) vidare(); }, 430);
 }
-export const slappBana = () => { p = null; };
-const spara = () => { if (p.spara && !p.slut) minne.spara('pagar-' + p.spara, { start: p.start, lagen: p.bitar.map((b) => ({ celler: b.celler, pos: b.pos, fast: b.fast })), ordn: p.ordn }); };
+export const slappBana = () => { p = null; pausaMusik(false); };
+const spara = () => { if (p.spara && !p.slut) minne.spara('pagar-' + p.spara, { start: p.start, ...(p.paus && { paus: p.paus }), lagen: p.bitar.map((b) => ({ celler: b.celler, pos: b.pos, fast: b.fast })), ordn: p.ordn }); };
 function satt(l) { // lägger en bit där lösningen vill ha den, och låser den
   const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), b = p.bitar[l.bit];
   b.celler = l.celler.map(([a, d]) => [a - x, d - y]); b.pos = [x, y]; b.fast = true;
@@ -53,15 +56,65 @@ function lattaDimman() { // bara rutorna runt den senast lagda biten syns, reste
 }
 const fylld = () => (p.motiv ? p.bitar.every((b) => b.fast) : p.form.length === upptagna().size);
 const iMinuten = () => !!p.minut && p.minut.steg < 2; // en ledtråd är på väg: bitarna är låsta, och i en match visar klockan bara minuten som läggs på
-export const tid = () => Math.min(GAVUPP - 1000, Math.max(300, iMinuten() && !p.minut.led ? p.minut.tid + p.tips.straff * andel(performance.now() - p.minut.t0) : (p.slut || Date.now()) - p.start));
+export const tid = () => Math.min(GAVUPP - 1000, Math.max(300, iMinuten() && !p.minut.led ? p.minut.tid + p.tips.straff * andel(performance.now() - p.minut.t0) : (p.slut || p.paus || Date.now()) - p.start));
 function tick() {
   if (p?.titta && !p.slut && !$('spel').hidden) {
     const nu = performance.now(); if ($('ark').hidden) p.titta = Math.max(0, p.titta - Math.min(250, nu - tittade)); tittade = nu;
     $('regelrad').textContent = p.titta ? `Lägg formen på minnet: ${Math.ceil(p.titta / 1000)}` : p.regelrad;
     if (!p.titta) efter(); else if (!!p.sedda?.size !== $('ark').hidden) { lattaDimman(); rita(); }
   }
-  if (p && !$('spel').hidden) $('klocka').textContent = klocka(tid()); }
+  if (p && !$('spel').hidden) $('klocka').textContent = $('pausTid').textContent = klocka(tid()); }
 setInterval(tick, 100);
+
+// ---------- Pausen ----------
+// p.paus: klockslaget då man pausade, det sparas så att pausen ligger kvar om appen stängs. p.pausad: rörelsen in i och ut ur pausen, finns tills brädet är tillbaka.
+let flyg = null; // siffrorna på väg mellan toppen och urtavlan
+function visaPaus() {
+  const pa = !!p.paus, ned = !!p.raknar, forra = flyg; flyg = null; forra?.cancel(); pausaMusik(pa);
+  $('spel').classList.toggle('pausad', pa); $('spel').classList.toggle('vilar', pa); $('spel').classList.toggle('pausbar', !!p.pausbar); $('spel').classList.remove('atervander');
+  $('verktyg').hidden = pa; $('fortsatt').hidden = !pa || ned; $('avbryt').hidden = !ned; $('pausruta').hidden = !pa; $('geUpp').disabled = pa; $('tidknapp').disabled = !p.pausbar || pa || !!p.slut;
+}
+const pausgrad = (nu) => { const q = p.pausad; return stilla ? +!!p.paus : Math.min(1, Math.max(0, q.fran + (p.paus ? (nu - q.nar) / IN : (q.nar - nu) / UT))); };
+function flygTid(ms, ut) {
+  const a = $('klocka').getBoundingClientRect(), b = $('pausTid').getBoundingClientRect(), uppe = { transform: `translate(${a.x + a.width / 2 - b.x - b.width / 2}px, ${a.y + a.height / 2 - b.y - b.height / 2}px) scale(${a.width / b.width})` }, mitt = { transform: 'none' };
+  return (flyg = $('pausTid').animate(ut ? [mitt, uppe] : [uppe, mitt], { duration: ms, easing: 'cubic-bezier(.5,0,.15,1)', fill: ut ? 'forwards' : 'none' }));
+}
+export function pausa() {
+  if (!p?.pausbar || p.paus || p.slut || p.ut || iMinuten()) return; const nu = performance.now(), k = p.pausad ? pausgrad(nu) : 0;
+  if (dra) p.bitar[dra.i].pos = tryck?.vridit ? null : dra.fran; tryck = dra = vrid = los = null; vald = -1; // en bit man håller i åker tillbaka dit den låg
+  p.minut = null; p.paus = Date.now(); p.pausad = { fran: k, nar: nu, t0: p.pausad?.t0 ?? nu, ring: p.pausad?.ring }; efter(); tick(); visaPaus(); klang([784, 587, 392], 0.045); if (!stilla) flygTid(IN * 0.75);
+}
+// Fortsätt räknar ner först. Tiden står still och bitarna är gömda ända till nollan, då startar klockan.
+export function raknaNer() {
+  if (!p?.paus || p.raknar) return; p.raknar = { nar: performance.now(), takt: -1 }; visaPaus(); rita();
+  const klar = () => { $('spel').classList.remove('atervander', 'pausad'); $('pausruta').hidden = true; }; if (stilla) return klar();
+  $('spel').classList.add('atervander'); const a = flygTid(420, true); a.onfinish = () => { if (flyg === a) klar(); };
+}
+const takter = (nu) => (p.raknar ? Math.max(0, nu - p.raknar.nar) / TAKT : null);
+export function avbrytNer() { // tillbaka till pausen
+  if (!p?.raknar) return; p.pausad.t0 -= snurr(takter(performance.now())); p.raknar = null; visaPaus(); rita(); if (!stilla) flygTid(420);
+}
+export function fortsatt() {
+  if (!p?.paus) return; const nu = performance.now(), k = pausgrad(nu); if (p.raknar) p.pausad.t0 -= snurr(takter(nu));
+  p.start += Math.max(0, Date.now() - p.paus); p.paus = 0; p.raknar = null; p.pausad.fran = k; p.pausad.nar = nu; if (p.pausad.ring) vandHem(p.pausad.ring, p.bitar, W, H, nu - p.pausad.t0);
+  tick(); visaPaus(); efter();
+}
+$('tidknapp').onclick = pausa; $('fortsatt').onclick = raknaNer; $('avbryt').onclick = avbrytNer;
+document.addEventListener('visibilitychange', () => { if (document.hidden) avbrytNer(); }); // lämnar man appen under nedräkningen är det paus igen
+function pausbild(nu) { // ritar pausen i stället för brädet. Falskt när brädet är tillbaka
+  let ned = takter(nu); if (ned !== null) {
+    const n = Math.min(3, Math.floor(ned)); if (n !== p.raknar.takt) { p.raknar.takt = n; klang([[523], [587], [659], [784, 1047, 1319]][n], 0.05); navigator.vibrate?.(n === 3 ? 18 : 8); }
+    if (ned >= NOLLA) { p.pausad.slappt = nu; fortsatt(); ned = null; }
+  }
+  const q = p.pausad, k = pausgrad(nu); if (!k && !p.paus) { p.pausad = null; return false; }
+  if (k === 1 && !stilla && ned === null && p.paus && q.ring && nu - ritad < 30) { rita(); return true; } // när allt har lagt sig räcker 30 bilder i sekunden
+  ritad = nu; if (k === 1) p.bitar.forEach((b, i) => Object.assign(b, mal(i), { vink: 0, speg: 1 }));
+  q.ring ??= platser(p.bitar, W, H); ctx.clearRect(0, 0, W, H); const syns = Math.max(0, 1 - k / 0.42) ** 1.5, still = ned !== null && stilla ? Math.floor(ned) + 0.5 : ned;
+  if (syns) { const s = 0.9 + 0.1 * syns, a = (g.b * g.r) / 2, d = (g.h * g.r) / 2; ctx.save(); ctx.translate(g.x + a, g.y + d); ctx.scale(s, s); ctx.translate(-a, -d); ctx.globalAlpha = syns; laggForm(ctx, p.form, g.r, g.skala); ctx.restore(); }
+  ritaPaus(ctx, { W, H, k, tid: stilla ? 0 : nu - q.t0 + (ned === null ? 0 : snurr(ned)), nu: stilla ? 0 : nu, sek: (tid() / 1000) % 60, ned: still, ring: q.ring, bitar: p.bitar, skala: g.skala, rita: (b, s) => laggBit(ctx, b.celler, s, b.farg, { r: b.s <= g.liten ? g.liten : g.r, skala: g.skala }) });
+  if (ned !== null) ritaTal(ctx, { W, H, ned: still, skala: g.skala }); else if (!p.paus && nu - q.slappt < 420) ritaTal(ctx, { W, H, ned: 3.5, bort: (nu - q.slappt) / 420, skala: g.skala });
+  if (!stilla || ned !== null) rita(); return true;
+}
 
 export function mata() {
   const r = c.parentElement.getBoundingClientRect(); if (!p || !r.width) return;
@@ -97,6 +150,7 @@ function rita() { if (!igang) { igang = true; forra = performance.now(); request
 let ritad = 0;
 function steg(nu) {
   igang = false; if (!p || !g || $('spel').hidden || p.zoom) return; // p.zoom: bilden står still medan man flyger in i den
+  if (p.pausad && pausbild(nu)) return;
   if (p.slut && p.motiv && nu - p.slutNu > 2000 && nu - ritad < 30) return rita(); // den levande bilden nöjer sig med 30 bilder i sekunden, så att knapparna svarar direkt
   ritad = nu; if (p.minut) minuten(nu); const m = p.minut;
   const k = stilla ? 1 : 1 - Math.exp(-Math.min(0.05, Math.max(0, (nu - forra) / 1000)) * 20); let ror = !!dra || !!m; forra = nu;
@@ -243,7 +297,7 @@ function traff(x, y, finger) {
   }
   return -1;
 }
-export const paBit = (x, y) => { const r = c.getBoundingClientRect(); return !!p && !p.slut && traff(x - r.left, y - r.top) >= 0; }; // börjar man på en bit ska den dras, inte sidan
+export const paBit = (x, y) => { const r = c.getBoundingClientRect(); return !!p && !p.slut && !p.paus && traff(x - r.left, y - r.top) >= 0; }; // börjar man på en bit ska den dras, inte sidan
 const punkt = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 // Två fingrar vrider biten. Den följer fingrarna och byter läge för varje kvarts varv.
 // tryck = fingret som håller biten, vrid = det andra fingret, los = ett finger som landade bredvid alla bitar.
@@ -276,7 +330,7 @@ function slutaVrida() { // en påbörjad vridning räcker, man behöver inte vri
   vrid = null; tryck.x = tryck.nx; tryck.y = tryck.ny; efter();
 }
 c.addEventListener('pointerdown', (e) => {
-  if (!p || p.slut || p.titta || iMinuten() || e.button > 0 || vrid) return; // p.titta: i Minnet är bitarna låsta medan man tittar
+  if (!p || p.slut || p.pausad || p.titta || iMinuten() || e.button > 0 || vrid) return; // p.titta: i Minnet är bitarna låsta medan man tittar
   const [x, y] = punkt(e), finger = e.pointerType === 'touch';
   if (tryck) { if (finger && tryck.finger) { c.setPointerCapture(e.pointerId); borjaVrid(e.pointerId, x, y); } return; }
   const i = traff(x, y); if (i < 0 && !finger) return;
@@ -330,7 +384,7 @@ function slapp(e, avbruten) {
 c.addEventListener('pointerup', (e) => slapp(e, false)); c.addEventListener('pointercancel', (e) => slapp(e, true));
 c.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => { // på dator: R roterar och F vänder, även medan man drar
-  if (!p || p.slut || p.titta || $('spel').hidden || !$('ark').hidden || vald < 0) return;
+  if (!p || p.slut || p.pausad || p.titta || $('spel').hidden || !$('ark').hidden || vald < 0) return;
   if (e.key.toLowerCase() === 'r') snurra(vald, rotera); if (e.key.toLowerCase() === 'f') snurra(vald, vand);
 });
 $('vand').onclick = () => { if (vald >= 0) snurra(vald, vand); };
@@ -363,7 +417,7 @@ function klart(ms) {
     extra.flyg(lagda.map((b) => { const lage = () => { const r = c.getBoundingClientRect(), q = mal(p.bitar.indexOf(b)); return { x: r.left + q.x, y: r.top + q.y, r: q.s }; }; return { lage: () => (p === bana ? lage() : null), celler: b.celler, farg: b.farg, tas: (tid, tand) => { p.lyft ??= tid; b.tagen ??= tid + tand; } }; })); // läget läses hela tiden, för brädet krymper när segerrutan kommer fram
   }
   if (vinst) { const bana = p; vinst.flyg(() => { if (p !== bana || $('spel').hidden) return null; const r = c.getBoundingClientRect(); return p.form.map(([x, y]) => [r.left + g.x + (x + 0.5) * g.r, r.top + g.y + (y + 0.5) * g.r]); }, extra ? extra.framme - 350 : p.motiv ? 2300 : 900); } // efter pusselbitarna, när den lagda bilden har visat sig eller när vågen har gått över brädet
-  $('verktyg').hidden = $('kop').hidden = true; $('klar').hidden = false; $('klar').classList.toggle('fest', !!p.fest); mata();
+  $('verktyg').hidden = $('kop').hidden = $('tidknapp').disabled = true; $('klar').hidden = false; $('klar').classList.toggle('fest', !!p.fest); mata();
 }
 // Bara för testerna: var bitarna och formen ligger på skärmen.
-export const testlage = () => ({ slut: p.slut, g, kopt: p.minut?.tid, titta: p.titta, sedda: p.sedda ? [...p.sedda] : null, bitar: p.bitar, losning: p.losning, mal: p.bitar.map((_, i) => mal(i)), ruta: c.getBoundingClientRect().toJSON() });
+export const testlage = () => ({ slut: p.slut, paus: p.paus, pausad: !!p.pausad, raknar: takter(performance.now()), tid: tid(), g, kopt: p.minut?.tid, titta: p.titta, sedda: p.sedda ? [...p.sedda] : null, bitar: p.bitar, losning: p.losning, mal: p.bitar.map((_, i) => mal(i)), ruta: c.getBoundingClientRect().toJSON() });

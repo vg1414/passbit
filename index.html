@@ -126,11 +126,12 @@
 
 <main id="spel" class="vy" hidden>
   <canvas id="spelLuft" class="luften" aria-hidden="true" hidden></canvas>
-  <div class="topp"><button class="ikon" id="spelBak" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><span id="spelRubrik"></span><span id="klocka"></span><button id="tillKarta" class="ikon" aria-label="Visa kartan" hidden><svg><use href="#i-karta"/></svg></button><button class="ikon ljudknapp" aria-label="Ljud"><svg><use href="#i-ljud"/></svg></button><button class="ikon" id="geUpp" aria-label="Visa lösningen"><svg><use href="#i-flagga"/></svg></button></div>
+  <div class="topp"><button class="ikon" id="spelBak" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><span id="spelRubrik"></span><button id="tidknapp" disabled><span id="klocka"></span><svg role="img" aria-label="Pausa"><use href="#i-paus"/></svg></button><button id="tillKarta" class="ikon" aria-label="Visa kartan" hidden><svg><use href="#i-karta"/></svg></button><button class="ikon ljudknapp" aria-label="Ljud"><svg><use href="#i-ljud"/></svg></button><button class="ikon" id="geUpp" aria-label="Visa lösningen"><svg><use href="#i-flagga"/></svg></button></div>
   <div id="regelbox" hidden><button id="regelrad" class="info"></button><button id="kop" aria-label="Köp loss regeln för 2 ledtrådar" hidden>Köp loss <svg aria-hidden="true"><use href="#i-lampa"/></svg>2</button></div>
-  <div class="yta"><canvas id="plan" aria-label="Pusslet"></canvas></div>
+  <div class="yta"><canvas id="plan" aria-label="Pusslet"></canvas><div id="pausruta" role="status" hidden><b id="pausTid"></b><span>Pausat</span></div></div>
   <div class="botten">
     <div id="verktyg" class="par"><button id="vand" class="knapp" disabled><svg><use href="#i-vand"/></svg>Vänd</button><button id="tom" class="knapp" disabled>Töm formen</button><button id="tips" class="knapp" hidden aria-label="Ledtråd"><svg aria-hidden="true"><use href="#i-lampa"/></svg>Ledtråd <b id="tipsAntal"></b></button></div>
+    <button id="fortsatt" class="knapp ljus bred" hidden><svg aria-hidden="true"><use href="#i-spela"/></svg>Fortsätt</button><button id="avbryt" class="knapp bred" hidden>Avbryt</button>
     <div id="klar" hidden><p id="klarText" role="status"></p><div id="klarExtra"></div><div id="klarKnappar" class="par"></div></div>
     <footer>Made by: David Hefner</footer>
   </div>
@@ -152,6 +153,7 @@
     <li>I en match får båda samma banor. Snabbast vinner ronden, och flest ronder vinner matchen. Vid lika vinner den med kortast sammanlagd tid. Fastnar du kan du köpa en ledtråd, men då får du en minut extra på tiden. En match där ingen har spelat på tre dygn tas bort.</li>
     <li><b>Resan</b> tar aldrig slut och spelas utan klocka. Var femte har en egen regel, som du kan köpa loss för två ledtrådar om du fastnar, och var tionde är en jättenivå. Varje nivå ger pusselbitar. När en värld är klar pusslar du ihop en bild av nästa, och då öppnas den. </li>
     <li><b>Ledtrådar</b> får du en av varje dag, så länge du har färre än tre. Du tjänar en till när du klarar dagens bana och när du klarar en jättenivå första gången, och två när du lägger en pusselbild första gången. Du kan ha högst fem.</li>
+    <li><b>Pausa</b> dagens bana eller en match genom att trycka på klockan. Då stannar tiden, och bitarna göms tills du fortsätter, även om du stänger appen.</li>
     <li>Alla får samma <b>dagens bana</b>. Klarar du den hamnar ditt namn på topplistan, som alla kan se.</li>
   </ol>
   <button id="tillHem" class="knapp bred" data-ark="hem"><svg aria-hidden="true"><use href="#i-hem"/></svg>Lägg till på hemskärmen (film)</button>
@@ -188,6 +190,8 @@
   <symbol id="i-las" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
   <symbol id="i-skicka" viewBox="0 0 24 24"><path d="M20.500 3.500L3.500 10.500l6.500 3 3 6.500zM10 13.500l4.500-4.500"/></symbol>
   <symbol id="i-karta" viewBox="0 0 24 24"><path d="M3.500 6.500l5.500-2.500 6 2.500 5.500-2.500v13.500l-5.500 2.500-6-2.500-5.500 2.500zM9 4v13.500M15 6.500V20"/></symbol>
+  <symbol id="i-paus" viewBox="0 0 24 24"><path d="M8.500 6v12M15.500 6v12"/></symbol>
+  <symbol id="i-spela" viewBox="0 0 24 24"><path d="M8 5.500l10.500 6.500L8 18.500z"/></symbol>
   <symbol id="i-bak" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-bit" viewBox="0 0 24 24"><path d="M4 8h4.200a2.300 2.300 0 1 1 4.100 0H16v4a2.300 2.300 0 1 1 0 4.300V20H4v-4.200a2.200 2.200 0 1 0 0-3.900z"/></symbol>
   <symbol id="i-lampa" viewBox="0 0 24 24"><path d="M9 17h6M10 20.500h4M8.500 14.500a6 6 0 1 1 7 0c-.7.6-1 1.300-1 2.500h-5c0-1.200-.3-1.900-1-2.500z"/></symbol>

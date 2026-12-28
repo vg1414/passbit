@@ -43,8 +43,8 @@ new ResizeObserver(() => { const h = $('hjalte'), r = h.getBoundingClientRect();
 const { idag } = Topp;
 const igar = (d) => new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
 function ritaSjalv() {
-  const d = minne.las('dag') || {}, gjord = d.datum === idag(), svit = gjord || d.datum === igar(idag()) ? d.svit || 0 : 0;
-  $('dagText').textContent = gjord ? `${d.tid < GAVUPP ? 'Klar på ' + klocka(d.tid) : 'Uppgiven'}\nNy bana om ${tillMidnatt()}` : 'Samma bana för alla';
+  const d = minne.las('dag') || {}, gjord = d.datum === idag(), pagar = minne.las('pagar-dag' + idag()), svit = gjord || d.datum === igar(idag()) ? d.svit || 0 : 0;
+  $('dagText').textContent = gjord ? `${d.tid < GAVUPP ? 'Klar på ' + klocka(d.tid) : 'Uppgiven'}\nNy bana om ${tillMidnatt()}` : pagar?.paus ? `Pausad på ${klocka(pagar.paus - pagar.start)}` : 'Samma bana för alla';
   $('dagSvit').textContent = `${svit} dagar i rad`; $('dagSvit').hidden = svit < 2;
   $('dagens').disabled = gjord; $('tillTopp').hidden = !Topp.PA;
   $('resaText').textContent = Karta.status();
@@ -54,7 +54,7 @@ function ritaSjalv() {
 }
 $('dagens').onclick = () => {
   const datum = idag(); bakat = () => visa('sjalv');
-  starta({ fro: 'dag' + datum, niva: 1, rubrik: `${new Intl.DateTimeFormat('sv-SE', { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(datum + 'T12:00:00Z'))}`, spara: 'dag' + datum, klar(ms) {
+  starta({ pausbar: true, fro: 'dag' + datum, niva: 1, rubrik: `${new Intl.DateTimeFormat('sv-SE', { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(datum + 'T12:00:00Z'))}`, spara: 'dag' + datum, klar(ms) {
     const d = minne.las('dag') || {}, svit = d.datum === igar(datum) ? (d.svit || 0) + 1 : 1;
     minne.spara('dag', { datum, tid: ms, svit });
     Topp.skickaDag().catch(() => {}); // utan nät skickas tiden nästa gång
@@ -126,7 +126,7 @@ const matchtips = { antal: () => '+1 min', straff: 60000, fraga(kop) {
 } };
 function rond(kod, m, plats, r) {
   bakat = () => oppnaMatch(kod);
-  starta({ fro: `${m.info.fro}:${r}`, niva: rondniva(m.info.niva, r, m.info.antal), rubrik: `Rond ${r + 1} av ${m.info.antal}`, spara: `${kod}-${r}`, tips: matchtips, klar(ms) {
+  starta({ fro: `${m.info.fro}:${r}`, niva: rondniva(m.info.niva, r, m.info.antal), rubrik: `Rond ${r + 1} av ${m.info.antal}`, spara: `${kod}-${r}`, pausbar: true, tips: matchtips, klar(ms) {
     Nat.sparaTid(kod, plats, r, ms).catch(() => notis('Tiden är sparad här och skickas när nätet är tillbaka'));
     const nu = senaste || m, s = stallning(nu, plats, { ...Nat.osant(kod), [r]: ms }), x = s.ronder[r], namn = s.andra || 'Motståndaren';
     const text = !x.klar ? `${namn} har inte spelat ronden än` : `${namn}: ${klocka(x.andra)}. ` + (x.vann > 0 ? 'Du tog ronden!' : x.vann < 0 ? `Ronden går till ${namn}.` : 'Lika!');

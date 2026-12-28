@@ -36,15 +36,25 @@ document.addEventListener('visibilitychange', () => {
 });
 
 async function spelaLat() { // en låt i taget ligger i minnet. De turas om, med en kort paus mellan.
-  if (lat || hamtar || !volym.musik || !LATAR.length || performance.now() < forsok) return;
+  if (lat || hamtar || pausad || !volym.musik || !LATAR.length || performance.now() < forsok) return;
   hamtar = true; const l = LATAR[nasta % LATAR.length];
   try {
-    const b = await hamta(l.fil, new OfflineAudioContext(2, 1, 24000)), n = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + 0.05; // 24 kHz räcker för ett mjukt piano och halverar minnet
-    n.buffer = b; n.connect(g).connect(buss.musik); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 3); n.start(t);
-    lat = { n, ton: l.ton }; nasta++;
-    n.onended = () => { lat = null; n.disconnect(); setTimeout(() => { if (ac.state === 'running') spelaLat(); }, PAUS * 1000); };
+    const b = await hamta(l.fil, new OfflineAudioContext(2, 1, 24000)); nasta++; // 24 kHz räcker för ett mjukt piano och halverar minnet
+    if (pausad) lat = { b, ton: l.ton, fran: 0 }; else borja(b, l.ton, 0, 3); // hann man pausa medan låten hämtades väntar den
   } catch { forsok = performance.now() + 30000; } // inget nät: försök igen vid ett tryck om en stund
   hamtar = false;
+}
+
+function borja(b, ton, fran, in_) { // fran: sekunder in i låten
+  const n = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + 0.05; n.buffer = b; n.connect(g).connect(buss.musik); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + in_); n.start(t, fran);
+  lat = { n, g, b, ton, fran, t }; n.onended = () => { g.disconnect(); if (lat?.n !== n) return; lat = null; setTimeout(() => { if (ac.state === 'running') spelaLat(); }, PAUS * 1000); };
+}
+// Pausar man spelet tonas musiken bort, och sedan fortsätter samma låt där den var. En ljudkälla går inte att pausa, så den stoppas och en ny börjar på samma ställe.
+let pausad = false;
+export function pausaMusik(pa) {
+  if (pa === pausad) return; pausad = pa; if (!ac) return;
+  if (pa) { if (!lat) return; const { n, g, b, ton, fran, t } = lat, nu = ac.currentTime, v = g.gain.value; lat = { b, ton, fran: fran + Math.max(0, nu - t) }; g.gain.cancelScheduledValues(nu); g.gain.setValueAtTime(v, nu); g.gain.linearRampToValueAtTime(0, nu + 0.7); n.stop(nu + 0.75); return; }
+  const l = lat; lat = null; if (l && volym.musik && l.fran < l.b.duration - 1) borja(l.b, l.ton, l.fran, 1.2); else if (ac.state === 'running') spelaLat();
 }
 
 // En ton mellan två toner i låtens skala blir den närmaste i skalan. Spelas en oktav under det angivna, det är mjukare för örat.
@@ -73,7 +83,7 @@ export const tyst = () => !volym.musik && !volym.effekter;
 function stall(vad, v) {
   volym[vad] = Math.round(Math.min(100, Math.max(0, v))); minne.spara('volym', volym); minne.bort('ljud');
   if (ac) buss[vad].gain.cancelScheduledValues(ac.currentTime), buss[vad].gain.setTargetAtTime(styrkan(vad), ac.currentTime, 0.04);
-  if (vad === 'musik' && !volym.musik && lat) { const { n } = lat; setTimeout(() => { if (!volym.musik) try { n.stop(); } catch { /* redan slut */ } }, 300); } // av betyder av: låten ska inte dra batteri i tysthet
+  if (vad === 'musik' && !volym.musik && lat?.n) { const { n } = lat; setTimeout(() => { if (!volym.musik) try { n.stop(); } catch { /* redan slut */ } }, 300); } // av betyder av: låten ska inte dra batteri i tysthet
   ritaKnappar();
 }
 function ritaKnappar() { document.querySelectorAll('.ljudknapp').forEach((k) => { k.querySelector('use').setAttribute('href', tyst() ? '#i-tyst' : '#i-ljud'); k.setAttribute('aria-label', tyst() ? 'Ljud, avstängt' : 'Ljud'); }); }
@@ -95,4 +105,4 @@ export function ljudruta() {
   const p = el('p', 'info'); p.innerHTML = 'Piano: Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, ljudnivån utjämnad'; ut.append(p); // licensen kräver att det står
   return ut;
 }
-export const testljud = () => ({ volym: { ...volym }, lage: ac?.state, lat: lat && lat.ton, prov: Object.keys(prov), styrka: ac && { musik: buss.musik.gain.value, effekter: buss.effekter.gain.value } });
+export const testljud = () => ({ volym: { ...volym }, lage: ac?.state, lat: lat && lat.ton, spelar: !!lat?.n, fran: lat?.fran, prov: Object.keys(prov), styrka: ac && { musik: buss.musik.gain.value, effekter: buss.effekter.gain.value } });

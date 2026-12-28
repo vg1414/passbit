@@ -187,6 +187,12 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 .topp { display: flex; align-items: center; gap: 6px; }
 #spelRubrik { flex: 1; font-weight: 600; } #klocka { font-size: 20px; font-weight: 600; }
 #geUpp, .topp .ljudknapp { color: var(--svag); }
+/* Pausen i dagens bana och matcherna: klockan är knappen. Bitarna och urtavlan ritas på duken (js/paus.js), siffrorna ligger ovanpå. */
+#tidknapp { display: flex; align-items: center; gap: 5px; padding: 0; white-space: nowrap; transition: opacity .2s, transform .15s var(--ut); } #tidknapp svg { display: none; width: 18px; height: 18px; stroke-width: 2.6; color: var(--lime); }
+#tidknapp:not(:disabled), .vilar #tidknapp { position: relative; height: 38px; margin-right: 3px; padding: 0 9px 0 13px; border-radius: 13px; } #tidknapp:not(:disabled) { background: rgba(226,240,232,.07); box-shadow: inset 0 0 0 1px rgba(226,240,232,.15); } #tidknapp:not(:disabled) svg, .vilar #tidknapp svg { display: block; } .vilar #tidknapp svg { opacity: 0; } #tidknapp:not(:disabled)::before { content: ""; position: absolute; inset: -5px 0; } #tidknapp:active { transform: scale(.96); }
+.pausad #tidknapp, .atervander #tidknapp { opacity: 0; } #geUpp { transition: opacity .25s; } #geUpp:disabled { opacity: .3; }
+#pausruta { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; } #pausTid { font-size: 46px; line-height: 1; font-weight: 620; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } #pausruta span { position: absolute; top: calc(50% + 32px); font-size: 15px; color: var(--svag); animation: in .5s .45s both; } .atervander #pausruta span { animation: none; opacity: 0; }
+#fortsatt, #avbryt { animation: upp12 .45s .12s var(--ut) both; } #fortsatt svg { width: 20px; height: 20px; fill: currentColor; } @keyframes upp12 { from { opacity: 0; transform: translateY(12px); } }
 .yta { flex: 1; min-height: 0; position: relative; } #plan { position: absolute; inset: 0; touch-action: none; }
 #klarKnappar, #resa .par { grid-auto-columns: minmax(min-content, 1fr); } #resa .par { flex: none; } #klarKnappar .knapp, #resa .par .knapp { white-space: nowrap; padding-inline: 10px; }
 @media (max-width: 345px) { #klarKnappar .knapp, #resa .par .knapp { font-size: 14px; padding-inline: 6px; } }
@@ -245,4 +251,4 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 .volym input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: #eef2ec; box-shadow: 0 2px 7px rgba(0,0,0,.4); }
 .volym input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #eef2ec; box-shadow: 0 2px 7px rgba(0,0,0,.4); }
 .volym input:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; border-radius: 13px; }
-@media (max-width: 400px) { .topp { gap: 0; } .topp .ljudknapp { margin: 0 -8px 0 -4px; } } @media (max-width: 350px) { #spelRubrik { font-size: 15px; line-height: 1.25; } }
+@media (max-width: 400px) { .pausbar #spelRubrik { font-size: 15px; letter-spacing: -.02em; white-space: nowrap; } .pausbar #klocka { font-size: 18px; } .pausbar #tidknapp:not(:disabled), .pausbar.vilar #tidknapp { padding: 0 7px 0 10px; } .topp { gap: 0; } .topp .ljudknapp { margin: 0 -8px 0 -4px; } } @media (max-width: 350px) { #spelRubrik { font-size: 15px; line-height: 1.25; } }
