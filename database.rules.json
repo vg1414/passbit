@@ -5,6 +5,10 @@
       "$kod": {
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === 'vqnumKnuTFOZQ3Q3cvQ7buFcTFd2' && data.exists() && !newData.exists() && data.child('info/skapad').val() < now - 259200000 && (!data.child('senast/0').exists() || data.child('senast/0').val() < now - 259200000) && (!data.child('senast/1').exists() || data.child('senast/1').val() < now - 259200000)",
+        "raknad": {
+          ".write": "auth != null && auth.uid === 'vqnumKnuTFOZQ3Q3cvQ7buFcTFd2' && !data.exists() && data.parent().child('info').exists()",
+          ".validate": "newData.val() === true"
+        },
         "senast": {
           "$plats": {
             ".write": "auth != null && newData.exists() && newData.parent().parent().child('spelare').child($plats).child('uid').val() === auth.uid",
@@ -69,6 +73,12 @@
           ".write": "auth != null && (auth.uid === $uid || (auth.uid === 'vqnumKnuTFOZQ3Q3cvQ7buFcTFd2' && !newData.exists() && !newData.parent().parent().parent().child('matcher').child($kod).exists()))",
           ".validate": "$kod.matches(/^[A-HJ-NP-Z]{6}$/) && newData.isNumber()"
         }
+      }
+    },
+    "stats": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === 'vqnumKnuTFOZQ3Q3cvQ7buFcTFd2')",
+        ".write": "auth != null && auth.uid === 'vqnumKnuTFOZQ3Q3cvQ7buFcTFd2'"
       }
     },
     "signal": {

@@ -5,6 +5,7 @@ import os from 'node:os';
 import config from '../js/firebase-config.js';
 import { skicka, nyaNycklar } from './webbpush.js';
 import { gamla, klarnotis, signaler } from './lage.js';
+import { attRakna, raknaIn } from './statistik.js';
 
 const FIL = (process.env.STATE_DIRECTORY || os.homedir() + '/.config/passbit') + '/passbit.json', SIDA = 'https://vg1414.github.io/passbit/';
 const logg = (...a) => console.log('passbit:', ...a);
@@ -35,6 +36,16 @@ async function notis(uid, m, innehall, vad) {
   if (status === 404 || status === 410) await db('DELETE', `push/${uid}`); // mobilen har stängt av notiser
 }
 
+// Statistiken. En duell i taget, så att två som blir klara samtidigt inte skriver över varandra. Märket raknad sätts i samma skrivning och kan bara sättas en gång.
+let ko = Promise.resolve();
+const rakna = (kod) => (ko = ko.then(async () => {
+  try {
+    const m = await db('GET', `matcher/${kod}`); if (!attRakna(m)) return true;
+    const nytt = { [`matcher/${kod}/raknad`]: true }; for (const p of [0, 1]) { const { uid } = m.spelare[p]; nytt[`stats/${uid}`] = raknaIn(await db('GET', `stats/${uid}`), m, p); }
+    await db('PATCH', '', nytt); logg(kod, 'inräknad'); return true;
+  } catch (e) { logg('statistik', kod, e.message); return false; }
+}));
+
 const igang = new Set();
 async function skot(kod, plats) {
   const id = `${kod}/${plats}`; if (igang.has(id)) return; igang.add(id);
@@ -42,7 +53,7 @@ async function skot(kod, plats) {
     // Raderas först: kommer en ny tid under tiden blir det en ny signal, och en notis skickas aldrig två gånger.
     await db('DELETE', `signal/${id}`);
     const n = klarnotis(await db('GET', `matcher/${kod}`), plats, kod);
-    if (n) await notis(n.uid, await db('GET', `push/${n.uid}`), n.innehall, `${kod} notis`);
+    await rakna(kod); if (n) await notis(n.uid, await db('GET', `push/${n.uid}`), n.innehall, `${kod} notis`);
   } catch (e) { logg(kod, e.message); }
   igang.delete(id);
 }
@@ -59,7 +70,9 @@ async function testa(uid, m) {
 // Städar bort matcher som har legat orörda i tre dygn. Databasens regler nekar allt som är yngre, även om det blir fel här eller om någon hinner spela precis innan.
 async function stada() {
   try {
-    const bort = gamla(await db('GET', 'matcher'), Date.now()); let antal = 0;
+    const alla = await db('GET', 'matcher') || {}, kvar = new Set(), nar = (m) => Math.max(...Object.values(m.senast || { 0: m.info.skapad }));
+    for (const [kod] of Object.entries(alla).filter(([, m]) => attRakna(m)).sort((a, b) => nar(a[1]) - nar(b[1]))) if (!await rakna(kod)) kvar.add(kod); // missade dueller räknas in här. Gick det inte får matchen ligga kvar till nästa gång
+    const bort = gamla(alla, Date.now()).filter((m) => !kvar.has(m.kod)); let antal = 0;
     for (const m of bort) try { await db('PATCH', '', m.bort); antal++; } catch (e) { logg('städning', m.kod, e.message); }
     if (bort.length) logg('städade bort', antal, 'av', bort.length, 'gamla matcher');
   } catch (e) { logg('städning', e.message); }
