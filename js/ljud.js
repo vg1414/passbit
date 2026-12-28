@@ -26,7 +26,14 @@ function vakna() { // webbläsaren släpper bara fram ljud efter ett tryck
   } catch { /* ljud är aldrig nödvändigt */ }
 }
 for (const h of ['pointerup', 'click', 'keydown']) addEventListener(h, vakna, true);
-document.addEventListener('visibilitychange', () => { if (document.hidden) ac?.suspend(); else if (ac) vakna(); });
+// När appen göms tonas ljudet ner innan det pausas. Stryps det mitt i en ton hörs ett knäpp eller en ton som hänger kvar. Nedtoningen sköts av ljudtråden, så den blir klar även om sidan fryses.
+let somnar;
+function tona(till, tid) { for (const vad in buss) { const g = buss[vad].gain, t = ac.currentTime, nu = g.value; g.cancelScheduledValues(t); g.setValueAtTime(nu, t); g.linearRampToValueAtTime(till(vad), t + tid); } }
+document.addEventListener('visibilitychange', () => {
+  if (!ac) return; clearTimeout(somnar);
+  if (!document.hidden) { tona(styrkan, 0.4); vakna(); return; }
+  tona(() => 0, 0.06); somnar = setTimeout(() => ac.suspend().then(() => { if (!document.hidden) vakna(); }).catch(() => {}), 200); // hann man tillbaka under tiden ska ljudet i gång igen
+});
 
 async function spelaLat() { // en låt i taget ligger i minnet. De turas om, med en kort paus mellan.
   if (lat || hamtar || !volym.musik || !LATAR.length || performance.now() < forsok) return;
@@ -65,7 +72,7 @@ function ljud(namn, fart, styrka, om = 0) {
 export const tyst = () => !volym.musik && !volym.effekter;
 function stall(vad, v) {
   volym[vad] = Math.round(Math.min(100, Math.max(0, v))); minne.spara('volym', volym); minne.bort('ljud');
-  if (ac) buss[vad].gain.setTargetAtTime(styrkan(vad), ac.currentTime, 0.04);
+  if (ac) buss[vad].gain.cancelScheduledValues(ac.currentTime), buss[vad].gain.setTargetAtTime(styrkan(vad), ac.currentTime, 0.04);
   if (vad === 'musik' && !volym.musik && lat) { const { n } = lat; setTimeout(() => { if (!volym.musik) try { n.stop(); } catch { /* redan slut */ } }, 300); } // av betyder av: låten ska inte dra batteri i tysthet
   ritaKnappar();
 }

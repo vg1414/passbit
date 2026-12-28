@@ -65,3 +65,4 @@
 - Så spelar man har fått ett frågetecken i glas och svävande frågetecken i bakgrunden, och startsidan har mer luft mellan grupperna.
 - Lugn pianomusik, fyra stycken som turas om, och nya mjuka ljudeffekter med inspelad vibrafon i stället för pip. Effekterna är stämda efter låten som spelas.
 - Musiken och ljudeffekterna har var sitt volymreglage under högtalaren, på startsidan och i spelet. Den som hade stängt av ljudet har det fortfarande avstängt.
+- Rättat: när man gick ut ur spelet medan musiken spelade kunde en konstig ton höras. Ljudet tystnar nu mjukt innan det pausas.

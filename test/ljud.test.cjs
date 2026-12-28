@@ -45,5 +45,13 @@ const [, , port, ut, bredd = '375'] = process.argv, url = `http://localhost:${po
     const topp = mu.reduce((a, v, i) => Math.max(a, Math.abs(v + (ef[i] || 0))), 0), tm = mu.reduce((a, v) => Math.max(a, Math.abs(v)), 0), te = ef.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
     console.log(`topp musik ${tm.toFixed(3)}, effekter ${te.toFixed(3)}, ihop ${topp.toFixed(3)}, hz ${await s.evaluate(() => new AudioContext().sampleRate)}`); assert.ok(tm > 0.005 && te > 0.005, 'båda ska höras'); assert.ok(topp < 0.45, 'för starkt vid mittläget'); await c.close();
   })());
+  uppgifter.push((async () => { // appen göms mitt i musiken: ljudet ska tona ut före pausen och komma tillbaka lika starkt
+    const [s, c] = await ny(); await s.click('[data-till=sjalv]'); await vanta(s, (l) => l.lat !== null, 'musik'); await s.waitForTimeout(5000);
+    const gom = (v) => s.evaluate((v) => { Object.defineProperty(document, 'hidden', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+    const innan = await s.evaluate(() => Math.max(...band[0].slice(-10).flatMap((d) => [...d].map(Math.abs)))); await gom(true); await vanta(s, (l) => l.lage === 'suspended', 'ska pausas'); await s.waitForTimeout(200);
+    const slut = await s.evaluate(() => Math.max(...band[0].at(-1).slice(-1000).map(Math.abs))); console.log(`göms: nivå innan ${innan.toFixed(4)}, i sista ögonblicket ${slut.toFixed(4)}`); assert.ok(innan > 0.003, 'musiken ska höras innan'); assert.ok(slut < 0.0001, 'ljudet stryps mitt i en ton');
+    await gom(false); await vanta(s, (l) => l.lage === 'running' && Math.abs(l.styrka.musik - 0.5) < 0.01 && Math.abs(l.styrka.effekter - 1) < 0.01, 'tillbaka med samma volym');
+    await gom(true); await s.waitForTimeout(80); await gom(false); await s.waitForTimeout(800); const l = await lage(s); assert.equal(l.lage, 'running', 'snabbt ut och in'); assert.ok(Math.abs(l.styrka.musik - 0.5) < 0.01); await c.close();
+  })());
   await Promise.all(uppgifter); assert.deepEqual(fel, []); await b.close(); console.log('Ljudet fungerar');
 })().catch((e) => { console.error(String(e.stack || e).slice(0, 900)); process.exit(1); });
