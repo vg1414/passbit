@@ -4,7 +4,7 @@ import { inom, mellan, mjuk } from './minuten.js';
 const TAU = Math.PI * 2, RUTA = [[0, 0]], VARV = 30000; // ms för ett varv runt urtavlan
 export const IN = 1050, UT = 680; // ms: så lång tid tar det att pausa och att fortsätta
 const vinkel = (x, y, m) => Math.atan2(y - m.b, x - m.a), runt = (v) => ((v % TAU) + TAU) % TAU, kortast = (v) => runt(v + Math.PI) - Math.PI;
-const matten = (W, H) => ({ a: W / 2, b: H / 2, R: Math.min(W * 0.42, H * 0.36, 175) });
+const matten = (W, H) => ({ a: W / 2, b: H / 2, R: Math.min(W * 0.42, H * 0.36, W > 500 ? 260 : 175) });
 
 // Varje ruta får en plats i ringen. Bitarna tas i den ordning de ligger runt mitten, så att alla virvlar åt samma håll. forst: bitens första plats, antal: rutor i hela ringen.
 export function platser(bitar, W, H) {

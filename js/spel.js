@@ -116,12 +116,26 @@ function pausbild(nu) { // ritar pausen i stället för brädet. Falskt när br�
   if (!stilla || ned !== null) rita(); return true;
 }
 
+// Två sätt att lägga ut banan. Surfplattor (duken är bredare än 500) får större rutor och bitar, mobilen har sina fasta mått.
+const rutH = (h) => (p.fest ? h + 0.55 : h), mittY = (hojd, h, s) => (p.fest ? Math.max((hojd - h * s) / 2, 0.45 * s) : (hojd - h * s) / 2); // plats för hoppet när nivån är klar
+function under(b, h) { // stående skärm: bitarna ligger under brädet
+  const m = Math.min(W, H), kol = p.kol, rader = Math.ceil(p.bitar.length / kol), fackH = Math.min(W / kol, W > 500 ? m * 0.2 : 104, H * 0.42 / rader), fackB = W > 500 ? Math.min(W / kol, fackH * 1.4) : W / kol, brH = H - rader * fackH - 10;
+  const s = Math.min((W - (W > 500 ? 60 : 12)) / b, (brH - 12) / rutH(h), W > 500 ? m * 0.128 : 58);
+  return { r: s, x: (W - b * s) / 2, y: mittY(brH, h, s), kol, fackB, fackH, hyllX: W / 2, hyllY: H - rader * fackH, brB: W, brH, liten: Math.min(fackB, fackH) / 4.5 };
+}
+function bredvid(b, h) { // liggande skärm: bitarna ligger till höger om brädet, i så många kolumner som ger störst rutor
+  let bast = null;
+  for (let kol = 1; kol <= 5; kol++) {
+    const rader = Math.ceil(p.bitar.length / kol), fack = Math.min(H * 0.27, H / rader, (W * 0.42) / kol), s = Math.min((W - kol * fack - 108) / b, (H - 12) / rutH(h), H * 0.17), varde = s + fack * 0.2;
+    if (!bast || varde > bast.varde + 0.5) bast = { varde, kol, rader, fack, s };
+  }
+  const { kol, rader, fack, s } = bast, luft = Math.min(100, W - 48 - b * s - kol * fack), x = (W - b * s - luft - kol * fack) / 2;
+  return { r: s, x, y: mittY(H, h, s), kol, fackB: fack, fackH: fack, hyllX: x + b * s + luft + (kol * fack) / 2, hyllY: (H - rader * fack) / 2, brB: b * s + 2 * x, brH: H, liten: fack / 4.5 };
+}
 export function mata() {
   const r = c.parentElement.getBoundingClientRect(); if (!p || !r.width) return;
-  W = r.width; H = r.height; c.style.width = W + 'px'; c.style.height = H + 'px'; ctx = duk(c, W, H); slappBilder();
-  const [b, h] = matt(p.form), rader = Math.ceil(p.bitar.length / p.kol), fackB = W / p.kol, fackH = Math.min(fackB, 104, H * 0.42 / rader), brH = H - rader * fackH - 10;
-  const s = Math.min((W - 12) / b, (brH - 12) / (p.fest ? h + 0.55 : h), 58); // plats för hoppet när nivån är klar
-  g = { r: s, x: (W - b * s) / 2, y: p.fest ? Math.max((brH - h * s) / 2, 0.45 * s) : (brH - h * s) / 2, b, h, fackB, fackH, hyllY: H - rader * fackH, liten: Math.min(fackB, fackH) / 4.5, skala: ctx.getTransform().a };
+  W = r.width; H = r.height; c.style.width = W + 'px'; c.style.height = H + 'px'; ctx = duk(c, W, H, W > 500 ? 2 : 3); slappBilder();
+  const [b, h] = matt(p.form); g = { ...(W > 500 && W > H * 1.1 ? bredvid(b, h) : under(b, h)), b, h, skala: ctx.getTransform().a };
   p.bitar.forEach((_, i) => { const m = mal(i); const b = p.bitar[i]; if (stilla || (b.x === undefined && (b.pos || !p.inn))) Object.assign(b, m); else if (b.x === undefined) Object.assign(b, { x: m.x, y: H + 50 + i * 38, s: m.s * 0.7, vink: i % 2 ? 0.7 : -0.7 }); }); // bitarna kommer upp en efter en
   rita();
 }
@@ -132,8 +146,8 @@ function mal(i) { // dit biten är på väg
   if (p.ut && !p.motiv && b.x !== undefined && performance.now() - p.ut > i * 28) return { x: b.x + (b.x - W / 2) * 0.12, y: H + 190, s: b.s * 0.94 };
   if (dra?.i === i && dra.flyttat) return { x: dra.x, y: dra.y, s: g.r };
   if (b.pos) return { x: g.x + (b.pos[0] + w / 2) * g.r, y: g.y + (b.pos[1] + h / 2) * g.r, s: g.r };
-  const rad = Math.floor(i / p.kol), iRad = Math.min(p.kol, p.bitar.length - rad * p.kol);
-  return { x: W / 2 + ((i % p.kol) - (iRad - 1) / 2) * g.fackB, y: g.hyllY + (rad + 0.5) * g.fackH, s: g.liten };
+  const rad = Math.floor(i / g.kol), iRad = Math.min(g.kol, p.bitar.length - rad * g.kol);
+  return { x: g.hyllX + ((i % g.kol) - (iRad - 1) / 2) * g.fackB, y: g.hyllY + (rad + 0.5) * g.fackH, s: g.liten };
 }
 const upptagna = (utom) => new Set(p.bitar.flatMap((b, i) => (b.pos && i !== utom ? b.celler.map(([x, y]) => String([x + b.pos[0], y + b.pos[1]])) : [])));
 function narmaste(i) { // närmaste plats där biten får ligga, högst tre fjärdedels ruta bort
@@ -171,7 +185,7 @@ function steg(nu) {
   const heltTackt = p.slut && p.motiv && (stilla || nu - p.slutNu > 2000); // den levande bilden ligger över allt: rita inte bitarna under
   if (!heltTackt) for (const i of ordning) {
     const b = p.bitar[i], dit = mal(i), [w, h] = matt(b.celler), flyger = m?.i === i && m.steg === 1 ? (m.led ? m.led.bit(m.t - m.fore, dit) : flygning(m.fran, dit, m.t)) : null, { ljus = 0, ...lage } = flyger || {};
-    if (m?.i === i && m.steg === 0) ritaUr(ctx, [g.x + (g.b * g.r) / 2, g.y + (g.h * g.r) / 2], Math.min(W * 0.43, (g.hyllY - 26) / 2), [b.x, b.y], m.t);
+    if (m?.i === i && m.steg === 0) ritaUr(ctx, [g.x + (g.b * g.r) / 2, g.y + (g.h * g.r) / 2], Math.min(g.brB * 0.43, (g.brH - 16) / 2), [b.x, b.y], m.t);
     if (m?.led && m.i === i && m.steg === 1) { m.led.under(ctx, m.t - m.fore, dit); if (!flyger) { Object.assign(b, dit, { vink: 0, speg: 1 }); continue; } } // i skärvor: de ritas efter bitarna
     if (flyger) Object.assign(b, lage); else for (const [f, till] of [['x', dit.x], ['y', dit.y], ['s', dit.s], ['vink', vrid?.i === i ? vrid.rest : p.ut && !p.motiv ? (i % 2 ? 0.9 : -0.9) : 0], ['speg', 1]]) {
       const d = till - b[f]; if (Math.abs(d) < (f === 'x' || f === 'y' ? 0.2 : 0.004)) b[f] = till; else { b[f] += d * ((f === 'vink' ? vrid?.i === i : dra?.i === i) ? Math.min(1, k * 1.8) : k); ror = true; }
@@ -353,7 +367,7 @@ c.addEventListener('pointermove', (e) => {
     angraVand(e); const b = p.bitar[tryck.i]; dra = { i: tryck.i, flyttat: true, fran: b.pos }; b.pos = null; vald = tryck.i; tapp(1.1, 0.025); $('vand').disabled = false;
   }
   const h = matt(p.bitar[dra.i].celler)[1];
-  dra.x = x; dra.y = y - (tryck.finger ? (h / 2 + 0.8) * g.r : 0); // biten hålls ovanför fingret så att den syns
+  dra.x = x; dra.y = y - (tryck.finger ? (h / 2) * g.r + 0.8 * Math.min(g.r, 58) : 0); // biten hålls ovanför fingret så att den syns
   dra.plats = narmaste(dra.i); rita();
 });
 // Håll inne en bit i hyllan för att vända den. Börjar man dra eller vrida innan tiden har gått händer inget, och efteråt kan man dra direkt.

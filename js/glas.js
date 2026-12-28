@@ -188,14 +188,14 @@ export function ritaMotivbit(ctx, celler, r, bild, ur, lyft) { // ur: bitens pla
 
 // ---------- Färdiga bilder ----------
 // Skuggor och toningar är dyra att räkna ut. Under pusslandet ritas därför varje bit en gång på en egen liten duk, och sedan läggs bara den färdiga bilden ut, 60 gånger i sekunden.
-const lager = new Map(), namn = new WeakMap(), TAK = 110; // de som inte har använts på länge kastas
+const lager = new Map(), namn = new WeakMap(), TAK = 110, MINNE = 16e6; let punkter = 0; // de som inte har använts på länge kastas, när de är för många eller tillsammans har fler än 16 miljoner bildpunkter (64 MB)
 const form = (celler) => { let n = namn.get(celler); if (!n) namn.set(celler, (n = celler.join(' '))); return n; };
-export function slappBilder() { for (const b of lager.values()) b.c.width = 0; lager.clear(); }
+export function slappBilder() { for (const b of lager.values()) b.c.width = 0; lager.clear(); punkter = 0; }
 function fardig(nyckel, celler, r, skala, luft, rita) { // luft: hur långt skuggan når utanför rutorna
   const k = `${nyckel}|${form(celler)}|${r}|${skala}`; let b = lager.get(k); if (b) { lager.delete(k); lager.set(k, b); return b; }
   const kant = Math.ceil(luft * r * skala), w = Math.ceil((Math.max(...celler.map((c) => c[0])) + 1) * r * skala) + kant * 2, h = Math.ceil((Math.max(...celler.map((c) => c[1])) + 1) * r * skala) + kant * 2, c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d'); x.setTransform(skala, 0, 0, skala, kant, kant); rita(x); b = { c, kant, w: w / skala, h: h / skala, x: kant / skala, yta: bitKant(celler, r) }; lager.set(k, b);
-  if (lager.size > TAK) { const [gammal, g] = lager.entries().next().value; g.c.width = 0; lager.delete(gammal); }
+  const x = c.getContext('2d'); x.setTransform(skala, 0, 0, skala, kant, kant); rita(x); b = { c, kant, w: w / skala, h: h / skala, x: kant / skala, yta: bitKant(celler, r) }; lager.set(k, b); punkter += w * h;
+  while (lager.size > TAK || (punkter > MINNE && lager.size > 24)) { const [gammal, g] = lager.entries().next().value; punkter -= g.c.width * g.c.height; g.c.width = 0; lager.delete(gammal); }
   return b;
 }
 function laggUt(ctx, b, skala) {
