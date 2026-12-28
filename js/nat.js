@@ -42,7 +42,7 @@ export async function skapaMatch(namn, niva, antal, forra) {
   const n = await anslut(), kod = slumpa('ABCDEFGHJKLMNPQRSTUVWXYZ', 6);
   await n.skriv({
     [`matcher/${kod}/info`]: { fro: slumpa('abcdefghjkmnpqrstuvwxyz23456789', 8), niva, antal, skapad: n.nu() },
-    [`matcher/${kod}/spelare/0`]: { uid: n.uid, namn }, [`mina/${n.uid}/${kod}`]: n.nu(),
+    [`matcher/${kod}/spelare/0`]: { uid: n.uid, namn }, [`matcher/${kod}/senast/0`]: n.nu(), [`mina/${n.uid}/${kod}`]: n.nu(),
     ...(forra ? { [`matcher/${forra}/revansch`]: kod } : {}),
   });
   return kod;
@@ -51,7 +51,7 @@ export const raknaBesok = async (...a) => (await anslut()).rakna?.(...a);
 export const minPlats = (m, uid) => [0, 1].find((p) => m?.spelare?.[p]?.uid === uid);
 export async function gaMed(kod, namn) {
   const n = await anslut();
-  try { await n.skriv({ [`matcher/${kod}/spelare/1`]: { uid: n.uid, namn }, [`mina/${n.uid}/${kod}`]: n.nu() }); } catch (e) {
+  try { await n.skriv({ [`matcher/${kod}/spelare/1`]: { uid: n.uid, namn }, [`matcher/${kod}/senast/1`]: n.nu(), [`mina/${n.uid}/${kod}`]: n.nu() }); } catch (e) {
     if (minPlats(await n.las('matcher/' + kod), n.uid) === undefined) throw new Error('Någon annan hann före, matchen är full.');
   }
 }
@@ -67,8 +67,8 @@ export async function skickaOsant() {
   for (const [kod, { plats, tider }] of Object.entries(o)) for (const [r, ms] of Object.entries(tider)) {
     const vag = `matcher/${kod}/tider/${plats}/${r}`;
     // Nekas skrivningen fast tiden redan finns har den kommit fram tidigare.
-    try { await n.skriv({ [vag]: ms, ...(NYCKEL ? { [`signal/${kod}/${plats}`]: n.nu() } : {}) }); // signalen väcker tjänsten som skickar notisen
-    } catch (e) { if (await n.las(vag) === null) throw e; }
+    try { await n.skriv({ [vag]: ms, [`matcher/${kod}/senast/${plats}`]: n.nu(), ...(NYCKEL ? { [`signal/${kod}/${plats}`]: n.nu() } : {}) }); // signalen väcker tjänsten som skickar notisen
+    } catch (e) { if (await n.las(vag) === null && await n.las(`matcher/${kod}/info`) !== null) throw e; } // finns inte matchen längre har den städats bort, och då kastas tiden så att den inte stoppar de andra
     const nu = minne.las('osant') || {}; delete nu[kod]?.tider[r];
     if (nu[kod] && !Object.keys(nu[kod].tider).length) delete nu[kod];
     minne.spara('osant', nu);

@@ -20,3 +20,21 @@ export function signaler(vag, v) {
   })(vag.split('/').filter(Boolean), v);
   return ut;
 }
+
+// Kör gor(id) en gång i taget för varje id. Kommer samma id igen medan det pågår körs det en gång till efteråt. Annars missas den sista tiden när en mobil skickar flera på en gång, till exempel efter att ha varit utan nät.
+export function enITaget(gor) {
+  const igang = new Map();
+  return async (id) => {
+    if (igang.has(id)) { igang.set(id, true); return; }
+    try { do { igang.set(id, false); await gor(id); } while (igang.get(id)); } finally { igang.delete(id); }
+  };
+}
+
+// Matcher där ingen har gjort något på tre dygn, både avslutade och övergivna. -> [{ kod, bort }], där bort är allt som ska raderas i ett svep
+export const TRE_DYGN = 3 * 864e5, BORJAN = Date.UTC(2026, 11, 28); // matcher från före tidsfältet räknas från den natten städningen slogs på
+export function gamla(matcher, nu) {
+  return Object.entries(matcher || {}).filter(([kod, m]) => {
+    if (!/^[A-HJ-NP-Z]{6}$/.test(kod) || typeof m?.info?.skapad !== 'number') return false; // något okänt rörs aldrig
+    const drag = Object.values(m.senast || {}); return Math.max(m.info.skapad, ...(drag.length ? drag : [BORJAN])) < nu - TRE_DYGN;
+  }).map(([kod, m]) => ({ kod, bort: Object.fromEntries([[`matcher/${kod}`, null], ...Object.values(m.spelare || {}).filter((s) => s?.uid).map((s) => [`mina/${s.uid}/${kod}`, null])]) }));
+}

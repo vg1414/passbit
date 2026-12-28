@@ -56,3 +56,10 @@
 - Rättat: lämnar man banan medan sista ledtråden är på väg räknas den som klar när man kommer tillbaka.
 - Animationerna är lättare för mobilen: bitar, bräde och sken ritas en gång och återanvänds, i stället för att räknas om i varje bildruta. Utseendet är detsamma.
 - Skenet runt nivån man är på klipps inte längre av i kanten på kartan.
+- Dina matcher har fått ny form: låga rader med motståndarens glasbit, en ruta per rond och en färgad kant som säger vad som händer nu och hur länge sedan senaste draget gjordes. De tre viktigaste syns, resten fälls ut med Visa alla.
+- Rättat: texterna i matchlistan kunde hamna i en hög uppe i skärmens hörn.
+- Ny sida, Statistik: vunna och förlorade dueller, vinster i rad, vunna ronder, speltid, snabbaste rond och ställningen mot varje motståndare. Bara dueller som båda har spelat klart räknas.
+- Matcher där ingen har spelat på tre dygn tas bort, även avslutade.
+- Resan till en ny värld är lättare att rita och flyter jämnare.
+- Rättat: skickades flera tider på en gång, till exempel efter att ha spelat utan nät, kunde notisen till motståndaren utebli.
+- Så spelar man har fått ett frågetecken i glas och svävande frågetecken i bakgrunden, och startsidan har mer luft mellan grupperna.

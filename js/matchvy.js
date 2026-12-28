@@ -5,7 +5,7 @@ import { matt } from './pussel.js';
 import { stilla } from './effekter.js';
 
 const FIGUR = [[[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[1, 0], [0, 1], [1, 1], [0, 2]], [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]], [[0, 0], [0, 1], [1, 1], [2, 1], [2, 0]], [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]], [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]]]; // varje namn får sin egen bit. Inget L, det läses lätt som förlust
-const figur = (namn) => FIGUR[[...String(namn)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % FIGUR.length];
+export const figur = (namn) => FIGUR[[...String(namn)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % FIGUR.length];
 const LJUS = ['#c9e56c', '#ffb0cb'];
 let ruta = 0;
 export const slutaArena = () => cancelAnimationFrame(ruta);

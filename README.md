@@ -11,7 +11,8 @@ Ett pusselspel för 1–2 spelare i mobilen. Fyll formen helt med bitarna, så s
 - **Topplista:** alla som klarar dagens bana, de 50 snabbaste per dag och 30 dagar bakåt. Dagens form är dold tills man själv har spelat.
 - **Guide för hemskärmen** under Så spelar man: fördelar, steg och en film för iPhone och Android, ritad live (`js/guide.js`).
 - **Match:** 3, 5 eller 7 ronder på Lätt, Medel, Svår eller Stigande. Båda får samma banor och spelar när de vill. Snabbast vinner ronden, flest ronder vinner matchen, vid lika avgör sammanlagd tid. Den andras tid visas först när man själv har spelat ronden. Fastnar man kan man köpa en ledtråd för en minuts straff, som läggs på klockan. Motståndaren ser bara tiden.
-- Bjud in med länk eller kod. Matcherna ligger i en lista på startsidan. Revansch utan ny länk.
+- Bjud in med länk eller kod. Matcherna ligger i en lista på startsidan, där kanten till höger säger vad som händer nu och hur länge sedan senaste draget gjordes. Revansch utan ny länk. En match där ingen har spelat på tre dygn tas bort, även avslutade.
+- **Statistik:** vunna, oavgjorda och förlorade dueller, vinster i rad, vunna ronder, speltid, snabbaste rond per nivå och ställningen mot varje motståndare. Bara dueller som båda har spelat klart räknas. Syns bara för spelaren själv och hör till enheten, precis som matcherna.
 - Rotera med ett tryck eller genom att vrida med två fingrar. Håll inne en bit för att vända den.
 - **Notis när motståndaren har spelat klart:** slås på i matchen eller under Utmana någon. På iPhone måste spelet ligga på hemskärmen.
 - Svår har alltid en bit för mycket.
@@ -27,6 +28,10 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `js/namn.js` stoppar stötande namn, både när man väljer och när de visas. Orden ligger som koder i `js/namnord.js`. Själva listan ligger utanför git i `~/.config/passbit/stotande.txt` på Pi:n: ändra där och kör `node test/namnord.mjs` och `node test/namn.test.js`. En del av orden kommer från [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (CC BY 4.0, urval).
 - `js/topplista.js`: topplistan. Tiderna ligger i `topplista/<dagnummer>/<spelare>`, där dagnumret är dagar sedan 1970. Reglerna tillåter en tid per spelare och dag, inte under 3 sekunder, och bara under dygnet och ungefär ett dygn efteråt.
 - `tjanst/`: notiserna. Körs på Oracle-servern i `/opt/passbit`, i samma program som Hörnstens (`hornsten/tjanst/start.js`, systemd-tjänsten `hornsten`), men med eget konto och egna nycklar i `/var/lib/private/hornsten/passbit.json`. Mobilen skriver `signal/<kod>/<plats>` i samma steg som tiden. Servern har kopior av `tjanst/`, `js/match.js`, `js/pussel.js` och `js/firebase-config.js`: ändras de, fråga David, kopiera dit, starta om bara `hornsten` och kontrollera att Bokis och kc-notify har samma processnummer. Logg: `journalctl -u hornsten`.
+- `tjanst/passbit-notis.js` städar också: var tredje timme tas matcher bort som har legat orörda i tre dygn (`gamla` i `tjanst/lage.js`). Tiden för senaste draget ligger i `matcher/<kod>/senast/<plats>`. Databasens regler nekar tjänsten att ta bort något som är yngre.
+- `tjanst/statistik.js` räknar in en duell i `stats/<spelare>` när båda är klara, på samma gång som matchen märks med `raknad` så att den bara räknas en gång. Missade dueller räknas in vid städningen, innan något tas bort. Bara tjänsten kan skriva statistik, och bara spelaren kan läsa sin egen. `js/statistik.js` är sidan.
+- `js/matchkort.js`: listan Dina matcher. Tre rader syns, resten fälls ut.
+- När filer i `tjanst/` eller `js/match.js` ändras måste de läggas ut på servern också, sedan startas `hornsten` om.
 - `js/notisnyckel.js`: tjänstens publika nyckel, tom stänger av notiserna.
 - `?testnat` i adressen: låtsasserver där två flikar är två spelare.
 
@@ -46,4 +51,6 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/adminlogik.test.js`: siffrorna till adminsidan.
 - `node test/notis.test.js`: notisernas innehåll. `node test/notiskedja.test.cjs <port>`: hela kedjan mot riktiga servern, kontrollera tjänstens logg efteråt.
 - `node test/guide.test.cjs <port> <bildmapp>`: guiden för hemskärmen.
+- `node test/lobby.test.cjs <port> <bildmapp> [bredd]`: listan Dina matcher. `test/lobbydemo.html` fyller låtsasservern med påhittade matcher (`?m=tur,vann`) och statistik (`?s=mycket`).
+- `node test/statistik.test.js`: hur dueller räknas in. `node test/statistik.test.cjs <port> <bildmapp> [bredd]`: statistiksidan.
 - `node test/ikoner.cjs <port>`: ritar ikonerna.

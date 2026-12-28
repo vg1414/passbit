@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Demo av Dina matcher</title>
+<script>
+// Fyller låtsasservern med påhittade matcher och öppnar startsidan. Används av lobby.test.cjs. ?m=tur,vann väljer vilka, övrigt i adressen skickas vidare.
+const M = {
+  tur: [5, 1, 'Alex', [41000, 63000], [52000, 58000, 47000]], tur2: [3, 0, 'Farmor Gun', [], [31000]], vantar: [5, 2, 'Elis', [81000, 70000, 99000, 120000, 64000], [90000, 60000, 101000]],
+  sokes: [3, 3, null, [41000], []], vann: [3, 1, 'Maja', [41000, 30000, 50000], [52000, 28000, 61000]], forlust: [7, 1, 'Maximiliana W', [41000, 30000, 50000, 41000, 30000, 50000, 60000], [32000, 28000, 61000, 32000, 28000, 61000, 40000]],
+  revansch: [3, 0, 'Noa', [41000, 30000, 50000], [32000, 28000, 61000]], klar: [3, 0, null, [41000, 30000, 50000], []],
+}, SEDAN = { tur: 12.5, tur2: 190, vantar: 65, vann: 1500, forlust: 4000, revansch: 0.2, klar: 700 }, /* minuter sedan sista draget, sokes har ingen tid */ q = new URLSearchParams(location.search), vilka = (q.get('m') || Object.keys(M).join()).split(','), matcher = {}, mina = {};
+q.delete('m'); sessionStorage.uid = 'jag'; localStorage.getItem('pb-namn') || localStorage.setItem('pb-namn', '"Kim"');
+vilka.forEach((k, i) => { const [antal, niva, andra, a, b] = M[k], kod = 'ABCDE' + 'FGHJKLMNP'[i]; matcher[kod] = { ...(SEDAN[k] && { senast: { 0: 1, 1: Date.now() - SEDAN[k] * 60000 } }), info: { fro: 'demo' + i, niva, antal, skapad: 1 }, spelare: { 0: { uid: 'jag', namn: 'Kim' }, ...(andra && { 1: { uid: 'u' + i, namn: andra } }) }, tider: { 0: { ...a }, 1: { ...b } }, ...(k === 'revansch' && { revansch: 'ZZZZZZ' }) }; mina[kod] = 99 - i; });
+// ?s=mycket, max, lite eller tom väljer statistik
+const STATS = { mycket: { spelade: 27, vunna: 15, forlorade: 9, oavgjorda: 3, svit: 2, langsta: 6, ronder: 113, rondvinster: 64, tid: 8_940_000, forsta: 1798400000000, senast: 1798500000000, rekord: { n0: 6200, n1: 21400, n2: 83900 }, mot: { a: { namn: 'Alex', v: 8, f: 5, o: 2, senast: 3 }, b: { namn: 'Farmor Gun', v: 4, f: 0, o: 0, senast: 2 }, c: { namn: 'Maximiliana W', v: 2, f: 4, o: 1, senast: 4 }, d: { namn: 'Elis', v: 1, f: 0, o: 0, senast: 5 } } }, lite: { spelade: 1, vunna: 0, forlorade: 1, oavgjorda: 0, svit: 0, langsta: 0, ronder: 3, rondvinster: 0, tid: 0, forsta: 1798400000000, senast: 1798400000000, mot: { a: { namn: 'Bo', v: 0, f: 1, o: 0, senast: 3 } } }   , max: { spelade: 1240, vunna: 615, forlorade: 502, oavgjorda: 123, svit: 12, langsta: 31, ronder: 8120, rondvinster: 4310, tid: 489_400_000, forsta: 1798400000000, senast: 1798500000000, rekord: { n0: 6200, n1: 621400, n2: 1283900 }, mot: { a: { namn: 'Maximiliana WW', v: 412, f: 390, o: 112, senast: 3 } } } }, stat = STATS[q.get('s')]; q.delete('s');
+localStorage.setItem('latsas', JSON.stringify({ matcher, mina: { jag: mina }, ...(stat && { stats: { jag: stat } }) })); location.replace('../?testnat' + (q.size ? '&' + q : ''));
+</script>

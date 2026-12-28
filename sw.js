@@ -1,6 +1,6 @@
 // Nätet först, sparad kopia som reserv. Då blandas aldrig gammalt och nytt, och man kan spela själv utan internet.
 const CACHE = 'passbit';
-const FILER = ['./', 'style.css', 'manifest.webmanifest', 'p-180.png', 'p-192.png', ...['app', 'bas', 'skal', 'spel', 'pussel', 'resa', 'resafron', 'karta', 'varldsbyte', 'sjalv', 'flytt', 'fira', 'minuten', 'ledljus', 'finger', 'framsteg', 'besok', 'kontakt', 'album', 'varldar', 'bakgrund', 'motiv', 'motiv-a', 'motiv-b', 'levande', 'bildbitar', 'regelfilm', 'match', 'matchvy', 'topplista', 'namn', 'namnord', 'guide', 'glas', 'effekter', 'nat', 'notis', 'notisnyckel', 'firebase-config'].map((f) => `js/${f}.js`)];
+const FILER = ['./', 'style.css', 'manifest.webmanifest', 'p-180.png', 'p-192.png', ...['app', 'bas', 'skal', 'spel', 'pussel', 'resa', 'resafron', 'karta', 'varldsbyte', 'sjalv', 'flytt', 'fira', 'minuten', 'ledljus', 'finger', 'framsteg', 'besok', 'kontakt', 'album', 'varldar', 'bakgrund', 'motiv', 'motiv-a', 'motiv-b', 'levande', 'bildbitar', 'regelfilm', 'match', 'matchvy', 'matchkort', 'topplista', 'statistik', 'namn', 'namnord', 'guide', 'glas', 'effekter', 'nat', 'notis', 'notisnyckel', 'firebase-config'].map((f) => `js/${f}.js`)];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILER))); });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {

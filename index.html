@@ -23,11 +23,12 @@
   <canvas id="hjalte" aria-hidden="true"></canvas>
   <h1>Passbit</h1>
   <p class="ingress">Alla bitar har en plats. Hitta den först.</p>
-  <section id="matcher" hidden><h2>Dina matcher</h2><div id="matchLista" class="lista"></div></section>
+  <section id="matcher" hidden><h2>Dina matcher<button id="matchAlla" hidden></button></h2><div id="matchLista" class="lista"></div></section>
   <div class="knappar">
     <button class="kort startkort" data-till="sjalv"><canvas id="kortSjalv" aria-hidden="true"></canvas><span class="korttext"><b>Spela själv</b><small>Resan, dagens bana och träning</small></span></button>
     <button class="kort startkort utmana" data-till="ny"><canvas id="kortUtmana" aria-hidden="true"></canvas><span class="korttext"><b>Utmana någon</b><small>Samma banor, snabbast vinner</small></span></button>
-    <div class="par"><button id="startTopp" class="kort toppkort" data-till="topp"><canvas id="kortStartTopp" aria-hidden="true"></canvas><b>Topplista</b></button><button class="knapp" data-ark="regler">Så spelar man</button></div>
+    <div class="par"><button id="startTopp" class="kort toppkort" data-till="topp"><canvas id="kortStartTopp" aria-hidden="true"></canvas><b>Topplista</b></button><button class="kort toppkort" data-till="stat"><canvas id="kortStat" aria-hidden="true"></canvas><b>Statistik</b></button></div>
+    <button class="kort toppkort hjalpkort" data-ark="regler"><canvas id="kortHjalp" aria-hidden="true"></canvas><b>Så spelar man</b></button>
   </div>
   <footer><button id="tillKontakt" data-till="kontakt" hidden><svg aria-hidden="true"><use href="#i-brev"/></svg>Skriv till David</button>Made by: David Hefner</footer>
 </main>
@@ -73,6 +74,13 @@
   <div class="yta"><canvas id="albumBild" role="img"></canvas></div>
   <button id="albumLagg" class="knapp ljus" hidden></button>
   <div id="albumRad"></div>
+  <footer>Made by: David Hefner</footer>
+</main>
+
+<main id="stat" class="vy" hidden>
+  <header><button class="ikon" data-till="start" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Statistik</h2></header>
+  <div id="statVy"></div>
+  <p id="statFot" class="info mitt" role="status"></p>
   <footer>Made by: David Hefner</footer>
 </main>
 
@@ -141,7 +149,7 @@
     <li><b>Tryck</b> på en bit för att rotera den, eller vrid den med två fingrar. <b>Håll inne</b> en bit för att spegelvända den, precis som knappen <b>Vänd</b>.</li>
     <li>Tryck på en lagd bit för att ta tillbaka den.</li>
     <li>På svår nivå blir alltid en bit över.</li>
-    <li>I en match får båda samma banor. Snabbast vinner ronden, och flest ronder vinner matchen. Vid lika vinner den med kortast sammanlagd tid. Fastnar du kan du köpa en ledtråd, men då får du en minut extra på tiden.</li>
+    <li>I en match får båda samma banor. Snabbast vinner ronden, och flest ronder vinner matchen. Vid lika vinner den med kortast sammanlagd tid. Fastnar du kan du köpa en ledtråd, men då får du en minut extra på tiden. En match där ingen har spelat på tre dygn tas bort.</li>
     <li><b>Resan</b> tar aldrig slut och spelas utan klocka. Var femte har en egen regel, som du kan köpa loss för två ledtrådar om du fastnar, och var tionde är en jättenivå. Varje nivå ger pusselbitar. När en värld är klar pusslar du ihop en bild av nästa, och då öppnas den. Du får en ny ledtråd varje dag och kan spara tre.</li>
     <li>Alla får samma <b>dagens bana</b>. Klarar du den hamnar ditt namn på topplistan, som alla kan se.</li>
   </ol>
