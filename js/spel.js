@@ -7,7 +7,8 @@ import { scen, slackEffekter, splitter, stilla } from './effekter.js';
 import { fira } from './fira.js';
 import { LANDAR, SLUT, TRAFF, andel, flygning, nitstorlek, ritaSlag, ritaUr, ritaVag, skak, stot } from './minuten.js';
 import { ledljus, ritaLjusvag, slumpaSlag, vridning } from './ledljus.js';
-import { klang, visa } from './skal.js';
+import { klang, tapp } from './ljud.js';
+import { visa } from './skal.js';
 
 const c = $('plan');
 let ctx, W = 0, H = 0, g = null, p = null; // g = måtten, p = pågående bana
@@ -231,7 +232,7 @@ function snurra(i, satt) {
   const b = p.bitar[i]; b.celler = satt(b.celler); if (dra?.i !== i) b.pos = null;
   if (satt === vand) b.speg = -1; else b.vink = -Math.PI / 2;
   if (dra?.i === i) dra.plats = narmaste(i);
-  vald = i; klang([520], 0.025); efter();
+  vald = i; tapp(1.2, 0.035); efter();
 }
 function efter() { $('vand').disabled = vald < 0 || !!p.titta; $('tom').disabled = !!p.titta || iMinuten() || !p.bitar.some((b) => b.pos && !b.fast); lattaDimman(); spara(); rita(); }
 
@@ -262,7 +263,7 @@ function kvart(at) { // at: 1 medsols, -1 motsols
   for (let n = at > 0 ? 1 : 3; n; n--) b.celler = rotera(b.celler);
   b.vink -= at * Math.PI / 2; vrid.rest -= at * Math.PI / 2;
   if (dra) dra.plats = narmaste(dra.i);
-  klang([520], 0.025); navigator.vibrate?.(8);
+  tapp(1.2, 0.035); navigator.vibrate?.(8);
 }
 function vridVidare() {
   const nu = vinkel(); let d = nu - vrid.forra; vrid.forra = nu;
@@ -295,7 +296,7 @@ c.addEventListener('pointermove', (e) => {
   if (dra?.fast) { if (Math.hypot(x - tryck.x, y - tryck.y) < 7) return; dra.fast = false; }
   if (!dra) {
     if (Math.hypot(x - tryck.x, y - tryck.y) < 7) return;
-    angraVand(e); const b = p.bitar[tryck.i]; dra = { i: tryck.i, flyttat: true, fran: b.pos }; b.pos = null; vald = tryck.i; $('vand').disabled = false;
+    angraVand(e); const b = p.bitar[tryck.i]; dra = { i: tryck.i, flyttat: true, fran: b.pos }; b.pos = null; vald = tryck.i; tapp(1.1, 0.025); $('vand').disabled = false;
   }
   const h = matt(p.bitar[dra.i].celler)[1];
   dra.x = x; dra.y = y - (tryck.finger ? (h / 2 + 0.8) * g.r : 0); // biten hålls ovanför fingret så att den syns
@@ -321,7 +322,7 @@ function slapp(e, avbruten) {
   if (!d) { if (!avbruten && !t.vridit) { if (p.bitar[t.i].pos) { p.bitar[t.i].pos = null; vald = t.i; efter(); } else snurra(t.i, rotera); } return; }
   const b = p.bitar[d.i]; b.pos = avbruten && !t.vridit ? d.fran : d.plats;
   if (!avbruten) p.ordn = p.ordn.filter((i) => i !== d.i); // en flyttad bit räknas som den senast lagda, så att dimman lättar runt den
-  if (b.pos) { klang([392 + 40 * d.i]); if (!avbruten) navigator.vibrate?.(8); }
+  if (b.pos) { klang([[523, 587, 659, 784, 880][d.i % 5]], 0.05); tapp(0.9, 0.05); if (!avbruten) navigator.vibrate?.(8); } else tapp(0.8, 0.035); // varje bit har sin egen ton
   if (p.motiv && b.pos && String(b.pos) === String(b.ur.slice(0, 2))) { b.fast = true; b.landad = performance.now(); klang([784, 1175], 0.05); } // rätt plats i bilden: biten klickar fast
   efter();
   if (fylld()) klart(tid());

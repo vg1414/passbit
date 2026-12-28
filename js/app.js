@@ -18,7 +18,8 @@ import { ritaMatchkort } from './matchkort.js';
 import { ritaKontakt } from './kontakt.js';
 import { duk, ritaMotiv } from './glas.js';
 import { segerregn, stilla } from './effekter.js';
-import { klang, notis, oppnaArk, stangArk, visa } from './skal.js';
+import { klang } from './ljud.js';
+import { notis, oppnaArk, stangArk, visa } from './skal.js';
 import { geUpp, slappBana, starta } from './spel.js';
 
 const fel = (e) => (/permission/i.test(e.message + e.code) ? 'Servern sa nej. Prova igen.' : /import|fetch|network|module/i.test(e.message) ? 'Ingen kontakt med servern. Kolla nätet.' : e.message);

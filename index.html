@@ -19,7 +19,7 @@
 </head>
 <body>
 <main id="start" class="vy">
-  <button id="ljud" class="ikon"><svg><use href="#i-ljud"/></svg></button>
+  <button id="ljud" class="ikon ljudknapp" aria-label="Ljud"><svg><use href="#i-ljud"/></svg></button>
   <canvas id="hjalte" aria-hidden="true"></canvas>
   <h1>Passbit</h1>
   <p class="ingress">Alla bitar har en plats. Hitta den först.</p>
@@ -126,7 +126,7 @@
 
 <main id="spel" class="vy" hidden>
   <canvas id="spelLuft" class="luften" aria-hidden="true" hidden></canvas>
-  <div class="topp"><button class="ikon" id="spelBak" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><span id="spelRubrik"></span><span id="klocka"></span><button id="tillKarta" class="ikon" aria-label="Visa kartan" hidden><svg><use href="#i-karta"/></svg></button><button class="ikon" id="geUpp" aria-label="Visa lösningen"><svg><use href="#i-flagga"/></svg></button></div>
+  <div class="topp"><button class="ikon" id="spelBak" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><span id="spelRubrik"></span><span id="klocka"></span><button id="tillKarta" class="ikon" aria-label="Visa kartan" hidden><svg><use href="#i-karta"/></svg></button><button class="ikon ljudknapp" aria-label="Ljud"><svg><use href="#i-ljud"/></svg></button><button class="ikon" id="geUpp" aria-label="Visa lösningen"><svg><use href="#i-flagga"/></svg></button></div>
   <div id="regelbox" hidden><button id="regelrad" class="info"></button><button id="kop" aria-label="Köp loss regeln för 2 ledtrådar" hidden>Köp loss <svg aria-hidden="true"><use href="#i-lampa"/></svg>2</button></div>
   <div class="yta"><canvas id="plan" aria-label="Pusslet"></canvas></div>
   <div class="botten">
@@ -199,6 +199,7 @@
   <symbol id="i-flagga" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/></symbol>
   <symbol id="i-vand" viewBox="0 0 24 24"><path d="M12 4v16M8.500 8L4 16h4.500zM15.500 8L20 16h-4.500z"/></symbol>
   <symbol id="i-ljud" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></symbol>
+  <symbol id="i-not" viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></symbol>
   <symbol id="i-tyst" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
 </svg>
 <script type="module" src="js/app.js"></script>

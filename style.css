@@ -186,7 +186,7 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 #spel { overflow: clip; height: 100dvh; min-height: 0; gap: 8px; padding-left: 12px; padding-right: 12px; padding-top: calc(env(safe-area-inset-top) + 8px); }
 .topp { display: flex; align-items: center; gap: 6px; }
 #spelRubrik { flex: 1; font-weight: 600; } #klocka { font-size: 20px; font-weight: 600; }
-#geUpp { color: var(--svag); }
+#geUpp, .topp .ljudknapp { color: var(--svag); }
 .yta { flex: 1; min-height: 0; position: relative; } #plan { position: absolute; inset: 0; touch-action: none; }
 #klarKnappar, #resa .par { grid-auto-columns: minmax(min-content, 1fr); } #resa .par { flex: none; } #klarKnappar .knapp, #resa .par .knapp { white-space: nowrap; padding-inline: 10px; }
 @media (max-width: 345px) { #klarKnappar .knapp, #resa .par .knapp { font-size: 14px; padding-inline: 6px; } }
@@ -233,3 +233,16 @@ h4 { display: flex; justify-content: space-between; font-size: 14px; font-weight
 #kontaktForm.flyger #brev { animation: flyger .95s cubic-bezier(.5,0,.75,.4) forwards; } @keyframes flyger { 32% { transform: rotateX(-28deg) scale(.8, .55); opacity: 1; } 48% { transform: translateY(16px) scale(.46, .3) rotate(-5deg); opacity: 1; } to { transform: translate(62vw, -70vh) scale(.14, .1) rotate(24deg); opacity: 0; } }
 #kontaktTack { display: grid; justify-items: center; gap: 10px; padding: 34px 0 10px; text-align: center; } #kontaktTack p { color: var(--svag); max-width: 20em; } #kontaktTack h3 { margin: 6px 0 0; font-size: 30px; } #kontaktMer { margin-top: 12px; } .kuvert { width: 150px; height: 110px; filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); animation: landar .7s cubic-bezier(.2,1.4,.4,1); } .kuvert .sigill { fill: color-mix(in srgb, var(--lime) 72%, #123); stroke: none; } @keyframes landar { from { opacity: 0; transform: translateY(-34px) rotate(-9deg) scale(.7); } }
 @media (prefers-reduced-motion: reduce) { #kontaktForm.flyger #brev, .kuvert { animation: none; } }
+/* Ljud: ett reglage för musiken och ett för effekterna */
+.ljudruta { display: grid; gap: 14px; } .ljudruta .info { font-size: 12px; } .ljudruta a { color: inherit; }
+.volym { display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border-radius: 17px; background: var(--yta2); box-shadow: inset 0 0 0 1px var(--linje); }
+.volym .ikon { color: var(--lime); transition: color .2s; } .volym.av .ikon { color: var(--svag); }
+.volym .spar { flex: 1; min-width: 0; } .volym p { display: flex; justify-content: space-between; margin: 0; font-size: 15px; } .volym p span { color: var(--svag); font-variant-numeric: tabular-nums; }
+.volym .drag { height: 40px; display: grid; align-items: center; touch-action: none; cursor: pointer; }
+.volym input { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0; background: none; pointer-events: none; }
+.volym input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--lime) calc(13px + (100% - 26px) * var(--v)), rgba(255,255,255,.13) 0); }
+.volym input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--lime) calc(13px + (100% - 26px) * var(--v)), rgba(255,255,255,.13) 0); }
+.volym input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: #eef2ec; box-shadow: 0 2px 7px rgba(0,0,0,.4); }
+.volym input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #eef2ec; box-shadow: 0 2px 7px rgba(0,0,0,.4); }
+.volym input:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; border-radius: 13px; }
+@media (max-width: 400px) { .topp { gap: 0; } .topp .ljudknapp { margin: 0 -8px 0 -4px; } } @media (max-width: 350px) { #spelRubrik { font-size: 15px; line-height: 1.25; } }

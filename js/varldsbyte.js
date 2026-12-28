@@ -4,7 +4,7 @@ import { bitKant, duk, laggBit } from './glas.js';
 import { infoFor, varldsform } from './resa.js';
 import { partikel } from './fira.js';
 import { stilla } from './effekter.js';
-import { klang } from './skal.js';
+import { klang } from './ljud.js';
 
 const TAU = Math.PI * 2, del = (t, a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 const TYP = 'system-ui, -apple-system, sans-serif';

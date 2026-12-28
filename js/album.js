@@ -8,7 +8,8 @@ import { DELNING } from './bildbitar.js';
 import { normera, rotera, vand } from './pussel.js';
 import { antalBitar, attLagga, kanLaggas, lagda, markeraSedda, osedda, saknas, sparaLagd, vunna } from './framsteg.js';
 import { scen, segerregn, splitter, stilla } from './effekter.js';
-import { klang, visa } from './skal.js';
+import { klang } from './ljud.js';
+import { visa } from './skal.js';
 
 // En bilds bitar i den ordning man vinner dem, och fältet i mitten som ligger från början. Varje bit har samma form som en bit i nivån där man vinner den.
 const sidan = (bild) => Math.sqrt(DELNING[bild].length); // hur många rutor bilden är bred

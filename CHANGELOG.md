@@ -63,3 +63,5 @@
 - Resan till en ny värld är lättare att rita och flyter jämnare.
 - Rättat: skickades flera tider på en gång, till exempel efter att ha spelat utan nät, kunde notisen till motståndaren utebli.
 - Så spelar man har fått ett frågetecken i glas och svävande frågetecken i bakgrunden, och startsidan har mer luft mellan grupperna.
+- Lugn pianomusik, fyra stycken som turas om, och nya mjuka ljudeffekter med inspelad vibrafon i stället för pip. Effekterna är stämda efter låten som spelas.
+- Musiken och ljudeffekterna har var sitt volymreglage under högtalaren, på startsidan och i spelet. Den som hade stängt av ljudet har det fortfarande avstängt.
