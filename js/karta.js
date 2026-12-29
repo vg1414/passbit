@@ -14,6 +14,7 @@ import { franKod, slaIhop, tillKod } from './flytt.js';
 import { varldsbyte } from './varldsbyte.js';
 import { bakgrund } from './bakgrund.js';
 import { lamprad } from './nyledtrad.js';
+import { ritaVarldskort, slutaVarldskort, varldskort } from './varldskort.js';
 import { kopLoss } from './spel.js';
 
 const nasta = () => klara() + 1, farg = (n) => (n * 7 + 2) % 6, BLOCK = [[0, 0], [1, 0], [0, 1], [1, 1]];
@@ -30,7 +31,7 @@ function farga(v) {
 }
 let iResan = false, spelvarld = 0, resFran = null;
 export function byt(vy) {
-  cancelAnimationFrame(bild); cancelAnimationFrame(luft); luftOm = null; $('spelLuft').hidden = true;
+  cancelAnimationFrame(bild); cancelAnimationFrame(luft); slutaVarldskort(); luftOm = null; $('spelLuft').hidden = true;
   if (vy === 'resa') { varld = resFran ?? (nyss ? varldFor(nyss) : oppenVarld()); resFran = null; ritaResa(); } else if (vy === 'spel' && iResan) { $('spelLuft').hidden = false; startaLuft($('spelLuft'), spelvarld); } else if (vy !== 'album') farga(null);
   iResan = false;
 }
@@ -50,14 +51,15 @@ function ritaRubrik() {
 }
 function ritaVarldar() {
   const k = klara(), n = nasta(), stopp = sparr(), antalVarldar = k < SISTA ? VARLDAR.length : varldFor(n) + 2; // efter den sista egna världen syns alltid en till
-  $('varldar').replaceChildren(...Array.from({ length: antalVarldar }, (_, i) => {
+  const helt = []; $('varldar').replaceChildren(...Array.from({ length: antalVarldar }, (_, i) => {
     const q = infoFor(i), oppen = i <= oppenVarld(), b = knapp('', 'varld' + (oppen ? '' : ' stangd'), () => { if (!oppen) return notis(stopp && i === varldFor(n) ? (stopp.niva ? `Klara nivå ${stopp.niva} först` : 'Öppnas när du har lagt pusslet') : `Öppnas när du har klarat nivå ${sistaI(i - 1)}`); if (i !== varld) bytVarld(i, false); }), c = el('canvas');
-    b.setAttribute('aria-pressed', i === varld); b.setAttribute('aria-label', `Värld ${i + 1}, ${q.namn}${oppen ? '' : ', låst'}`); b.append(c, el('span', '', q.namn));
+    b.setAttribute('aria-pressed', i === varld); b.setAttribute('aria-label', `Värld ${i + 1}, ${q.namn}${oppen ? '' : ', låst'}`); if (nivaer(i).every(arKlar)) { b.classList.add('helklar'); b.setAttribute('aria-label', `Värld ${i + 1}, ${q.namn}, klar`); b.append(varldskort(i), el('span', '', q.namn)); helt.push(i); return b; }
+    b.append(c, el('span', '', q.namn));
     const f = varldsform(i), r = Math.min(56 / f.b, 50 / f.h), x = duk(c, 56, 50), l = r > 7 ? 0.5 : 0.35; x.translate((56 - f.b * r) / 2, (50 - f.h * r) / 2);
     nivaer(i).forEach((nr, j) => { const [a, d, s] = f.platser[j]; x.fillStyle = arKlar(nr) ? ['#bad65c', '#f492b0', '#68c6ec', '#f0ce8e', '#b2a0f4', '#80e2b6'][farg(nr)] : 'rgba(255,255,255,.2)'; x.beginPath(); for (const [p, q2] of s === 2 ? BLOCK : [[0, 0]]) x.roundRect((a + p) * r + l, (d + q2) * r + l, r - l * 2, r - l * 2, r * 0.22); x.fill(); });
     return b;
   }));
-  const vald = $('varldar').children[varld]; $('varldar').scrollLeft = vald.offsetLeft - ($('varldar').clientWidth - vald.clientWidth) / 2;
+  const vald = $('varldar').children[varld]; $('varldar').scrollLeft = vald.offsetLeft - ($('varldar').clientWidth - vald.clientWidth) / 2; ritaVarldskort(helt, varld, farg);
 }
 
 export function resTill(till) { nyss = 0; resFran = till - 1; visa('resa'); bytVarld(till, true); } // när bilden av nästa värld är lagd

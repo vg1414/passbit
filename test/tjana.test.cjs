@@ -28,11 +28,12 @@ const assert = require('assert/strict'), { chromium } = require('./pw.cjs'), [, 
   };
   const losDagens = async (s) => {
     const lage = () => s.evaluate(async () => (await import('/js/spel.js')).testlage()); await s.click('#dagens'); await s.waitForTimeout(1200);
-    for (const l of (await lage()).losning) {
+    for (const l of (await lage()).losning) for (let om = 0; ; om++) { // om: en belastad dator kan hinna hålla biten så länge att den vänds, då läggs den en gång till
       const x = Math.min(...l.celler.map((q) => q[0])), y = Math.min(...l.celler.map((q) => q[1])), vill = l.celler.map(([a, d]) => [a - x, d - y] + '').sort() + ''; let t;
       for (let i = 0; ; i++) { t = await lage(); if (t.bitar[l.bit].celler.map(String).sort() + '' === vill) break; assert.ok(i < 9); const m = t.mal[l.bit]; if (i === 4) await s.click('#vand'); else await s.mouse.click(t.ruta.x + m.x, t.ruta.y + m.y); }
       const m = t.mal[l.bit], w = Math.max(...l.celler.map((q) => q[0])) - x + 1, h = Math.max(...l.celler.map((q) => q[1])) - y + 1;
-      await s.mouse.move(t.ruta.x + m.x, t.ruta.y + m.y); await s.mouse.down(); await s.mouse.move(t.ruta.x + t.g.x + (x + w / 2 + 0.2) * t.g.r, t.ruta.y + t.g.y + (y + h / 2 - 0.2) * t.g.r, { steps: 4 }); await s.mouse.up();
+      await s.mouse.move(t.ruta.x + m.x, t.ruta.y + m.y); const ner = Date.now(); await s.mouse.down(); await s.mouse.move(t.ruta.x + t.g.x + (x + w / 2 + 0.2) * t.g.r, t.ruta.y + t.g.y + (y + h / 2 - 0.2) * t.g.r, { steps: 4 }); const sen = Date.now() - ner > 300; await s.mouse.up();
+      const efter = (await lage()).bitar[l.bit]; if (sen && om < 4 && String(efter.pos) !== `${x},${y}`) continue; assert.deepEqual([efter.pos, efter.celler.map(String).sort() + ''], [[x, y], vill], `bit ${l.bit} hamnade rätt`); break;
     }
     await s.locator('#klar').waitFor({ timeout: 3000 });
   };

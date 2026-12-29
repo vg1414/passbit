@@ -6,7 +6,7 @@ import { RITA_B } from './motiv-b.js';
 export const MOTIV = ['Djupet', 'Vulkanen', 'Fjället', 'Öknen', 'Skymningen', 'Mossen', 'Stormen', 'Natten', 'Stjärnorna', 'Hemma igen', // slutet på de tio första
   'Isgrottan', 'Djungeln', 'Staden', 'Lavendelfälten', 'Kristallgruvan', 'Hamnen', 'Templet', 'Norrskenet', 'Savannen', 'Tivolit',
   'Molnriket', 'Svampskogen', 'Höstlunden', 'Piratviken', 'Biblioteket', 'Oasen', 'Urverket', 'Månen', 'Solriket', 'Världsträdet'];
-const L = 600;
+const L = 600, VARV = MOTIV.length;
 const toning = (x, y0, y1, ...f) => { const g = x.createLinearGradient(0, y0, 0, y1); f.forEach((c, i) => g.addColorStop(i / (f.length - 1), c)); return g; };
 const sken = (x, a, b, r, farg, styrka = 1) => { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${farg},${styrka})`); g.addColorStop(1, `rgba(${farg},0)`); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); };
 const yta = (x, farg, ...p) => { x.fillStyle = farg; x.beginPath(); p.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.fill(); };
@@ -99,7 +99,19 @@ const NYA = {
   },
 };
 const RITA = [NYA.djupet, NYA.gloden, NYA.fjallet, GAMLA[1], NYA.skymningen, NYA.mossen, GAMLA[2], NYA.natten, GAMLA[3], GAMLA[0], ...RITA_A, ...RITA_B];
+const KORSBAR = RITA.push((x, r) => { // Körsbärsdalen har ingen egen pusselbild, den här används bara på kortet i Resan
+  x.fillStyle = toning(x, 0, 430, '#5a3560', '#c8708e', '#f6b3b8', '#ffe7d6'); x.fillRect(0, 0, L, L); sken(x, 400, 250, 230, '255,240,214', 0.8); cirkel(x, 400, 250, 50, '#fff6e2');
+  yta(x, '#a77a9c', [120, 420], [300, 196], [340, 196], [540, 420]); yta(x, '#fff1ee', [252, 256], [300, 196], [340, 196], [392, 254], [356, 244], [330, 272], [304, 244], [280, 270]); kulle(x, '#b3708f', 400, 30, 0.4, 80); kulle(x, '#8c4f74', 446, 34, 2.2, 74);
+  for (let i = 0; i < 46; i++) { const a = r() * L, b = 416 + r() * 46; cirkel(x, a, b, 9 + r() * 13, ['#f7a9c2', '#ffc9d8', '#e98bab'][i % 3]); } kulle(x, '#5d3355', 520, 26, 1, 66);
+  x.strokeStyle = '#3c2030'; x.lineCap = 'round'; for (const [w, ...p] of [[34, 70, 610, 84, 420, 60, 250], [20, 74, 400, 150, 300, 250, 232], [15, 66, 300, 40, 180, 96, 80], [11, 176, 282, 236, 180, 330, 130]]) { x.lineWidth = w; x.beginPath(); x.moveTo(p[0], p[1]); x.quadraticCurveTo(...p.slice(2)); x.stroke(); }
+  for (let i = 0; i < 190; i++) { const [a, b, s] = [[60, 90, 120], [180, 70, 110], [300, 110, 84], [240, 220, 66], [20, 220, 84], [120, 180, 90]][i % 6], v = r() * 7, d = Math.sqrt(r()) * s; cirkel(x, a + Math.cos(v) * d * 1.25, b + Math.sin(v) * d * 0.8, 12 + r() * 15, ['#e57fa3', '#f49dba', '#ffbfd2', '#ffd9e4', '#fff0f3'][Math.min(4, Math.floor(i / 38))]); }
+  for (let i = 0; i < 34; i++) { x.save(); x.translate(180 + r() * 410, 190 + r() * 390); x.rotate(r() * 6); x.fillStyle = i % 2 ? '#ffd3e0' : '#f9a7c1'; x.beginPath(); x.ellipse(0, 0, 9, 5, 0, 0, 7); x.fill(); x.restore(); }
+}) - 1;
 const fardiga = [];
+// En världs egen bild, liten. Bilden före i pusslen visar världen, och skogen är den sista av de tio första. Bilder som inte redan används släpps direkt: de tar 1,4 MB var.
+export function ritaVarldsbild(x, varld, a, b, sida) {
+  const v = varld % VARV, nr = v === 0 ? 9 : v === 10 ? KORSBAR : v - 1, fanns = fardiga[nr]; x.drawImage(motiv(nr), a, b, sida, sida); if (!fanns) { fardiga[nr].width = 0; delete fardiga[nr]; }
+}
 export function motiv(nr) { // ritas en gång och sparas
   if (!fardiga[nr]) { const c = document.createElement('canvas'); c.width = c.height = L; const x = c.getContext('2d'); RITA[nr](x, slump('motiv' + nr)); fardiga[nr] = c; }
   return fardiga[nr];
