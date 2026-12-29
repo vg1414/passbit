@@ -162,6 +162,6 @@ function visaKop(n, regler) { // köpet görs först på knappen i rutan, efters
   const d = el('div', 'knappar'), har = ledtrad.antal(), racker = har >= LOSPRIS;
   const kop = knapp(`Köp loss för ${LOSPRIS} ledtrådar`, 'knapp ljus', () => { ledtrad.dra(LOSPRIS); sparaKopt(n); stangArk(); kopLoss(); }); kop.id = 'kopNu'; kop.disabled = !racker;
   d.append(el('h3', '', regler.length > 1 ? 'Köp loss reglerna' : 'Köp loss regeln'), el('p', '', regler.map((r) => REGLER[r][2]).join(' ')), el('p', 'info', `Sedan löser du banan som en vanlig nivå.${bildFor(n) >= MOTIV.length ? '' : bitarFor(n).length > 1 ? ' Du får ändå alla fyra pusselbitar.' : ' Du får ändå pusselbiten.'}`),
-    el('p', 'info', `Du har ${har || 'inga'} ledtråd${har === 1 ? '' : 'ar'}.${racker ? '' : ' Du får en ny varje dag, och en när du klarar dagens bana.'}`), kop, knapp('Avbryt', 'knapp', stangArk)); oppnaArk(d);
+    el('p', 'info', `Du har ${har || 'inga'} ledtråd${har === 1 ? '' : 'ar'}.${racker ? '' : ' Du får en ny varje dag du öppnar spelet, och en när du klarar dagens bana.'}`), kop, knapp('Avbryt', 'knapp', stangArk)); oppnaArk(d);
 }
 $('regelrad').onclick = () => visaRegler(reglerFor(+$('spelRubrik').textContent.replace(/\D/g, '')));

@@ -202,9 +202,10 @@ $('geUpp').onclick = () => {
   if (!$('klar').hidden) return;
   const d = el('div', 'knappar'); d.append(el('h3', '', 'Visa lösningen?'), el('p', 'info', 'Då räknas banan som uppgiven.'), knapp('Visa lösningen', 'knapp ljus', () => { stangArk(); geUpp(); }), knapp('Fortsätt pussla', 'knapp', stangArk)); oppnaArk(d);
 };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { Nat.vakna().catch(() => {}); Nat.skickaOsant().catch(() => {}); Topp.skickaDag().catch(() => {}); besok().catch(() => {}); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { Karta.ledtrad.antal(); Nat.vakna().catch(() => {}); Nat.skickaOsant().catch(() => {}); Topp.skickaDag().catch(() => {}); besok().catch(() => {}); } });
 addEventListener('online', () => Nat.skickaOsant().catch(() => {}));
 Nat.skickaOsant().catch(() => {}); Topp.skickaDag().catch(() => {});
+Karta.ledtrad.antal(); // dagens ledtråd, för att man öppnade spelet
 visa('start'); kollaLank();
 setTimeout(() => besok().catch(() => {}), 4000); // räknar spelaren när spelet har hunnit starta
 // Testsidan för specialregler, bara med ?regeltest i adressen.

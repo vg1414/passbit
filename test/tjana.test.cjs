@@ -15,7 +15,13 @@ const assert = require('assert/strict'), { chromium } = require('./pw.cjs'), [, 
     await s.click('text=Pussla ihop bilden'); await s.click('#albumLagg'); await tipsa(s, 2); assert.deepEqual(await rad(s), ['+2 ledtrådar. Du har 4 av 7.']); assert.equal(await antal(s), 4); await bild(s, 'pussel');
     await karta(s); await s.click('#tillAlbum'); await s.locator('.bildruta').first().click(); await s.click('text=Lägg igen'); await tipsa(s, 4); assert.deepEqual(await rad(s), [], 'samma bild ger bara en gång'); assert.equal(await antal(s), 4);
   };
+  const dagliga = async () => { // en för varje dag man öppnar spelet
+    const s = await ny(), satt = (antal, sedan) => s.evaluate(async ([antal, sedan]) => { const { idag } = await import('/js/topplista.js'); localStorage['pb-tips'] = JSON.stringify({ antal, datum: new Date(Date.parse(idag()) - sedan * 864e5).toISOString().slice(0, 10) }); }, [antal, sedan]); assert.equal(await antal(s), 3, 'ny spelare');
+    for (const [fore, sedan, efter] of [[0, 1, 1], [3, 1, 4], [2, 9, 3], [6, 1, 7], [7, 1, 7], [4, 0, 4]]) { await satt(fore, sedan); await s.goto(url); assert.equal(await antal(s), efter, `${fore} för ${sedan} dagar sedan`); await s.goto(url); assert.equal(await antal(s), efter, 'bara en gång per dag'); }
+    await satt(5, 1); await s.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); assert.equal(await antal(s), 6, 'appen låg i bakgrunden över natten');
+  };
   const taket = async () => {
+    await dagliga();
     const s = await ny(); await spara(s, { resa: { klara: 19 }, varldsbilder: [0], regler: ['roran', 'sten', 'minne', 'dimma'], tips: { antal: 7, datum: '2999-01-01' } });
     await karta(s); await s.click('#resaSpela'); await tipsa(s, 7); assert.deepEqual(await rad(s), ['Du har redan 7 ledtrådar, fler får inte plats.']); assert.equal(await antal(s), 7); await bild(s, 'fullt');
     await s.click('text=Pussla ihop bilden'); await s.click('#albumLagg'); await tipsa(s, 6); assert.deepEqual(await rad(s), ['+1 ledtråd. Du har 7 av 7.'], 'bara det som får plats'); assert.equal(await antal(s), 7);

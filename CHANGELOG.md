@@ -73,4 +73,5 @@
 ## 2026-12-29
 - Klarar man dagens bana tre dagar i rad får man en extra ledtråd, och sedan börjar det om. Segerrutan visar tre kalenderblad med dagarnas datum och en bock på de klarade. Den tredje dagen lyfter bladen, snurrar ihop och blir den extra lampan. Ger man upp eller missar en dag börjar räkningen om, även i märket "dagar i rad" på kortet.
 - Högst sju sparade ledtrådar i stället för fem.
+- Den dagliga ledtråden fyller på ända upp till sju, inte bara till tre. Man får den när man öppnar spelet, och dagar man inte öppnar det ger inget.
 - Kartan i Resan: världar man har klarat har fått egna kort med världens bild, kartan i glas, guldram och bock. Bara korten som syns ritas, så att kartan öppnas snabbt även med många världar.
