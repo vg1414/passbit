@@ -69,3 +69,7 @@
 - Ledtrådar går att tjäna in: en för dagens bana, en för varje ny jättenivå och två för varje ny pusselbild. Högst fem sparade. Den dagliga ledtråden fyller på upp till tre, som förut. Segerrutan visar fem små lampor, och varje ny ledtråd samlas av ljus ur bitarna, tänds och flyger ner till sin plats.
 - Dagens bana och matcherna går att pausa med ett tryck på klockan. Tiden och musiken stannar, och bitarna virvlar ihop till en ring så att banan inte syns. Pausen ligger kvar om appen stängs. När man fortsätter räknas det ner 3, 2, 1, 0.
 - På surfplattor och datorer fyller spelplanen skärmen: större rutor, bitar och paus. På liggande skärm ligger bitarna bredvid brädet. Bitarnas färdiga bilder får ta högst ungefär 64 MB.
+
+## 2026-12-29
+- Klarar man dagens bana tre dagar i rad får man en extra ledtråd, och sedan börjar det om. Segerrutan visar tre kalenderblad, ett för varje dag. Den tredje dagen lyfter bladen, snurrar ihop och blir den extra lampan. Ger man upp eller missar en dag börjar räkningen om, även i märket "dagar i rad" på kortet.
+- Högst sju sparade ledtrådar i stället för fem.

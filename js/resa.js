@@ -106,11 +106,14 @@ function hal(alla, x0, y0, b, h) { // tomma rutor som inte når utkanten går in
   return sedd.size + alla.length !== (b + 2) * (h + 2);
 }
 
-// Ledtrådar: en ny per dag så länge man har färre än tre. De man tjänar in läggs ovanpå, högst fem sammanlagt. datum är ÅÅÅÅ-MM-DD.
-export const MAXTIPS = 3, TAK = 5, LOSPRIS = 2; // LOSPRIS: vad det kostar att köpa loss regeln på en specialnivå
+// Ledtrådar: en ny per dag så länge man har färre än tre. De man tjänar in läggs ovanpå, högst sju sammanlagt. datum är ÅÅÅÅ-MM-DD.
+export const MAXTIPS = 3, TAK = 7, LOSPRIS = 2; // LOSPRIS: vad det kostar att köpa loss regeln på en specialnivå
 export function tips(sparat, datum) {
   if (!sparat) return { antal: MAXTIPS, datum };
   const dagar = Math.round((Date.parse(datum) - Date.parse(sparat.datum)) / 864e5);
   return dagar > 0 ? { antal: Math.max(sparat.antal, Math.min(MAXTIPS, sparat.antal + dagar)), datum } : sparat;
 }
 export const medTjanade = (antal, nya) => Math.max(antal, Math.min(TAK, antal + nya));
+// Dagens bana flera dagar i rad: var tredje dag ger en extra ledtråd. svit är antalet dagar i rad, med dagen man just klarade.
+export const SVIT = 3;
+export const svitledtrad = (svit) => (svit > 0 && svit % SVIT === 0 ? 1 : 0);

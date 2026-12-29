@@ -126,8 +126,8 @@ $('flytta').onclick = () => {
 };
 const lador = () => { const t = tips(minne.las('tips'), idag()); minne.spara('tips', t); return t; };
 export const ledtrad = { antal: () => lador().antal, dra(antal = 1) { const t = lador(); minne.spara('tips', { ...t, antal: t.antal - antal }); } }; // samma ledtrådar i nivåerna och i pusslet
-export function tjana(nya) { // intjänade ledtrådar sparas direkt. Ger raden till segerrutan
-  const t = lador(), antal = medTjanade(t.antal, nya); minne.spara('tips', { ...t, antal }); return lamprad(t.antal, antal);
+export function tjana(nya, svit) { // intjänade ledtrådar sparas direkt. Ger raden till segerrutan. svit: kalenderbladen från dagens bana
+  const t = lador(), antal = medTjanade(t.antal, nya); minne.spara('tips', { ...t, antal }); return lamprad(t.antal, antal, svit);
 }
 function startaNiva(n) {
   const stopp = n > klara() && sparr(); if (stopp) return stopp.niva ? startaNiva(stopp.niva) : Album.laggBild(stopp.varld); // det som fattas i världen först

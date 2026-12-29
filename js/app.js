@@ -9,6 +9,8 @@ import { ritaStat, slutaStat } from './statistik.js';
 import './guide.js';
 import './finger.js';
 import * as Karta from './karta.js';
+import { svitledtrad } from './resa.js';
+import { svitrad } from './svit.js';
 import * as Album from './album.js';
 import { ritaKort, ritaStart, slutaSjalv, tillMidnatt, traningskort } from './sjalv.js';
 import { besok } from './besok.js';
@@ -42,8 +44,9 @@ new ResizeObserver(() => { const h = $('hjalte'), r = h.getBoundingClientRect();
 // ---------- Spela själv ----------
 const { idag } = Topp;
 const igar = (d) => new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+const svitNu = (d, datum) => (d.tid < GAVUPP && (d.datum === datum || d.datum === igar(datum)) ? d.svit || 0 : 0); // dagar i rad man har klarat dagens bana. Ger man upp eller missar en dag börjar det om
 function ritaSjalv() {
-  const d = minne.las('dag') || {}, gjord = d.datum === idag(), pagar = minne.las('pagar-dag' + idag()), svit = gjord || d.datum === igar(idag()) ? d.svit || 0 : 0;
+  const d = minne.las('dag') || {}, gjord = d.datum === idag(), pagar = minne.las('pagar-dag' + idag()), svit = svitNu(d, idag());
   $('dagText').textContent = gjord ? `${d.tid < GAVUPP ? 'Klar på ' + klocka(d.tid) : 'Uppgiven'}\nNy bana om ${tillMidnatt()}` : pagar?.paus ? `Pausad på ${klocka(pagar.paus - pagar.start)}` : 'Samma bana för alla';
   $('dagSvit').textContent = `${svit} dagar i rad`; $('dagSvit').hidden = svit < 2;
   $('dagens').disabled = gjord; $('tillTopp').hidden = !Topp.PA;
@@ -55,10 +58,10 @@ function ritaSjalv() {
 $('dagens').onclick = () => {
   const datum = idag(); bakat = () => visa('sjalv');
   starta({ pausbar: true, fro: 'dag' + datum, niva: 1, rubrik: `${new Intl.DateTimeFormat('sv-SE', { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(datum + 'T12:00:00Z'))}`, spara: 'dag' + datum, klar(ms) {
-    const d = minne.las('dag') || {}, svit = d.datum === igar(datum) ? (d.svit || 0) + 1 : 1;
+    const klarad = ms < GAVUPP, svit = klarad ? svitNu(minne.las('dag') || {}, datum) + 1 : 0;
     minne.spara('dag', { datum, tid: ms, svit });
     Topp.skickaDag().catch(() => {}); // utan nät skickas tiden nästa gång
-    return { vinst: ms < GAVUPP ? Karta.tjana(1) : null, text: ms < GAVUPP ? `Dagens bana klar på ${klocka(ms)}` : 'Så här kunde den läggas. Ny bana i morgon.', knappar: [...(Topp.PA ? [['Topplista', () => visa('topp')]] : []), ['Klar', () => visa('sjalv')]] };
+    return { vinst: klarad ? Karta.tjana(1 + svitledtrad(svit), svitrad(svit, datum)) : null, text: klarad ? `Dagens bana klar på ${klocka(ms)}` : 'Så här kunde den läggas. Ny bana i morgon.', knappar: [...(Topp.PA ? [['Topplista', () => visa('topp')]] : []), ['Klar', () => visa('sjalv')]] };
   } });
 };
 Album.koppla((bana) => { bakat = () => visa('album'); starta({ ...bana, tips: Karta.ledtrad }); }, (v) => Karta.resTill(v), Karta.tjana);
