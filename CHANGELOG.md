@@ -75,3 +75,6 @@
 - Högst sju sparade ledtrådar i stället för fem.
 - Den dagliga ledtråden fyller på ända upp till sju, inte bara till tre. Man får den när man öppnar spelet, och dagar man inte öppnar det ger inget.
 - Kartan i Resan: världar man har klarat har fått egna kort med världens bild, kartan i glas, guldram och bock. Bara korten som syns ritas, så att kartan öppnas snabbt även med många världar.
+
+## 2026-12-30
+- Startsidan: glasbitar svävar långsamt i bakgrunden, som i Spelkollen. De rör sig bara medan startsidan syns.
