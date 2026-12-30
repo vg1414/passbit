@@ -7,6 +7,7 @@ import { arKlar, klara, sparr } from './framsteg.js';
 import { partikel } from './fira.js';
 import { stilla } from './effekter.js';
 import { idag } from './topplista.js';
+import { lobbyluft } from './lobbyluft.js';
 
 const BLOCK = [[0, 0], [1, 0], [0, 1], [1, 1]], TRE = [[[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[1, 0], [2, 0], [0, 1], [1, 1]], [[0, 0], [0, 1], [0, 2], [1, 2]]];
 function bild(b, h, rita) { const c = document.createElement('canvas'), x = duk(c, b, h); rita(x); return { c, b, h }; } // ritas en gång, sedan flyttas bara den färdiga bilden
@@ -115,7 +116,7 @@ function rulla(...ritare) { // 30 bilder i sekunden räcker
   slutaSjalv(); if (stilla) { ritare.forEach((f) => f(4)); return; } const t0 = performance.now(); let forra = 0; ritare.forEach((f) => f(0));
   (function ett(nu) { ruta = requestAnimationFrame(ett); if (nu - forra < 30) return; forra = nu; const t = Math.max(0, nu - t0) / 1000; ritare.forEach((f) => f(t)); })(t0);
 }
-export const ritaStart = () => rulla(sjalvkort($('kortSjalv')), utmankort($('kortUtmana')), toppkort($('kortStartTopp')), statkort($('kortStat')), hjalpkort($('kortHjalp')));
+export const ritaStart = () => rulla(sjalvkort($('kortSjalv')), utmankort($('kortUtmana')), toppkort($('kortStartTopp')), statkort($('kortStat')), hjalpkort($('kortHjalp')), lobbyluft());
 export function ritaKort(gjord, tid) {
   const n = framme(), v = varldFor(n);
   $('resaSteg').replaceChildren(...Array.from({ length: nivaerI(v) }, (_, i) => { const k = forstaI(v) + i, s = el('i', arKlar(k) ? 'klar' : k === n ? 'nu' : ''); return s; })); $('kortResa').parentElement.style.setProperty('--glans', infoFor(v).glans);

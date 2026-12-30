@@ -18,7 +18,6 @@ import { stotande, visat } from './namn.js';
 import { arena, kodkort, lagesrad, rondlista, slutaArena } from './matchvy.js';
 import { ritaMatchkort } from './matchkort.js';
 import { ritaKontakt } from './kontakt.js';
-import { startaLobbyluft } from './lobbyluft.js';
 import { duk, ritaMotiv } from './glas.js';
 import { segerregn, stilla } from './effekter.js';
 import { klang } from './ljud.js';
@@ -186,7 +185,7 @@ addEventListener('vy', ({ detail: vy }) => {
   if (vy !== 'spel') slappBana();
   slutaArena(); if (vy !== 'match') visadMatch = null;
   if (vy !== 'match' && vy !== 'spel') { slutaMatch?.(); slutaMatch = null; oppen = null; }
-  if (vy === 'start') { startaLobbyluft(); ritaHjalte(); foljMatcher(); } else slutaFolja();
+  if (vy === 'start') { ritaHjalte(); foljMatcher(); } else slutaFolja();
   Topp.slutaTopp(); if (vy === 'topp') Topp.ritaTopp();
   slutaStat(); if (vy === 'stat') ritaStat();
   Karta.byt(vy); Album.slutaAlbum(); if (vy === 'album') Album.ritaAlbum();

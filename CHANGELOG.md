@@ -78,3 +78,6 @@
 
 ## 2026-12-30
 - Startsidan: glasbitar svävar långsamt i bakgrunden, som i Spelkollen. De rör sig bara medan startsidan syns.
+
+## 2026-12-31
+- Bitarna bakom startsidan har fått djup: de är inte längre genomskinliga, har skugga och är mörkare och suddigare långt bort. De ritas en gång och flyttas sedan bara, i halva takten, och vilar efter en minut utan beröring. Det drar mindre kraft.
